@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>음운 체계 시험 대비 · 보라라샘</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{--accent:#7c5cbf;--soft:#f0eaf8;--ink:#222;--muted:#666;--line:#e3dcef;--done:#2f9e44}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+       background:#fbf8f3;color:var(--ink);line-height:1.6;word-break:keep-all}
+  .wrap{width:min(94vw,1280px);margin:0 auto;padding:20px 0 40px}
+  .band{background:var(--accent);color:#fff;border-radius:16px;padding:14px 24px;
+        display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .band b{font-size:15px}
+  .band span{font-size:13px;background:rgba(255,255,255,.22);padding:3px 12px;border-radius:99px}
+  h1{font-size:clamp(26px,3.4vw,38px);margin:26px 0 6px}
+  .lead{font-size:17px;color:var(--muted);margin:0 0 22px}
+  .tip{background:var(--soft);border-radius:14px;padding:16px 22px;font-size:16px;margin-bottom:24px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .card{background:#fff;border:2px solid var(--line);border-radius:18px;padding:22px 24px;
+        display:flex;flex-direction:column;gap:10px;transition:border-color .2s}
+  .card.done{border-color:var(--done)}
+  .num{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;
+       border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:18px}
+  .card.done .num{background:var(--done)}
+  .card h2{font-size:22px;margin:0}
+  .code{font-size:13px;color:var(--accent);font-weight:700}
+  .what{font-size:16px;margin:0}
+  .todo{background:#fafafa;border-radius:12px;padding:12px 16px;font-size:15px}
+  .todo ul{margin:6px 0 0;padding-left:20px}
+  .skip{color:var(--muted);font-size:14px;margin-top:6px}
+  .go{margin-top:auto;display:block;text-align:center;background:var(--accent);color:#fff;
+      text-decoration:none;font-weight:700;font-size:18px;padding:14px;border-radius:12px}
+  .go:hover{filter:brightness(1.08)}
+  .check{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;user-select:none}
+  .check input{width:20px;height:20px;accent-color:var(--done)}
+  .foot{margin-top:28px;font-size:14px;color:var(--muted);text-align:center}
+  @media (max-width:900px){.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="band"><b>📚 보라라샘 · 문법</b><span>💻 노트북 권장</span></div>
+
+  <h1>🗣️ 음운 체계 시험 대비</h1>
+  <p class="lead">모음 → 자음 → 종합 순서로 세 게임을 차례로 해 보세요.</p>
+
+  <div class="tip">💡 순서대로 하면 같은 활동을 두 번 하지 않아요. 한 게임을 마치면 브라우저의 <b>뒤로 가기</b>로 이 페이지에 돌아와 다음 게임을 여세요.</div>
+
+  <div class="steps">
+    <section class="card" data-k="g213">
+      <span class="num">1</span>
+      <div class="code">G213 · 모음</div>
+      <h2>🔤 모음 완전 정복</h2>
+      <p class="what">단모음과 이중 모음을 가르고, 단모음 체계표를 외워요.</p>
+      <div class="todo">✅ <b>할 것: 4챕터 모두</b>
+        <ul>
+          <li>단모음과 이중 모음</li>
+          <li>단모음 체계표 외우기</li>
+          <li>문제로 단모음 구별하기</li>
+          <li>게임으로 단모음 구별하기</li>
+        </ul>
+      </div>
+      <a class="go" href="learn/문법/모음_완전_정복.html">▶️ 시작하기</a>
+      <label class="check"><input type="checkbox"> 다 했어요</label>
+    </section>
+
+    <section class="card" data-k="g202">
+      <span class="num">2</span>
+      <div class="code">G202 · 자음</div>
+      <h2>📮 자음 체계 구분하기</h2>
+      <p class="what">자음 하나를 보고 어디서, 어떻게 나는 소리인지 판별해요.</p>
+      <div class="todo">✅ <b>할 것: 4단계 모두</b>
+        <ul>
+          <li>소리 나는 위치</li>
+          <li>울림 여부</li>
+          <li>소리 내는 방법</li>
+          <li>소리의 세기</li>
+        </ul>
+      </div>
+      <a class="go" href="learn/문법/자음_체계_구분하기_3.html">▶️ 시작하기</a>
+      <label class="check"><input type="checkbox"> 다 했어요</label>
+    </section>
+
+    <section class="card" data-k="g212">
+      <span class="num">3</span>
+      <div class="code">G212 · 종합</div>
+      <h2>📐 음운 체계 익히기</h2>
+      <p class="what">자음 체계표를 채우고, 설명을 읽고 글자를 만들어요.</p>
+      <div class="todo">✅ <b>할 것: 3단계와 4단계만</b>
+        <ul>
+          <li>3단계 · 자음 배치하기</li>
+          <li>4단계 · 글자 완성하기</li>
+        </ul>
+        <div class="skip">1·2단계(단모음 체계표)는 1번 게임에서 이미 했어요. 시작 화면에서 <b>3단계</b>를 골라 시작하세요.</div>
+      </div>
+      <a class="go" href="learn/문법/음운체계_익히기.html">▶️ 시작하기</a>
+      <label class="check"><input type="checkbox"> 다 했어요</label>
+    </section>
+  </div>
+
+  <p class="foot">🔒 이 페이지는 아무 정보도 보내거나 저장하지 않습니다. '다 했어요' 표시는 이 기기에만 남아요.<br>보라라랩 국어 에듀테크 연구소 · boraralab.com</p>
+</div>
+<script>
+document.querySelectorAll('.card').forEach(card=>{
+  const box=card.querySelector('input'),key='eumun-done-'+card.dataset.k;
+  try{box.checked=localStorage.getItem(key)==='1'}catch(e){}
+  card.classList.toggle('done',box.checked);
+  box.addEventListener('change',()=>{
+    card.classList.toggle('done',box.checked);
+    try{localStorage.setItem(key,box.checked?'1':'0')}catch(e){}
+  });
+});
+</script>
+</body>
+</html>
