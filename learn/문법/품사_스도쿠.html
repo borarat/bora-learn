@@ -6,7 +6,8 @@
   2026.10.06 01:10 '학습 끝내기' 추가(교사 결정)·중간 종료 총평 — 지금까지 채운 결과로 마무리, 시간 보너스는 다 채웠을 때만, 끝까지 안 채우면 칭찬 문구 대신 '끝까지 풀지 않았어요 (n칸 남음)', 앱스크립트에 채운 칸·남은 칸(answeredCount·skippedCount) 함께 전송, 전송 안내가 판마다 쌓이던 것 정리
      2026.10.06 12:30 실제 조작 버그 검사 처음부터 다시 실행 — 전 항목 통과 확인 후 사이트 반영
      2026.10.07 13:58 끝낸 학습 다시 훑기(실제 조작 재검사): 중간 종료·0개 제목, 엑셀 정답 빨강, 클릭 버튼 포커스 해제, 크레딧 ·
-     2026.10.11 16:10 13차: 남은 확인 목록 반영(버그·표준·설계 결정) · 실제 조작 검사 통과 -->
+     2026.10.11 16:10 13차: 남은 확인 목록 반영(버그·표준·설계 결정) · 실제 조작 검사 통과
+     2026.12.18 11:40 PART 2(9×9)를 진짜 스도쿠로: 해답·빈칸 만들기에 3×3 칸 규칙 추가(답이 하나뿐인지 3×3까지 넣어 확인), 3×3 굵은 선, 안내문에 3×3 규칙. 1단계 빈칸이 17개로 모자라던 판(약 10%) 다시 만들기. PART 1(5×5)은 그대로 -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -208,7 +209,8 @@
   body.part2 .pick-side{display:block;}
   body.part2 .pick-main{display:none;}
   .hint{text-align:center;font-size:.95rem;color:var(--pt-dk);margin-top:10px;line-height:1.55;}
-  .hint-side{display:none;margin-top:10px;font-size:.88rem;line-height:1.55;background:var(--pt-soft);border-radius:12px;padding:10px;}
+  .p2only{display:none;} body.part2 .p2only{display:inline;}
+  .hint-side{display:none;word-break:keep-all;margin-top:10px;font-size:.88rem;line-height:1.55;background:var(--pt-soft);border-radius:12px;padding:10px;}
   body.part2 .hint-main{display:none;}
   body.part2 .hint-side{display:block;}
 
@@ -375,7 +377,7 @@
 
       <div class="credit-box">
         <p>제작 · 보라라샘 · 전주서신중학교 교사 · siaawase@gmail.com</p>
-        <p>제작일 2026.06.08 · <span id="lastMod">최종 수정 2026.10.11 16:10</span></p>
+        <p>제작일 2026.06.08 · <span id="lastMod">최종 수정 2026.12.18 11:40</span></p>
       </div>
 
       <div class="privacy" id="privacyOffline">
@@ -430,7 +432,7 @@
           <div class="board-wrap"><div class="board" id="board"></div></div>
           <div class="palette" id="palette"></div>
           <p class="current-pick pick-main">선택한 카드:<span class="pick-box" id="pickBoxMain">없음</span></p>
-          <p class="hint hint-main">① 낱말 카드를 고른 뒤 ② 점선 칸을 눌러 채우세요.<br>가로줄·세로줄에 같은 낱말이 한 번씩만 들어가야 해요.</p>
+          <p class="hint hint-main">① 낱말 카드를 고른 뒤 ② 점선 칸을 눌러 채우세요.<br>가로줄·세로줄<span class="p2only">·굵은 선 3×3 칸</span>에 같은 낱말이 한 번씩만 들어가야 해요.</p>
         </div>
         <div class="game-side">
           <button class="btn ghost" onclick="restart()">처음부터<br>다시하기</button>
@@ -441,7 +443,7 @@
             <div class="pick-side-label">선택한 카드</div>
             <div class="pick-box" id="pickBoxSide">없음</div>
           </div>
-          <p class="hint hint-side">① 낱말 카드를 고른 뒤<br>② 점선 칸을 눌러 채우세요.<br>가로줄·세로줄에 같은 낱말이<br>한 번씩만 들어가야 해요.</p>
+          <p class="hint hint-side">① 낱말 카드를 고른 뒤<br>② 점선 칸을 눌러 채우세요.<br><br>가로줄·세로줄<span class="p2only">·굵은 선 3×3 칸</span>에 같은 낱말이 한 번씩만 들어가야 해요.</p>
         </div>
       </div>
     </div>
@@ -567,7 +569,7 @@ const PART2={
   size:9,parts:["명사","대명사","수사","동사","형용사","관형사","부사","조사","감탄사"],
   short:["명","대","수","동","형","관","부","조","감"],
   colors:["--d1","--d2","--d3","--d4","--d5","--d6","--d7","--d8","--d9"],title:"형태·기능·의미에 따른 품사",
-  rule:"<b>형태·기능·의미</b>를 함께 보고 단어를 나눈 9가지 품사!<br>명사·대명사·수사·동사·형용사·관형사·부사·조사·감탄사를 가로 9칸·세로 9칸에 한 번씩 채워요.",
+  rule:"<b>형태·기능·의미</b>를 함께 보고 단어를 나눈 9가지 품사!<br>명사·대명사·수사·동사·형용사·관형사·부사·조사·감탄사를 가로 9칸·세로 9칸, 그리고 <b>굵은 선으로 나눈 3×3 칸</b>에 한 번씩 채워요.",
   stages:{1:{blanks:18,maxLine:2},2:{blanks:32,maxLine:4},3:{blanks:45,maxLine:6}},
   summaryTitle:"📚 9품사 정리",
   summary:[{name:"명사",desc:"사물·사람의 이름 (학교, 친구)"},{name:"대명사",desc:"이름을 대신 가리킴 (나, 그것)"},{name:"수사",desc:"수량·순서를 나타냄 (하나, 첫째)"},{name:"동사",desc:"움직임을 나타냄 (먹다, 달리다)"},{name:"형용사",desc:"성질·상태를 나타냄 (예쁘다, 높다)"},{name:"관형사",desc:"체언을 꾸며 줌 (헌, 모든)"},{name:"부사",desc:"주로 용언을 꾸며 줌 (매우, 빨리)"},{name:"조사",desc:"말의 관계·뜻을 더함 (이/가, 을/를)"},{name:"감탄사",desc:"느낌·부름·대답을 나타냄 (아, 네)"}]
@@ -577,9 +579,17 @@ const STAGE_DESC={1:"1단계 — 빈칸이 적어요. 한 줄에 빈칸 최대 2
 // ═══════════════════════════════════════════
 // 문제 생성
 // ═══════════════════════════════════════════
-function makeSolution(n){let g=[];for(let r=0;r<n;r++){g[r]=[];for(let c=0;c<n;c++)g[r][c]=(r*2+c)%n;}shuffle(g);const cols=[...Array(n).keys()];shuffle(cols);g=g.map(row=>cols.map(ci=>row[ci]));const perm=[...Array(n).keys()];shuffle(perm);g=g.map(row=>row.map(v=>perm[v]));return g;}
+function makeSolution(n){
+  // 9×9는 진짜 스도쿠 해답(가로·세로·3×3 칸 모두 한 번씩), 5×5는 가로·세로만 (2026.12.18)
+  if(n===9){const r3=[0,1,2];const rows=[],cols=[];shuffle([0,1,2]).forEach(b=>shuffle(r3.slice()).forEach(i=>rows.push(b*3+i)));shuffle([0,1,2]).forEach(b=>shuffle(r3.slice()).forEach(i=>cols.push(b*3+i)));const perm=shuffle([...Array(9).keys()]);return rows.map(r=>cols.map(c=>perm[(3*(r%3)+Math.floor(r/3)+c)%9]));}
+  let g=[];for(let r=0;r<n;r++){g[r]=[];for(let c=0;c<n;c++)g[r][c]=(r*2+c)%n;}shuffle(g);const cols=[...Array(n).keys()];shuffle(cols);g=g.map(row=>cols.map(ci=>row[ci]));const perm=[...Array(n).keys()];shuffle(perm);g=g.map(row=>row.map(v=>perm[v]));return g;}
 function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
-function countSolutions(fixed,sol,n,limit){const grid=[];for(let r=0;r<n;r++){grid[r]=[];for(let c=0;c<n;c++)grid[r][c]=fixed[r][c]?sol[r][c]:-1;}let cnt=0;function canPlace(r,c,v){for(let i=0;i<n;i++)if(grid[r][i]===v||grid[i][c]===v)return false;return true;}function solve(){if(cnt>=limit)return;for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(grid[r][c]===-1){for(let v=0;v<n;v++)if(canPlace(r,c,v)){grid[r][c]=v;solve();grid[r][c]=-1;}return;}cnt++;}solve();return cnt;}
+function hasBox(n){return n===9;}
+function countSolutions(fixed,sol,n,limit){const grid=[];for(let r=0;r<n;r++){grid[r]=[];for(let c=0;c<n;c++)grid[r][c]=fixed[r][c]?sol[r][c]:-1;}let cnt=0;const box=hasBox(n);
+  function canPlace(r,c,v){for(let i=0;i<n;i++)if(grid[r][i]===v||grid[i][c]===v)return false;if(box){const br=r-r%3,bc=c-c%3;for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(grid[br+i][bc+j]===v)return false;}return true;}
+  function solve(){if(cnt>=limit)return;let best=null,bestOpts=null;for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(grid[r][c]===-1){const opts=[];for(let v=0;v<n;v++)if(canPlace(r,c,v))opts.push(v);if(!opts.length)return;if(!best||opts.length<bestOpts.length){best=[r,c];bestOpts=opts;if(opts.length===1)break;}}
+    if(!best){cnt++;return;}const[r,c]=best;for(const v of bestOpts){grid[r][c]=v;solve();grid[r][c]=-1;if(cnt>=limit)return;}}
+  solve();return cnt;}
 function makeFixed(sol,n,tb,ml){const fixed=[];for(let r=0;r<n;r++){fixed[r]=[];for(let c=0;c<n;c++)fixed[r][c]=1;}const cells=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++)cells.push([r,c]);shuffle(cells);let blanks=0;for(const[r,c]of cells){if(blanks>=tb)break;let rb=0,cb=0;for(let i=0;i<n;i++){if(!fixed[r][i])rb++;if(!fixed[i][c])cb++;}if(rb>=ml||cb>=ml)continue;fixed[r][c]=0;if(countSolutions(fixed,sol,n,2)===1)blanks++;else fixed[r][c]=1;}return fixed;}
 function generatePuzzle(part,stage){const n=part.size;const cfg=part.stages[stage];return{solution:makeSolution(n),get fixed(){return makeFixed(this.solution,n,cfg.blanks,cfg.maxLine);}};const sol=makeSolution(n);return{solution:sol,fixed:makeFixed(sol,n,cfg.blanks,cfg.maxLine)};}
 
@@ -587,7 +597,7 @@ function generatePuzzle(part,stage){const n=part.size;const cfg=part.stages[stag
 // 상태
 // ═══════════════════════════════════════════
 let DATA=PART1,currentPart=1,currentStage=1,state={};
-function freshState(){const n=DATA.size;const sol=makeSolution(n);const cfg=DATA.stages[currentStage];const fixed=makeFixed(sol,n,cfg.blanks,cfg.maxLine);state={grid:[],fixed,solution:sol,selChip:null,score:0,ok:0,no:0,combo:0,maxCombo:0,totalBlanks:0,startTime:0,elapsed:0,finished:false,wrongSeen:{}};  /* wrongSeen: 칸별로 이미 틀린 카드 (같은 오답 재감점 금지) */for(let r=0;r<n;r++){state.grid[r]=[];for(let c=0;c<n;c++){if(fixed[r][c])state.grid[r][c]=sol[r][c];else{state.grid[r][c]=-1;state.totalBlanks++;}}};}
+function freshState(){const n=DATA.size;const cfg=DATA.stages[currentStage];let sol,fixed;for(let t=0;t<30;t++){sol=makeSolution(n);fixed=makeFixed(sol,n,cfg.blanks,cfg.maxLine);if(fixed.flat().filter(x=>!x).length>=cfg.blanks)break;}  /* 빈칸 수가 단계 설정보다 모자라면 새 판으로 다시 (2026.12.18) */state={grid:[],fixed,solution:sol,selChip:null,score:0,ok:0,no:0,combo:0,maxCombo:0,totalBlanks:0,startTime:0,elapsed:0,finished:false,wrongSeen:{}};  /* wrongSeen: 칸별로 이미 틀린 카드 (같은 오답 재감점 금지) */for(let r=0;r<n;r++){state.grid[r]=[];for(let c=0;c<n;c++){if(fixed[r][c])state.grid[r][c]=sol[r][c];else{state.grid[r][c]=-1;state.totalBlanks++;}}};}
 
 // ═══════════════════════════════════════════
 // 타이머
@@ -722,6 +732,7 @@ function buildBoard(){
     const cell=document.createElement('div');cell.className='cell';
     cell.style.width=cellW+'px';cell.style.height=cellH+'px';cell.style.fontSize=fontSize;
     cell.dataset.r=r;cell.dataset.c=c;
+    if(hasBox(n)){if(c%3===2&&c<n-1)cell.style.marginRight=(isMobile()?'3px':'6px');if(r%3===2&&r<n-1)cell.style.marginBottom=(isMobile()?'3px':'6px');}  // 3×3 칸 굵은 선 (2026.12.18)
     if(state.fixed[r][c]){const v=state.grid[r][c];cell.classList.add('fixed');cell.textContent=cellLabel(v);cell.style.color='var('+DATA.colors[v]+')';}
     else if(state.grid[r][c]!==-1){const v=state.grid[r][c];cell.classList.add('filled','locked');cell.textContent=cellLabel(v);cell.style.color='var('+DATA.colors[v]+')';} // 화면 크기 바뀌어 다시 그릴 때 맞힌 칸 유지 (2026.10.01)
     else{cell.classList.add('empty');cell.onclick=()=>onCellClick(r,c);}
