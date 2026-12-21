@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <!-- 품사 스도쿠 대결 순위판 (2026.12.21)
      주소: 품사_스도쿠_대결순위.html?battle=대결번호   (선택: &mask=1 이름 가운데 글자 가리기)
-     품사 스도쿠 대결 기록 웹앱(doGet ?action=rank)에서 5초마다 순위를 읽어 온다. 전자칠판에 띄우는 화면 -->
+     품사 스도쿠 대결 기록 웹앱(doGet ?action=rank)에서 5초마다 순위를 읽어 온다. 전자칠판에 띄우는 화면
+     2026.12.21 13:40 실시간: 푸는 중인 학생도 채운 칸·진행 막대·경과 시간·오답·콤보로 보여 줌 -->
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -72,6 +73,17 @@
   .rr{text-align:right;}
   .rr b{display:block;font-size:clamp(1.4rem,2vw,2rem);font-weight:900;color:var(--pt-dk);}
   .rr span{font-size:clamp(.82rem,1vw,1rem);color:var(--ink2);}
+  .bar{height:12px;border-radius:999px;background:var(--pt-soft);overflow:hidden;margin-top:6px;}
+  .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--pt),#a58cf0);transition:width 1.2s ease;}
+  .pcard .bar{height:18px;margin:12px auto 0;width:86%;}
+  .prog{font-size:clamp(1.6rem,2.8vw,3rem);font-weight:900;margin-top:10px;color:var(--pt-dk);}
+  .r1 .prog{font-size:clamp(2rem,3.4vw,3.6rem);}
+  .prog small{font-size:.5em;color:var(--ink2);font-weight:700;}
+  .tag{display:inline-block;font-size:.8rem;font-weight:800;border-radius:999px;padding:2px 10px;vertical-align:middle;margin-left:6px;}
+  .tag.done{background:#e3f6e9;color:#1d7a43;} .tag.play{background:var(--pt-soft);color:var(--pt-dk);} .tag.gave{background:#eee;color:#777;}
+  .fire{color:#e0541b;font-weight:900;}
+  .row.gave{opacity:.55;}
+  .row .rmid{min-width:0;}
   .fresh{animation:fresh 2.4s ease-out;}
   @keyframes fresh{0%{background:#fff2b8;transform:scale(1.04)}100%{transform:scale(1)}}
 
@@ -123,19 +135,20 @@ const params = new URLSearchParams(location.search);
 const CODE = (params.get('battle') || '').trim();
 let MASK = params.get('mask') === '1';
 let CLS = 'all';           // 반 고르기
-let data = null, seen = null, lastOk = 0, timer = null, loading = false, toastT = null;
-let freshKeys = new Set();
+let data = null, seenDone = null, lastOk = 0, loading = false, toastT = null, clockOff = 0;
+let freshKeys = new Set(), prevW = {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const keyOf = r => r.cls + '-' + r.no;
 
 function fmtRec(sec){ const m = Math.floor(sec/60), s = (sec - m*60).toFixed(1); return m + ':' + (s < 10 ? '0' : '') + s; }
+function fmtClock(sec){ sec = Math.max(0, Math.floor(sec)); return Math.floor(sec/60) + ':' + String(sec % 60).padStart(2, '0'); }
 function shown(name){
   name = String(name);
   if (!MASK || name.length < 2) return name;
   if (name.length === 2) return name[0] + '○';
   return name[0] + '○'.repeat(name.length - 2) + name[name.length - 1];
 }
-const keyOf = r => r.cls + '-' + r.no;
 
 // ── 대결 번호가 없으면 입력 화면 ──
 if (!CODE || !/^[0-9A-Za-z가-힣_-]{1,20}$/.test(CODE)) {
@@ -148,7 +161,8 @@ if (!CODE || !/^[0-9A-Za-z가-힣_-]{1,20}$/.test(CODE)) {
   document.title = '대결 ' + CODE + ' · 품사 스도쿠 순위';
   render();
   load();
-  timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
+  setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
+  setInterval(tick, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 }
 function go(){ const v = $('code').value.trim(); if (v) location.search = '?battle=' + encodeURIComponent(v); }
@@ -159,6 +173,7 @@ async function load(){
     const res = await fetch(API + '?action=rank&battle=' + encodeURIComponent(CODE) + '&t=' + Date.now());
     const d = await res.json();
     if (d.status !== 'ok') throw new Error(d.message || 'error');
+    if (d.now) clockOff = d.now - Date.now();
     announce(d);
     data = d; lastOk = Date.now();
   } catch (e) { /* 다음 번에 다시 */ }
@@ -166,41 +181,52 @@ async function load(){
   render();
 }
 
+// 순서: 완주(기록 빠른 순) → 푸는 중(채운 칸 많은 순, 오답 적은 순) → 기권
+function ordered(list){
+  const w = o => o.state === 'done' ? 0 : o.state === 'play' ? 1 : 2;
+  return list.slice().sort((a, b) => w(a) - w(b) ||
+    (a.state === 'done' ? (a.rec - b.rec || b.combo - a.combo || a.at - b.at)
+                        : ((b.filled || 0) - (a.filled || 0) || (a.wrong || 0) - (b.wrong || 0) || (a.startAt || 0) - (b.startAt || 0))));
+}
+
 // 새로 완주한 사람 알림 (처음 불러올 때는 알리지 않음)
 function announce(d){
-  const keys = new Set(d.rows.map(keyOf));
+  const list = ordered(d.people || []);
+  const done = list.filter(o => o.state === 'done');
   freshKeys = new Set();
-  if (seen) {
-    const news = d.rows.map((r, i) => ({ r, rank: i + 1 })).filter(x => !seen.has(keyOf(x.r)));
+  if (seenDone) {
+    const news = done.map((r, i) => ({ r, rank: i + 1 })).filter(x => !seenDone.has(keyOf(x.r)));
     news.forEach(x => freshKeys.add(keyOf(x.r)));
     if (news.length) {
       const x = news[news.length - 1];
-      toast(`🎉 ${x.r.cls}반 ${shown(x.r.name)} 완주! ${x.rank}위` + (news.length > 1 ? ` 외 ${news.length - 1}명` : ''));
+      toast(`🏁 ${x.r.cls}반 ${shown(x.r.name)} 완주! ${fmtRec(x.r.rec)} · ${x.rank}위` + (news.length > 1 ? ` 외 ${news.length - 1}명` : ''));
     }
   }
-  seen = keys;
+  seenDone = new Set(done.map(keyOf));
 }
-function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3500); }
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 4000); }
+
+function blanksOf(o, all){ return o.blanks || Math.max(0, ...all.map(x => x.blanks || 0)) || 45; }
+function pct(o, all){ return o.state === 'done' ? 100 : Math.min(100, Math.round(100 * (o.filled || 0) / blanksOf(o, all))); }
 
 function render(){
   if (!CODE) return;
   const ok = lastOk && Date.now() - lastOk < REFRESH_MS * 3;
-  const all = data ? data.rows : [];
+  const all = data ? (data.people || []) : [];
   const classes = [...new Set(all.map(r => r.cls))].sort((a, b) => a - b);
   if (CLS !== 'all' && classes.indexOf(CLS) === -1) CLS = 'all';
-  const rows = CLS === 'all' ? all : all.filter(r => r.cls === CLS);
-  const players = data ? Math.max(data.players, data.finished + data.given) : 0;
-  const now = new Date(lastOk || Date.now());
-  const time = lastOk ? now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '불러오는 중…';
+  const list = ordered(CLS === 'all' ? all : all.filter(r => r.cls === CLS));
+  const nDone = all.filter(o => o.state === 'done').length, nPlay = all.filter(o => o.state === 'play').length;
+  const time = lastOk ? new Date(lastOk).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '불러오는 중…';
 
   let h = `<div class="top">
     <div class="title">⚔️ 품사 스도쿠 대결</div>
     <div class="chip">대결 번호 ${esc(CODE)}</div>
     <div class="live ${data && !ok ? 'bad' : ''}"><span class="dot"></span>${data && !ok ? '연결이 끊겼어요 · 다시 시도 중' : '실시간 · ' + time}</div>
     <div class="counts">
-      <div class="count"><span>참가</span><b class="num">${players}</b></div>
-      <div class="count"><span>완주</span><b class="num">${data ? data.finished : 0}</b></div>
-      <div class="count"><span>푸는 중</span><b class="num">${data ? Math.max(0, players - data.finished - data.given) : 0}</b></div>
+      <div class="count"><span>참가</span><b class="num">${all.length}</b></div>
+      <div class="count"><span>푸는 중</span><b class="num">${nPlay}</b></div>
+      <div class="count"><span>완주</span><b class="num">${nDone}</b></div>
     </div>
     <div class="tools">
       <button class="tool ${MASK ? 'on' : ''}" onclick="toggleMask()">${MASK ? '이름 보이기' : '이름 가리기'}</button>
@@ -211,40 +237,63 @@ function render(){
   h += `<div class="filters">${classes.length > 1 ? ['all', ...classes].map(c =>
         `<button class="tool ${CLS === c ? 'on' : ''}" onclick="pick('${c}')">${c === 'all' ? '전체' : c + '반'}</button>`).join('') : ''}</div>`;
 
+  const tag = o => o.state === 'done' ? '<span class="tag done">🏁 완주</span>' : o.state === 'play' ? '<span class="tag play">풀고 있어요</span>' : '<span class="tag gave">🏳️ 기권</span>';
+  const clock = o => o.state === 'play' && o.startAt ? `<span class="num" data-start="${o.startAt}">${fmtClock((Date.now() + clockOff - o.startAt) / 1000)}</span>` : '';
+  const combo = o => (o.combo || 0) >= 5 && o.state === 'play' ? ` · <span class="fire">🔥${o.combo}콤보</span>` : '';
+
   if (!data && !lastOk) {
     h += `<div class="empty-msg">⏳ 순위를 불러오고 있어요</div>`;
-  } else if (!rows.length) {
-    h += `<div class="empty-msg">🏁 아직 완주한 사람이 없어요<small>${players ? '지금 ' + players + '명이 풀고 있어요' : '학생들이 게임을 시작하면 여기에 순위가 나타나요'}</small></div>`;
+  } else if (!list.length) {
+    h += `<div class="empty-msg">🏁 아직 시작한 사람이 없어요<small>학생들이 게임을 시작하면 여기에 바로 나타나요</small></div>`;
   } else {
     const medal = ['🥇', '🥈', '🥉'], order = [1, 0, 2];
     h += `<div class="podium">` + order.map(i => {
-      const r = rows[i];
-      if (!r) return `<div class="pcard r${i + 1} empty"><div class="medal">${medal[i]}</div><div class="pwho">${i + 1}위 자리 비어 있음</div></div>`;
-      return `<div class="pcard r${i + 1} ${freshKeys.has(keyOf(r)) ? 'fresh' : ''}">
+      const r = list[i];
+      if (!r || r.state === 'gave') return `<div class="pcard r${i + 1} empty"><div class="medal">${medal[i]}</div><div class="pwho">${i + 1}위 자리 비어 있음</div></div>`;
+      const k = keyOf(r);
+      const body = r.state === 'done'
+        ? `<div class="prec num">${fmtRec(r.rec)}</div><div class="pdet num">🏁 시간 ${fmtRec(r.sec)} · 오답 ${r.wrong} · 콤보 ${r.combo}</div>`
+        : `<div class="prog num">${r.filled || 0}<small> / ${blanksOf(r, all)}칸</small></div>
+           <div class="bar"><i data-k="${k}" data-w="${pct(r, all)}"></i></div>
+           <div class="pdet num">⏱ ${clock(r)} · 오답 ${r.wrong || 0}${combo(r)}</div>`;
+      return `<div class="pcard r${i + 1} ${freshKeys.has(k) ? 'fresh' : ''}">
         <div class="medal">${medal[i]}</div>
         <div class="pname">${esc(shown(r.name))}</div>
-        <div class="pwho">${esc(r.cls)}반 ${esc(r.no)}번</div>
-        <div class="prec num">${fmtRec(r.rec)}</div>
-        <div class="pdet num">시간 ${fmtRec(r.sec)} · 오답 ${r.wrong} · 콤보 ${r.combo}</div>
-      </div>`;
+        <div class="pwho">${esc(r.cls)}반 ${esc(r.no)}번</div>${body}</div>`;
     }).join('') + `</div>`;
-    if (rows.length > 3) {
-      h += `<div class="list">` + rows.slice(3).map((r, k) => `<div class="row ${freshKeys.has(keyOf(r)) ? 'fresh' : ''}">
-        <div class="rk num">${k + 4}</div>
-        <div class="rn">${esc(shown(r.name))}<small>${esc(r.cls)}반 ${esc(r.no)}번</small></div>
-        <div class="rr"><b class="num">${fmtRec(r.rec)}</b><span class="num">오답 ${r.wrong} · 콤보 ${r.combo}</span></div>
-      </div>`).join('') + `</div>`;
+    const rest = list.slice(3);
+    if (rest.length) {
+      h += `<div class="list">` + rest.map((r, k) => {
+        const key = keyOf(r);
+        const right = r.state === 'done'
+          ? `<b class="num">${fmtRec(r.rec)}</b><span class="num">오답 ${r.wrong} · 콤보 ${r.combo}</span>`
+          : r.state === 'play'
+          ? `<b class="num">${r.filled || 0}<span> / ${blanksOf(r, all)}칸</span></b><span class="num">⏱ ${clock(r)} · 오답 ${r.wrong || 0}${combo(r)}</span>`
+          : `<b class="num" style="color:#999">${r.filled || 0}<span> / ${blanksOf(r, all)}칸</span></b><span>그만둠</span>`;
+        return `<div class="row ${r.state === 'gave' ? 'gave' : ''} ${freshKeys.has(key) ? 'fresh' : ''}">
+          <div class="rk num">${r.state === 'gave' ? '–' : k + 4}</div>
+          <div class="rmid"><div class="rn">${esc(shown(r.name))}<small>${esc(r.cls)}반 ${esc(r.no)}번</small>${r.state === 'done' ? tag(r) : ''}</div>
+            ${r.state === 'play' ? `<div class="bar"><i data-k="${key}" data-w="${pct(r, all)}"></i></div>` : ''}</div>
+          <div class="rr">${right}</div></div>`;
+      }).join('') + `</div>`;
     }
   }
-  h += `<div class="foot"><b>기록 = 걸린 시간 + 오답 1개당 ${WRONG_SEC}초</b> · 기록이 같으면 최고 콤보가 높은 사람이 앞서요<br>한 사람당 처음 기록만 순위에 들어가요 · 5초마다 새로 고침</div>`;
+  h += `<div class="foot"><b>푸는 동안은 채운 칸이 많은 순 · 완주하면 기록 순으로 확정</b><br>기록 = 걸린 시간 + 오답 1개당 ${WRONG_SEC}초 · 한 사람당 처음 기록만 순위에 들어가요 · 5초마다 새로 고침</div>`;
+
   $('app').innerHTML = h;
-  $('app').classList.toggle('compact', rows.length > 15);
+  $('app').classList.toggle('compact', list.length > 15);
+  // 진행 막대: 지난 길이에서 새 길이로 부드럽게
+  const bars = [...document.querySelectorAll('.bar i')];
+  bars.forEach(b => { b.style.transition = 'none'; b.style.width = (prevW[b.dataset.k] || 0) + '%'; });
+  requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach(b => {
+    b.style.transition = ''; b.style.width = b.dataset.w + '%'; prevW[b.dataset.k] = +b.dataset.w; })));
   freshKeys = new Set();   // 반짝임은 새로 들어온 그 한 번만
 }
+function tick(){ document.querySelectorAll('[data-start]').forEach(el => { el.textContent = fmtClock((Date.now() + clockOff - +el.dataset.start) / 1000); }); }
 function pick(c){ CLS = c; render(); }
 function toggleMask(){ MASK = !MASK; const p = new URLSearchParams(location.search); if (MASK) p.set('mask', '1'); else p.delete('mask'); history.replaceState(null, '', '?' + p.toString()); render(); }
 function full(){ if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); else document.exitFullscreen && document.exitFullscreen(); }
-setInterval(() => { if (CODE && data) render(); }, 1000 * 15);   // 연결 상태 표시 갱신
+setInterval(() => { if (CODE && data && Date.now() - lastOk > REFRESH_MS * 3) render(); }, 15000);   // 연결 끊김 표시
 </script>
 </body>
 </html>
