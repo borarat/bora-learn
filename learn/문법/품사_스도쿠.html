@@ -7,7 +7,7 @@
      2026.10.06 12:30 실제 조작 버그 검사 처음부터 다시 실행 — 전 항목 통과 확인 후 사이트 반영
      2026.10.07 13:58 끝낸 학습 다시 훑기(실제 조작 재검사): 중간 종료·0개 제목, 엑셀 정답 빨강, 클릭 버튼 포커스 해제, 크레딧 ·
      2026.10.11 16:10 13차: 남은 확인 목록 반영(버그·표준·설계 결정) · 실제 조작 검사 통과
-     2026.12.21 11:50 대결 모드(?battle=번호): 같은 번호면 모두 같은 판(번호로 정해지는 난수), 시작할 때 반·번호·이름, 기록 = 걸린 시간 + 오답 1개당 10초, 대결 기록용 웹앱으로 전송(BATTLE_URL), 대결 중 '처음부터·단계 선택·시작화면' 버튼 숨김. 대결 번호가 없으면 예전과 똑같이 동작
+     2026.12.21 13:20 대결 모드(?battle=번호): 같은 번호면 모두 같은 판(번호로 정해지는 난수), 시작할 때 반·번호·이름, 기록 = 걸린 시간 + 오답 1개당 10초, 대결 기록용 웹앱으로 전송(BATTLE_URL), 결과 화면에 순위판 링크(품사_스도쿠_대결순위.html), 대결 중 '처음부터·단계 선택·시작화면' 버튼 숨김. 대결 번호가 없으면 예전과 똑같이 동작
      2026.12.18 11:40 PART 2(9×9)를 진짜 스도쿠로: 해답·빈칸 만들기에 3×3 칸 규칙 추가(답이 하나뿐인지 3×3까지 넣어 확인), 3×3 굵은 선, 안내문에 3×3 규칙. 1단계 빈칸이 17개로 모자라던 판(약 10%) 다시 만들기. PART 1(5×5)은 그대로 -->
 <head>
 <meta charset="UTF-8">
@@ -382,7 +382,7 @@
 
       <div class="credit-box">
         <p>제작 · 보라라샘 · 전주서신중학교 교사 · siaawase@gmail.com</p>
-        <p>제작일 2026.06.08 · <span id="lastMod">최종 수정 2026.12.21 11:50</span></p>
+        <p>제작일 2026.06.08 · <span id="lastMod">최종 수정 2026.12.21 13:20</span></p>
       </div>
 
       <div class="privacy" id="privacyOffline">
@@ -546,7 +546,7 @@ let STUDENT = { id:"", name:"", className:"", verified:false };
 // ★ 대결 모드 (2026.12.21) — 주소 끝에 ?battle=대결번호  (선택: &stage=1~3, &part=1 — 기본은 PART 2 · 3단계)
 //   같은 대결 번호면 모두 같은 판을 푼다. 기록 = 걸린 시간 + 오답 1개당 10초. 순위는 선생님 시트의 '순위' 탭
 // ═══════════════════════════════════════════
-const BATTLE_URL="";   // 대결 기록용 웹앱 주소 (선생님이 배포한 주소를 넣는다). 비어 있으면 기록을 보내지 않고 화면에만 보여 준다
+const BATTLE_URL="https://script.google.com/macros/s/AKfycbzuLfORHwo2TYdIJEMvzZ0l6T0R7hMqsrb7l8xlDwvTq4Mp2NpyJNdDuDIEdjO7v3NO/exec";   // 대결 기록용 웹앱 주소 (2026.12.21 배포). 비우면 기록을 보내지 않고 화면에만 보여 준다
 const WRONG_SEC=10;
 const BATTLE=(()=>{const code=(params.get('battle')||'').trim();if(!code||!/^[0-9A-Za-z가-힣_-]{1,20}$/.test(code))return null;
   const st=parseInt(params.get('stage'),10);return{code,part:params.get('part')==='1'?1:2,stage:[1,2,3].indexOf(st)!==-1?st:3,cls:'',no:'',name:''};})();
@@ -756,6 +756,7 @@ function sendBattle(){
   el.innerHTML=r.done?'⚔️ 대결 기록<br><b>'+fmtRec(r.rec)+'</b><br><span class="sub">걸린 시간 '+fmtRec(r.sec)+' + 오답 '+state.no+'개 × '+WRONG_SEC+'초 · 최고 콤보 '+state.maxCombo+'</span>'
                   :'🏳️ 빈칸을 다 채우지 않아 대결 순위에는 들어가지 않아요 ('+r.left+'칸 남음)';
   const st=document.createElement('div');st.className='sub';st.style.marginTop='6px';st.textContent=BATTLE_URL?'기록 보내는 중…':'';el.appendChild(st);box.appendChild(el);
+  if(r.done&&BATTLE_URL){const lk=document.createElement('a');lk.href='품사_스도쿠_대결순위.html?battle='+encodeURIComponent(BATTLE.code);lk.target='_blank';lk.rel='noopener';lk.textContent='🏆 순위판 보기';lk.style.cssText='display:inline-block;margin-top:8px;padding:6px 16px;border-radius:10px;background:#5a3fb0;color:#fff;font-weight:700;text-decoration:none;font-size:.95rem;';el.appendChild(lk);}
   if(!BATTLE_URL)return;
   if(state.battleRes){showBattleStatus(st,state.battleRes);return;}   // 이미 보낸 판은 다시 보내지 않는다
   if(state.battleSending)return;state.battleSending=true;

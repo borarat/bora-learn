@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<!-- 품사 스도쿠 대결 순위판 (2026.12.21)
+     주소: 품사_스도쿠_대결순위.html?battle=대결번호   (선택: &mask=1 이름 가운데 글자 가리기)
+     품사 스도쿠 대결 기록 웹앱(doGet ?action=rank)에서 5초마다 순위를 읽어 온다. 전자칠판에 띄우는 화면 -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>품사 스도쿠 대결 순위</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#24232b;--ink2:#6b6878;--paper:#ffffff;--bg:#f3f0fb;--line:#e2dcf3;
+    --pt:#7c5fd3;--pt-dk:#4b2fa0;--pt-soft:#ece7fb;
+    --gold:#e3a812;--gold-bg:#fff6d9;--silver:#8d96a8;--silver-bg:#eef1f6;--bronze:#c4783d;--bronze-bg:#fbeee3;
+    --live:#22a55b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);
+       background:radial-gradient(1200px 600px at 50% -10%,#e4dcfa 0%,var(--bg) 60%);min-height:100%;}
+  .wrap{width:min(96vw,1600px);margin:0 auto;padding:20px 0 28px;}
+  .num{font-variant-numeric:tabular-nums;}
+
+  /* 상단 띠 */
+  .top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--paper);border-radius:22px;
+       padding:16px 24px;box-shadow:0 6px 24px rgba(75,47,160,.10);}
+  .title{font-size:clamp(1.6rem,2.6vw,2.6rem);font-weight:900;color:var(--pt-dk);letter-spacing:-.5px;white-space:nowrap;}
+  .chip{background:var(--pt-soft);color:var(--pt-dk);font-weight:800;border-radius:999px;padding:6px 16px;font-size:clamp(1rem,1.4vw,1.35rem);white-space:nowrap;}
+  .live{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:clamp(.9rem,1.1vw,1.05rem);white-space:nowrap;}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(34,165,91,.5);animation:pulse 2s infinite;}
+  .live.bad .dot{background:#c62828;animation:none;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,165,91,.5)}70%{box-shadow:0 0 0 12px rgba(34,165,91,0)}100%{box-shadow:0 0 0 0 rgba(34,165,91,0)}}
+  .counts{margin-left:auto;display:flex;gap:10px;}
+  .count{background:var(--bg);border-radius:14px;padding:6px 14px;text-align:center;min-width:86px;}
+  .count span{display:block;font-size:.85rem;color:var(--ink2);font-weight:700;}
+  .count b{font-size:clamp(1.4rem,2vw,2rem);font-weight:900;line-height:1.15;}
+  .tools{display:flex;gap:8px;}
+  .tool{border:2px solid var(--line);background:var(--paper);color:var(--pt-dk);border-radius:12px;padding:7px 12px;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;white-space:nowrap;}
+  .tool.on{background:var(--pt-dk);color:#fff;border-color:var(--pt-dk);}
+
+  /* 반 고르기 */
+  .filters{display:flex;gap:8px;justify-content:center;margin:16px 0 0;flex-wrap:wrap;}
+  .filters:empty{display:none;}
+
+  /* 시상대 */
+  .podium{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:20px;align-items:end;margin-top:22px;}
+  .pcard{border-radius:26px;padding:22px 18px 20px;text-align:center;position:relative;background:var(--paper);
+         box-shadow:0 10px 30px rgba(36,35,43,.10);border:4px solid transparent;min-height:220px;
+         display:flex;flex-direction:column;justify-content:center;}
+  .pcard.r1{border-color:var(--gold);background:linear-gradient(180deg,var(--gold-bg),#fff 70%);min-height:290px;}
+  .pcard.r2{border-color:var(--silver);background:linear-gradient(180deg,var(--silver-bg),#fff 70%);}
+  .pcard.r3{border-color:var(--bronze);background:linear-gradient(180deg,var(--bronze-bg),#fff 70%);}
+  .pcard.empty{opacity:.45;border-style:dashed;border-color:var(--line);background:var(--paper);}
+  .medal{font-size:clamp(2.6rem,4.4vw,4.6rem);line-height:1;}
+  .r1 .medal{font-size:clamp(3.2rem,5.6vw,6rem);}
+  .pname{font-size:clamp(1.8rem,3.4vw,3.6rem);font-weight:900;margin-top:8px;line-height:1.15;word-break:keep-all;}
+  .r1 .pname{font-size:clamp(2.2rem,4.2vw,4.6rem);}
+  .pwho{font-size:clamp(1rem,1.4vw,1.4rem);color:var(--ink2);font-weight:700;margin-top:4px;}
+  .prec{font-size:clamp(2rem,3.4vw,3.6rem);font-weight:900;margin-top:10px;color:var(--pt-dk);}
+  .r1 .prec{font-size:clamp(2.4rem,4.2vw,4.4rem);}
+  .pdet{font-size:clamp(.9rem,1.15vw,1.15rem);color:var(--ink2);margin-top:4px;}
+
+  /* 4위부터 */
+  .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:12px;margin-top:24px;}
+  .row{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:14px;background:var(--paper);
+       border-radius:18px;padding:12px 20px;box-shadow:0 4px 14px rgba(36,35,43,.06);}
+  .rk{font-size:clamp(1.4rem,2vw,2rem);font-weight:900;color:var(--pt);text-align:center;}
+  .rn{font-size:clamp(1.3rem,1.9vw,1.9rem);font-weight:800;line-height:1.2;word-break:keep-all;}
+  .rn small{font-size:.62em;color:var(--ink2);font-weight:700;margin-left:8px;}
+  .rr{text-align:right;}
+  .rr b{display:block;font-size:clamp(1.4rem,2vw,2rem);font-weight:900;color:var(--pt-dk);}
+  .rr span{font-size:clamp(.82rem,1vw,1rem);color:var(--ink2);}
+  .fresh{animation:fresh 2.4s ease-out;}
+  @keyframes fresh{0%{background:#fff2b8;transform:scale(1.04)}100%{transform:scale(1)}}
+
+  .empty-msg{margin-top:40px;text-align:center;font-size:clamp(1.4rem,2.4vw,2.4rem);font-weight:800;color:var(--pt-dk);line-height:1.6;}
+  .empty-msg small{display:block;font-size:.55em;color:var(--ink2);font-weight:700;}
+  .foot{margin-top:24px;text-align:center;color:var(--ink2);font-size:clamp(.95rem,1.2vw,1.15rem);line-height:1.7;}
+  .foot b{color:var(--pt-dk);}
+
+  /* 새 기록 알림 */
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,140%);background:var(--pt-dk);color:#fff;
+         border-radius:18px;padding:16px 28px;font-size:clamp(1.2rem,2vw,2rem);font-weight:800;
+         box-shadow:0 14px 40px rgba(36,35,43,.3);transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .3s;z-index:10;white-space:nowrap;opacity:0;visibility:hidden;}
+  .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;}
+
+  /* 대결 번호 입력 */
+  .ask{max-width:520px;margin:12vh auto 0;background:var(--paper);border-radius:24px;padding:34px;text-align:center;box-shadow:0 10px 30px rgba(75,47,160,.12);}
+  .ask h1{font-size:1.9rem;color:var(--pt-dk);font-weight:900;}
+  .ask p{color:var(--ink2);margin:10px 0 18px;line-height:1.6;}
+  .ask input{width:100%;font:inherit;font-size:1.6rem;text-align:center;padding:12px;border:3px solid var(--line);border-radius:14px;}
+  .ask button{margin-top:14px;width:100%;font:inherit;font-size:1.3rem;font-weight:800;padding:13px;border:none;border-radius:14px;background:var(--pt-dk);color:#fff;cursor:pointer;}
+
+  /* 많이 완주하면 한 화면에 더 들어가게 */
+  .compact .pcard{min-height:170px;padding:14px 14px 12px;}
+  .compact .pcard.r1{min-height:210px;}
+  .compact .medal{font-size:clamp(2rem,3vw,3rem);} .compact .r1 .medal{font-size:clamp(2.4rem,3.6vw,3.8rem);}
+  .compact .pname{font-size:clamp(1.6rem,2.6vw,2.8rem);} .compact .r1 .pname{font-size:clamp(1.9rem,3.2vw,3.4rem);}
+  .compact .prec{font-size:clamp(1.7rem,2.6vw,2.8rem);margin-top:4px;} .compact .r1 .prec{font-size:clamp(2rem,3.2vw,3.3rem);}
+  .compact .list{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:8px;margin-top:16px;}
+  .compact .row{padding:6px 16px;grid-template-columns:48px 1fr auto;}
+  .compact .rn,.compact .rr b,.compact .rk{font-size:clamp(1.1rem,1.5vw,1.5rem);}
+  @media (max-width:760px){
+    .podium{grid-template-columns:1fr;}
+    .pcard.r1{order:-1;}
+    .counts{margin-left:0;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// 품사 스도쿠 대결 기록 웹앱 (게임의 BATTLE_URL 과 같은 주소)
+const API = "https://script.google.com/macros/s/AKfycbzuLfORHwo2TYdIJEMvzZ0l6T0R7hMqsrb7l8xlDwvTq4Mp2NpyJNdDuDIEdjO7v3NO/exec";
+const REFRESH_MS = 5000;
+const WRONG_SEC = 10;
+
+const params = new URLSearchParams(location.search);
+const CODE = (params.get('battle') || '').trim();
+let MASK = params.get('mask') === '1';
+let CLS = 'all';           // 반 고르기
+let data = null, seen = null, lastOk = 0, timer = null, loading = false, toastT = null;
+let freshKeys = new Set();
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function fmtRec(sec){ const m = Math.floor(sec/60), s = (sec - m*60).toFixed(1); return m + ':' + (s < 10 ? '0' : '') + s; }
+function shown(name){
+  name = String(name);
+  if (!MASK || name.length < 2) return name;
+  if (name.length === 2) return name[0] + '○';
+  return name[0] + '○'.repeat(name.length - 2) + name[name.length - 1];
+}
+const keyOf = r => r.cls + '-' + r.no;
+
+// ── 대결 번호가 없으면 입력 화면 ──
+if (!CODE || !/^[0-9A-Za-z가-힣_-]{1,20}$/.test(CODE)) {
+  $('app').innerHTML = `<div class="ask"><h1>⚔️ 품사 스도쿠 대결 순위</h1>
+    <p>학생들에게 준 대결 번호를 적어 주세요.<br>(게임 주소 끝의 <b>?battle=</b> 뒤 번호)</p>
+    <input id="code" placeholder="예: 1234" maxlength="20" autofocus>
+    <button onclick="go()">순위 보기</button></div>`;
+  $('code').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+} else {
+  document.title = '대결 ' + CODE + ' · 품사 스도쿠 순위';
+  render();
+  load();
+  timer = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+}
+function go(){ const v = $('code').value.trim(); if (v) location.search = '?battle=' + encodeURIComponent(v); }
+
+async function load(){
+  if (loading) return; loading = true;
+  try {
+    const res = await fetch(API + '?action=rank&battle=' + encodeURIComponent(CODE) + '&t=' + Date.now());
+    const d = await res.json();
+    if (d.status !== 'ok') throw new Error(d.message || 'error');
+    announce(d);
+    data = d; lastOk = Date.now();
+  } catch (e) { /* 다음 번에 다시 */ }
+  loading = false;
+  render();
+}
+
+// 새로 완주한 사람 알림 (처음 불러올 때는 알리지 않음)
+function announce(d){
+  const keys = new Set(d.rows.map(keyOf));
+  freshKeys = new Set();
+  if (seen) {
+    const news = d.rows.map((r, i) => ({ r, rank: i + 1 })).filter(x => !seen.has(keyOf(x.r)));
+    news.forEach(x => freshKeys.add(keyOf(x.r)));
+    if (news.length) {
+      const x = news[news.length - 1];
+      toast(`🎉 ${x.r.cls}반 ${shown(x.r.name)} 완주! ${x.rank}위` + (news.length > 1 ? ` 외 ${news.length - 1}명` : ''));
+    }
+  }
+  seen = keys;
+}
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 3500); }
+
+function render(){
+  if (!CODE) return;
+  const ok = lastOk && Date.now() - lastOk < REFRESH_MS * 3;
+  const all = data ? data.rows : [];
+  const classes = [...new Set(all.map(r => r.cls))].sort((a, b) => a - b);
+  if (CLS !== 'all' && classes.indexOf(CLS) === -1) CLS = 'all';
+  const rows = CLS === 'all' ? all : all.filter(r => r.cls === CLS);
+  const players = data ? Math.max(data.players, data.finished + data.given) : 0;
+  const now = new Date(lastOk || Date.now());
+  const time = lastOk ? now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '불러오는 중…';
+
+  let h = `<div class="top">
+    <div class="title">⚔️ 품사 스도쿠 대결</div>
+    <div class="chip">대결 번호 ${esc(CODE)}</div>
+    <div class="live ${data && !ok ? 'bad' : ''}"><span class="dot"></span>${data && !ok ? '연결이 끊겼어요 · 다시 시도 중' : '실시간 · ' + time}</div>
+    <div class="counts">
+      <div class="count"><span>참가</span><b class="num">${players}</b></div>
+      <div class="count"><span>완주</span><b class="num">${data ? data.finished : 0}</b></div>
+      <div class="count"><span>푸는 중</span><b class="num">${data ? Math.max(0, players - data.finished - data.given) : 0}</b></div>
+    </div>
+    <div class="tools">
+      <button class="tool ${MASK ? 'on' : ''}" onclick="toggleMask()">${MASK ? '이름 보이기' : '이름 가리기'}</button>
+      <button class="tool" onclick="full()">⛶ 전체 화면</button>
+    </div>
+  </div>`;
+
+  h += `<div class="filters">${classes.length > 1 ? ['all', ...classes].map(c =>
+        `<button class="tool ${CLS === c ? 'on' : ''}" onclick="pick('${c}')">${c === 'all' ? '전체' : c + '반'}</button>`).join('') : ''}</div>`;
+
+  if (!data && !lastOk) {
+    h += `<div class="empty-msg">⏳ 순위를 불러오고 있어요</div>`;
+  } else if (!rows.length) {
+    h += `<div class="empty-msg">🏁 아직 완주한 사람이 없어요<small>${players ? '지금 ' + players + '명이 풀고 있어요' : '학생들이 게임을 시작하면 여기에 순위가 나타나요'}</small></div>`;
+  } else {
+    const medal = ['🥇', '🥈', '🥉'], order = [1, 0, 2];
+    h += `<div class="podium">` + order.map(i => {
+      const r = rows[i];
+      if (!r) return `<div class="pcard r${i + 1} empty"><div class="medal">${medal[i]}</div><div class="pwho">${i + 1}위 자리 비어 있음</div></div>`;
+      return `<div class="pcard r${i + 1} ${freshKeys.has(keyOf(r)) ? 'fresh' : ''}">
+        <div class="medal">${medal[i]}</div>
+        <div class="pname">${esc(shown(r.name))}</div>
+        <div class="pwho">${esc(r.cls)}반 ${esc(r.no)}번</div>
+        <div class="prec num">${fmtRec(r.rec)}</div>
+        <div class="pdet num">시간 ${fmtRec(r.sec)} · 오답 ${r.wrong} · 콤보 ${r.combo}</div>
+      </div>`;
+    }).join('') + `</div>`;
+    if (rows.length > 3) {
+      h += `<div class="list">` + rows.slice(3).map((r, k) => `<div class="row ${freshKeys.has(keyOf(r)) ? 'fresh' : ''}">
+        <div class="rk num">${k + 4}</div>
+        <div class="rn">${esc(shown(r.name))}<small>${esc(r.cls)}반 ${esc(r.no)}번</small></div>
+        <div class="rr"><b class="num">${fmtRec(r.rec)}</b><span class="num">오답 ${r.wrong} · 콤보 ${r.combo}</span></div>
+      </div>`).join('') + `</div>`;
+    }
+  }
+  h += `<div class="foot"><b>기록 = 걸린 시간 + 오답 1개당 ${WRONG_SEC}초</b> · 기록이 같으면 최고 콤보가 높은 사람이 앞서요<br>한 사람당 처음 기록만 순위에 들어가요 · 5초마다 새로 고침</div>`;
+  $('app').innerHTML = h;
+  $('app').classList.toggle('compact', rows.length > 15);
+  freshKeys = new Set();   // 반짝임은 새로 들어온 그 한 번만
+}
+function pick(c){ CLS = c; render(); }
+function toggleMask(){ MASK = !MASK; const p = new URLSearchParams(location.search); if (MASK) p.set('mask', '1'); else p.delete('mask'); history.replaceState(null, '', '?' + p.toString()); render(); }
+function full(){ if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); else document.exitFullscreen && document.exitFullscreen(); }
+setInterval(() => { if (CODE && data) render(); }, 1000 * 15);   // 연결 상태 표시 갱신
+</script>
+</body>
+</html>
