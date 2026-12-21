@@ -2,7 +2,8 @@
 <!-- 품사 스도쿠 대결 순위판 (2026.12.21)
      주소: 품사_스도쿠_대결순위.html?battle=대결번호   (선택: &mask=1 이름 가운데 글자 가리기)
      품사 스도쿠 대결 기록 웹앱(doGet ?action=rank)에서 5초마다 순위를 읽어 온다. 전자칠판에 띄우는 화면
-     2026.12.21 13:40 실시간: 푸는 중인 학생도 채운 칸·진행 막대·경과 시간·오답·콤보로 보여 줌 -->
+     2026.12.21 13:40 실시간: 푸는 중인 학생도 채운 칸·진행 막대·경과 시간·오답·콤보로 보여 줌
+     2026.12.21 13:55 [▶ 대결 시작]·[■ 마감]·[↻ 새 판] (비밀번호는 앱스크립트에만 있음). 순위는 가장 최근 판만 -->
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -84,6 +85,22 @@
   .fire{color:#e0541b;font-weight:900;}
   .row.gave{opacity:.55;}
   .row .rmid{min-width:0;}
+  .round{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .rstate{font-weight:900;font-size:clamp(1rem,1.4vw,1.35rem);border-radius:999px;padding:6px 16px;white-space:nowrap;}
+  .rstate.wait{background:#eee;color:#555;} .rstate.open{background:#e3f6e9;color:#1d7a43;} .rstate.closed{background:#fdeaea;color:#b23a3a;}
+  .go{border:none;border-radius:14px;padding:10px 20px;font:inherit;font-weight:900;font-size:clamp(1rem,1.3vw,1.25rem);cursor:pointer;color:#fff;background:#1d9a52;box-shadow:0 4px 0 #13703a;white-space:nowrap;}
+  .go.stop{background:#c0392b;box-shadow:0 4px 0 #8e2a1f;} .go.again{background:var(--pt-dk);box-shadow:0 4px 0 #2f1b70;}
+  .go:active{transform:translateY(3px);box-shadow:none;}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:20;}
+  .modal.show{display:flex;}
+  .modal .box{background:#fff;border-radius:22px;padding:28px;width:min(92vw,420px);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+  .modal h2{font-size:1.5rem;color:var(--pt-dk);font-weight:900;}
+  .modal p{color:var(--ink2);margin:10px 0 14px;line-height:1.6;}
+  .modal input{width:100%;font:inherit;font-size:1.8rem;letter-spacing:.4em;text-align:center;padding:10px;border:3px solid var(--line);border-radius:14px;}
+  .modal .err{color:#c62828;font-weight:700;min-height:22px;margin-top:8px;}
+  .modal .btns{display:flex;gap:10px;margin-top:12px;}
+  .modal .btns button{flex:1;font:inherit;font-weight:800;font-size:1.1rem;padding:12px;border-radius:12px;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink2);}
+  .modal .btns button.ok{border:none;background:var(--pt-dk);color:#fff;}
   .fresh{animation:fresh 2.4s ease-out;}
   @keyframes fresh{0%{background:#fff2b8;transform:scale(1.04)}100%{transform:scale(1)}}
 
@@ -124,6 +141,12 @@
 <body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="box">
+  <h2 id="mTitle"></h2><p id="mText"></p>
+  <input id="mPin" type="password" inputmode="numeric" maxlength="8" placeholder="비밀번호" autocomplete="off">
+  <div class="err" id="mErr"></div>
+  <div class="btns"><button onclick="closeModal()">취소</button><button class="ok" id="mOk">확인</button></div>
+</div></div>
 
 <script>
 // 품사 스도쿠 대결 기록 웹앱 (게임의 BATTLE_URL 과 같은 주소)
@@ -222,7 +245,8 @@ function render(){
   let h = `<div class="top">
     <div class="title">⚔️ 품사 스도쿠 대결</div>
     <div class="chip">대결 번호 ${esc(CODE)}</div>
-    <div class="live ${data && !ok ? 'bad' : ''}"><span class="dot"></span>${data && !ok ? '연결이 끊겼어요 · 다시 시도 중' : '실시간 · ' + time}</div>
+    <div class="live ${data && !ok ? 'bad' : ''}"><span class="dot"></span>${data && !ok ? '연결 끊김 · 다시 시도 중' : time}</div>
+    <div class="round">${roundUi()}</div>
     <div class="counts">
       <div class="count"><span>참가</span><b class="num">${all.length}</b></div>
       <div class="count"><span>푸는 중</span><b class="num">${nPlay}</b></div>
@@ -243,8 +267,10 @@ function render(){
 
   if (!data && !lastOk) {
     h += `<div class="empty-msg">⏳ 순위를 불러오고 있어요</div>`;
+  } else if (!data || !data.roundAt) {
+    h += `<div class="empty-msg">⏸ 아직 대결을 시작하지 않았어요<small>학생들은 이름을 넣고 기다리고 있어요. 위의 <b>▶ 대결 시작</b>을 누르면 모두의 판이 동시에 열려요</small></div>`;
   } else if (!list.length) {
-    h += `<div class="empty-msg">🏁 아직 시작한 사람이 없어요<small>학생들이 게임을 시작하면 여기에 바로 나타나요</small></div>`;
+    h += `<div class="empty-msg">🏁 판이 열렸어요<small>학생들이 참가하면 여기에 바로 나타나요</small></div>`;
   } else {
     const medal = ['🥇', '🥈', '🥉'], order = [1, 0, 2];
     h += `<div class="podium">` + order.map(i => {
@@ -278,7 +304,7 @@ function render(){
       }).join('') + `</div>`;
     }
   }
-  h += `<div class="foot"><b>푸는 동안은 채운 칸이 많은 순 · 완주하면 기록 순으로 확정</b><br>기록 = 걸린 시간 + 오답 1개당 ${WRONG_SEC}초 · 한 사람당 처음 기록만 순위에 들어가요 · 5초마다 새로 고침</div>`;
+  h += `<div class="foot"><b>푸는 동안은 채운 칸이 많은 순 · 완주하면 기록 순으로 확정</b><br>기록 = 걸린 시간 + 오답 1개당 ${WRONG_SEC}초 · 한 판에 한 사람당 처음 기록만 순위에 들어가요 · 5초마다 새로 고침</div>`;
 
   $('app').innerHTML = h;
   $('app').classList.toggle('compact', list.length > 15);
@@ -289,6 +315,50 @@ function render(){
     b.style.transition = ''; b.style.width = b.dataset.w + '%'; prevW[b.dataset.k] = +b.dataset.w; })));
   freshKeys = new Set();   // 반짝임은 새로 들어온 그 한 번만
 }
+function roundUi(){
+  if (!data) return '';
+  if (!data.roundAt) return `<span class="rstate wait">⏸ 시작 전</span><button class="go" onclick="act('go')">▶ 대결 시작</button>`;
+  if (data.open) return `<span class="rstate open">🟢 진행 중 · <span class="num" data-start="${data.roundAt}">${fmtClock((Date.now() + clockOff - data.roundAt) / 1000)}</span></span>
+    <button class="go stop" onclick="act('stop')">■ 마감</button><button class="go again" onclick="act('go')">↻ 새 판</button>`;
+  return `<span class="rstate closed">⏹ 마감</span><button class="go again" onclick="act('go')">▶ 새 판 시작</button>`;
+}
+// 선생님 버튼: 비밀번호를 물어보고(이 창에서는 한 번 맞히면 기억) 시작·마감을 보낸다
+let pending = null;
+function act(kind){
+  const hasPlayers = data && data.people && data.people.length;
+  const title = kind === 'stop' ? '■ 대결 마감' : (data && data.roundAt ? '↻ 새 판 시작' : '▶ 대결 시작');
+  const text = kind === 'stop' ? '이제부터 들어오는 학생은 기다려요. 지금 푸는 학생은 끝까지 풀 수 있어요.'
+    : (hasPlayers ? '지금 순위판은 비워지고 <b>새 판</b>이 시작돼요. 기다리던 학생들의 판이 동시에 열려요.' : '기다리던 학생들의 판이 동시에 열려요.');
+  pending = kind;
+  $('mTitle').textContent = title; $('mText').innerHTML = text; $('mErr').textContent = '';
+  let pin = ''; try { pin = sessionStorage.getItem('sudokuPin') || ''; } catch (e) {}
+  $('mPin').value = pin; $('mPin').style.display = pin ? 'none' : 'block';
+  $('modal').classList.add('show'); if (!pin) setTimeout(() => $('mPin').focus(), 50); else $('mOk').focus();
+}
+function closeModal(){ $('modal').classList.remove('show'); pending = null; }
+async function sendAct(){
+  if (!pending) return;
+  const pin = $('mPin').value.trim();
+  if (!pin) { $('mErr').textContent = '비밀번호를 적어 주세요.'; $('mPin').style.display = 'block'; $('mPin').focus(); return; }
+  $('mOk').disabled = true; $('mErr').textContent = '보내는 중…';
+  try {
+    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: pending, battle: CODE, pin }) });
+    const d = await res.json();
+    if (d.status === 'ok') {
+      try { sessionStorage.setItem('sudokuPin', pin); } catch (e) {}
+      const k = pending; closeModal();
+      if (k === 'go') { seenDone = null; prevW = {}; if (data) data.people = []; toast('▶ 대결 시작! 학생들 판이 열려요'); }
+      else toast('■ 마감했어요');
+      load();
+    } else {
+      try { sessionStorage.removeItem('sudokuPin'); } catch (e) {}
+      $('mErr').textContent = d.message || '다시 해 주세요.'; $('mPin').value = ''; $('mPin').style.display = 'block'; $('mPin').focus();
+    }
+  } catch (e) { $('mErr').textContent = '연결에 실패했어요. 다시 눌러 주세요.'; }
+  $('mOk').disabled = false;
+}
+$('mOk').addEventListener('click', sendAct);
+$('mPin').addEventListener('keydown', e => { if (e.key === 'Enter') sendAct(); if (e.key === 'Escape') closeModal(); });
 function tick(){ document.querySelectorAll('[data-start]').forEach(el => { el.textContent = fmtClock((Date.now() + clockOff - +el.dataset.start) / 1000); }); }
 function pick(c){ CLS = c; render(); }
 function toggleMask(){ MASK = !MASK; const p = new URLSearchParams(location.search); if (MASK) p.set('mask', '1'); else p.delete('mask'); history.replaceState(null, '', '?' + p.toString()); render(); }
