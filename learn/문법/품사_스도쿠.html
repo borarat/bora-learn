@@ -7,6 +7,7 @@
      2026.10.06 12:30 실제 조작 버그 검사 처음부터 다시 실행 — 전 항목 통과 확인 후 사이트 반영
      2026.10.07 13:58 끝낸 학습 다시 훑기(실제 조작 재검사): 중간 종료·0개 제목, 엑셀 정답 빨강, 클릭 버튼 포커스 해제, 크레딧 ·
      2026.10.11 16:10 13차: 남은 확인 목록 반영(버그·표준·설계 결정) · 실제 조작 검사 통과
+     2026.12.21 11:50 대결 모드(?battle=번호): 같은 번호면 모두 같은 판(번호로 정해지는 난수), 시작할 때 반·번호·이름, 기록 = 걸린 시간 + 오답 1개당 10초, 대결 기록용 웹앱으로 전송(BATTLE_URL), 대결 중 '처음부터·단계 선택·시작화면' 버튼 숨김. 대결 번호가 없으면 예전과 똑같이 동작
      2026.12.18 11:40 PART 2(9×9)를 진짜 스도쿠로: 해답·빈칸 만들기에 3×3 칸 규칙 추가(답이 하나뿐인지 3×3까지 넣어 확인), 3×3 굵은 선, 안내문에 3×3 규칙. 1단계 빈칸이 17개로 모자라던 판(약 10%) 다시 만들기. PART 1(5×5)은 그대로 -->
 <head>
 <meta charset="UTF-8">
@@ -209,6 +210,10 @@
   body.part2 .pick-side{display:block;}
   body.part2 .pick-main{display:none;}
   .hint{text-align:center;font-size:.95rem;color:var(--pt-dk);margin-top:10px;line-height:1.55;}
+  body.battle .battle-hide{display:none;}
+  .battle-rec{margin:0 0 12px;padding:14px 16px;border-radius:14px;background:#fff7e0;border:2px solid #e8c25a;text-align:center;line-height:1.6;}
+  .battle-rec b{font-size:1.6rem;color:var(--ink);}
+  .battle-rec .sub{font-size:.92rem;color:var(--ink2);}
   .p2only{display:none;} body.part2 .p2only{display:inline;}
   .hint-side{display:none;word-break:keep-all;margin-top:10px;font-size:.88rem;line-height:1.55;background:var(--pt-soft);border-radius:12px;padding:10px;}
   body.part2 .hint-main{display:none;}
@@ -377,7 +382,7 @@
 
       <div class="credit-box">
         <p>제작 · 보라라샘 · 전주서신중학교 교사 · siaawase@gmail.com</p>
-        <p>제작일 2026.06.08 · <span id="lastMod">최종 수정 2026.12.18 11:40</span></p>
+        <p>제작일 2026.06.08 · <span id="lastMod">최종 수정 2026.12.21 11:50</span></p>
       </div>
 
       <div class="privacy" id="privacyOffline">
@@ -436,8 +441,8 @@
         </div>
         <div class="game-side">
           <button class="btn ghost" onclick="restart()">처음부터<br>다시하기</button>
-          <button class="btn ghost" onclick="backToStage()">단계 선택</button>
-          <button class="btn ghost" onclick="goIntro()">시작화면으로</button>
+          <button class="btn ghost battle-hide" onclick="backToStage()">단계 선택</button>
+          <button class="btn ghost battle-hide" onclick="goIntro()">시작화면으로</button>
           <button class="btn ghost" id="endBtn" onclick="endGame()">학습 끝내기</button>
           <div class="pick-side">
             <div class="pick-side-label">선택한 카드</div>
@@ -474,8 +479,8 @@
       </div>
       <div class="btn-row">
         <button class="btn" onclick="restart()">처음부터 다시하기</button>
-        <button class="btn ghost" onclick="backToStage()">단계 선택</button>
-        <button class="btn ghost" onclick="show('intro')">시작화면으로</button>
+        <button class="btn ghost battle-hide" onclick="backToStage()">단계 선택</button>
+        <button class="btn ghost battle-hide" onclick="show('intro')">시작화면으로</button>
       </div>
     </div>
   </section>
@@ -501,6 +506,22 @@
  </div>
 </div>
 
+<div id="battleOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;justify-content:center;align-items:center">
+ <div style="background:#fff;border-radius:20px;padding:28px 30px;max-width:420px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,0.3);text-align:center">
+  <div style="font-size:40px;margin-bottom:4px">⚔️</div>
+  <h2 style="font-size:22px;margin-bottom:6px;color:var(--ink)">품사 스도쿠 대결</h2>
+  <p id="battleInfo" style="font-size:14px;color:var(--ink2);margin-bottom:16px;line-height:1.6"></p>
+  <div style="display:flex;gap:10px;margin-bottom:12px;text-align:left">
+   <label style="flex:1;font-size:13px;font-weight:700;color:var(--ink)">반<input id="bCls" type="text" maxlength="2" inputmode="numeric" placeholder="예: 1" style="width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;font-size:16px;margin-top:4px;box-sizing:border-box"></label>
+   <label style="flex:1;font-size:13px;font-weight:700;color:var(--ink)">번호<input id="bNo" type="text" maxlength="2" inputmode="numeric" placeholder="예: 7" style="width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;font-size:16px;margin-top:4px;box-sizing:border-box"></label>
+  </div>
+  <label style="display:block;text-align:left;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px">이름<input id="bName" type="text" maxlength="10" placeholder="예: 김민준" style="width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;font-size:16px;margin-top:4px;box-sizing:border-box"></label>
+  <div id="bMsg" style="font-size:13px;color:var(--ng);min-height:20px;margin-bottom:8px"></div>
+  <button id="bStart" onclick="battleStart()" style="width:100%;padding:13px;background:#5a3fb0;color:#fff;border:none;border-radius:12px;font-size:17px;font-weight:800;cursor:pointer">⚔️ 대결 시작</button>
+  <p style="font-size:12px;color:var(--ink2);margin-top:12px;line-height:1.55">🔒 반·번호·이름과 대결 기록은 담당 선생님의 스프레드시트에 저장되고, 수업 시간에 순위표로 보여 줄 수 있어요. 기록은 처음 한 번만 순위에 들어가요.</p>
+ </div>
+</div>
+
 <div id="banner" class="banner"></div>
 <div id="cbn"></div><canvas id="cbnFx"></canvas>
 
@@ -520,6 +541,20 @@ const params = new URLSearchParams(location.search);
 const TEACHER_KEY = params.get("key");
 const IS_ONLINE = !!TEACHER_KEY;
 let STUDENT = { id:"", name:"", className:"", verified:false };
+
+// ═══════════════════════════════════════════
+// ★ 대결 모드 (2026.12.21) — 주소 끝에 ?battle=대결번호  (선택: &stage=1~3, &part=1 — 기본은 PART 2 · 3단계)
+//   같은 대결 번호면 모두 같은 판을 푼다. 기록 = 걸린 시간 + 오답 1개당 10초. 순위는 선생님 시트의 '순위' 탭
+// ═══════════════════════════════════════════
+const BATTLE_URL="";   // 대결 기록용 웹앱 주소 (선생님이 배포한 주소를 넣는다). 비어 있으면 기록을 보내지 않고 화면에만 보여 준다
+const WRONG_SEC=10;
+const BATTLE=(()=>{const code=(params.get('battle')||'').trim();if(!code||!/^[0-9A-Za-z가-힣_-]{1,20}$/.test(code))return null;
+  const st=parseInt(params.get('stage'),10);return{code,part:params.get('part')==='1'?1:2,stage:[1,2,3].indexOf(st)!==-1?st:3,cls:'',no:'',name:''};})();
+let RNG=Math.random;   // 대결 모드에서는 대결 번호로 정해지는 난수 — 모두 같은 판
+function seededRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}let a=h>>>0;
+  return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function battlePost(body){if(!BATTLE_URL)return Promise.resolve({status:'nourl'});
+  return fetch(BATTLE_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(body)}).then(r=>r.json()).catch(()=>({status:'error'}));}
 
 async function verifyStudent(studentId, studentName){
   if(!IS_ONLINE) return {status:"ok"};
@@ -583,7 +618,7 @@ function makeSolution(n){
   // 9×9는 진짜 스도쿠 해답(가로·세로·3×3 칸 모두 한 번씩), 5×5는 가로·세로만 (2026.12.18)
   if(n===9){const r3=[0,1,2];const rows=[],cols=[];shuffle([0,1,2]).forEach(b=>shuffle(r3.slice()).forEach(i=>rows.push(b*3+i)));shuffle([0,1,2]).forEach(b=>shuffle(r3.slice()).forEach(i=>cols.push(b*3+i)));const perm=shuffle([...Array(9).keys()]);return rows.map(r=>cols.map(c=>perm[(3*(r%3)+Math.floor(r/3)+c)%9]));}
   let g=[];for(let r=0;r<n;r++){g[r]=[];for(let c=0;c<n;c++)g[r][c]=(r*2+c)%n;}shuffle(g);const cols=[...Array(n).keys()];shuffle(cols);g=g.map(row=>cols.map(ci=>row[ci]));const perm=[...Array(n).keys()];shuffle(perm);g=g.map(row=>row.map(v=>perm[v]));return g;}
-function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(RNG()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
 function hasBox(n){return n===9;}
 function countSolutions(fixed,sol,n,limit){const grid=[];for(let r=0;r<n;r++){grid[r]=[];for(let c=0;c<n;c++)grid[r][c]=fixed[r][c]?sol[r][c]:-1;}let cnt=0;const box=hasBox(n);
   function canPlace(r,c,v){for(let i=0;i<n;i++)if(grid[r][i]===v||grid[i][c]===v)return false;if(box){const br=r-r%3,bc=c-c%3;for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(grid[br+i][bc+j]===v)return false;}return true;}
@@ -597,7 +632,8 @@ function generatePuzzle(part,stage){const n=part.size;const cfg=part.stages[stag
 // 상태
 // ═══════════════════════════════════════════
 let DATA=PART1,currentPart=1,currentStage=1,state={};
-function freshState(){const n=DATA.size;const cfg=DATA.stages[currentStage];let sol,fixed;for(let t=0;t<30;t++){sol=makeSolution(n);fixed=makeFixed(sol,n,cfg.blanks,cfg.maxLine);if(fixed.flat().filter(x=>!x).length>=cfg.blanks)break;}  /* 빈칸 수가 단계 설정보다 모자라면 새 판으로 다시 (2026.12.18) */state={grid:[],fixed,solution:sol,selChip:null,score:0,ok:0,no:0,combo:0,maxCombo:0,totalBlanks:0,startTime:0,elapsed:0,finished:false,wrongSeen:{}};  /* wrongSeen: 칸별로 이미 틀린 카드 (같은 오답 재감점 금지) */for(let r=0;r<n;r++){state.grid[r]=[];for(let c=0;c<n;c++){if(fixed[r][c])state.grid[r][c]=sol[r][c];else{state.grid[r][c]=-1;state.totalBlanks++;}}};}
+function freshState(){const n=DATA.size;const cfg=DATA.stages[currentStage];let sol,fixed;if(BATTLE)RNG=seededRng('G105|'+BATTLE.code+'|'+currentPart+'|'+currentStage);  /* 대결: 같은 번호면 같은 판 */
+  try{for(let t=0;t<30;t++){sol=makeSolution(n);fixed=makeFixed(sol,n,cfg.blanks,cfg.maxLine);if(fixed.flat().filter(x=>!x).length>=cfg.blanks)break;}}finally{RNG=Math.random;}  /* 빈칸 수가 단계 설정보다 모자라면 새 판으로 다시 (2026.12.18) */state={grid:[],fixed,solution:sol,selChip:null,score:0,ok:0,no:0,combo:0,maxCombo:0,totalBlanks:0,startTime:0,elapsed:0,finished:false,wrongSeen:{}};  /* wrongSeen: 칸별로 이미 틀린 카드 (같은 오답 재감점 금지) */for(let r=0;r<n;r++){state.grid[r]=[];for(let c=0;c<n;c++){if(fixed[r][c])state.grid[r][c]=sol[r][c];else{state.grid[r][c]=-1;state.totalBlanks++;}}};}
 
 // ═══════════════════════════════════════════
 // 타이머
@@ -687,6 +723,50 @@ async function doLogin(){
     notifyGameStart(STUDENT.id,STUDENT.name,STUDENT.className);
     doStartGame(pendingStage);
   }else{msg.textContent=result.message||'인증에 실패했습니다.';}
+}
+
+// ── 대결 모드: 시작 ──
+function fmtRec(sec){const m=Math.floor(sec/60),s=(sec-m*60).toFixed(1);return m+':'+(s<10?'0':'')+s;}
+if(BATTLE){
+  document.body.classList.add('battle');
+  {const m=$('onlineResultMsg'),g=document.querySelector('#done .result-grid');if(m&&g)g.parentNode.insertBefore(m,g);}   // 대결 기록을 결과 화면 맨 위에
+  $('battleInfo').innerHTML='대결 번호 <b>'+BATTLE.code+'</b> · PART '+BATTLE.part+' · '+BATTLE.stage+'단계<br>모두 같은 판을 풀어요. <b>기록 = 걸린 시간 + 오답 1개당 '+WRONG_SEC+'초</b><br>기록이 같으면 최고 콤보가 높은 사람이 앞서요.';
+  $('battleOverlay').style.display='flex';
+  ['bCls','bNo','bName'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')battleStart();}));
+}
+function battleStart(){
+  if($('battleOverlay').style.display==='none')return;   // 두 번 눌러도 한 번만 시작
+  const cls=$('bCls').value.trim(),no=$('bNo').value.trim(),name=$('bName').value.trim(),msg=$('bMsg');
+  if(!/^\d{1,2}$/.test(cls)||+cls<1){msg.textContent='반을 숫자로 입력하세요.';return;}
+  if(!/^\d{1,2}$/.test(no)||+no<1){msg.textContent='번호를 숫자로 입력하세요.';return;}
+  if(!name){msg.textContent='이름을 입력하세요.';return;}
+  BATTLE.cls=String(+cls);BATTLE.no=String(+no);BATTLE.name=name;
+  $('battleOverlay').style.display='none';
+  battlePost({action:'start',battle:BATTLE.code,part:BATTLE.part,stage:BATTLE.stage,cls:BATTLE.cls,no:BATTLE.no,name:BATTLE.name});
+  choosePart(BATTLE.part);doStartGame(BATTLE.stage);
+}
+// ── 대결 모드: 결과 (기록 계산은 여기 한 곳) ──
+function battleResult(){
+  const left=remainingBlanks(),done=left===0,sec=Math.round((state.elapsedMs||state.elapsed*1000)/100)/10,rec=Math.round((sec+state.no*WRONG_SEC)*10)/10;
+  return{done,left,sec,rec};
+}
+function sendBattle(){
+  const r=battleResult(),box=$('onlineResultMsg');
+  box.innerHTML='';const el=document.createElement('div');el.className='battle-rec';
+  el.innerHTML=r.done?'⚔️ 대결 기록<br><b>'+fmtRec(r.rec)+'</b><br><span class="sub">걸린 시간 '+fmtRec(r.sec)+' + 오답 '+state.no+'개 × '+WRONG_SEC+'초 · 최고 콤보 '+state.maxCombo+'</span>'
+                  :'🏳️ 빈칸을 다 채우지 않아 대결 순위에는 들어가지 않아요 ('+r.left+'칸 남음)';
+  const st=document.createElement('div');st.className='sub';st.style.marginTop='6px';st.textContent=BATTLE_URL?'기록 보내는 중…':'';el.appendChild(st);box.appendChild(el);
+  if(!BATTLE_URL)return;
+  if(state.battleRes){showBattleStatus(st,state.battleRes);return;}   // 이미 보낸 판은 다시 보내지 않는다
+  if(state.battleSending)return;state.battleSending=true;
+  const sentState=state;
+  battlePost({action:'battle',battle:BATTLE.code,part:currentPart,stage:currentStage,cls:BATTLE.cls,no:BATTLE.no,name:BATTLE.name,
+    recordSec:r.rec,elapsedSec:r.sec,wrong:state.no,maxCombo:state.maxCombo,filled:state.ok,blanks:state.totalBlanks,done:r.done}).then(res=>{
+      sentState.battleSending=false;if(res.status==='ok')sentState.battleRes=res;if(state===sentState&&st.isConnected)showBattleStatus(st,res);});
+}
+function showBattleStatus(st,res){
+  if(res.status==='ok'){st.style.color='#2e7d32';st.textContent=res.counted?'✅ 기록이 선생님께 전송됐어요.':'✅ 전송됐어요. 이 대결에서는 처음 기록만 순위에 들어가요.';}
+  else{st.style.color='#c62828';st.innerHTML='❌ 전송 실패 <button onclick="sendBattle()" style="margin-left:8px;padding:4px 12px;border:1px solid #c62828;border-radius:6px;background:#fff;color:#c62828;cursor:pointer;font-size:12px;">다시 보내기</button>';}
 }
 
 function startGame(stage){
@@ -812,7 +892,7 @@ function updateHUD(){
 function checkDone(){
   const n=DATA.size;
   for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(state.grid[r][c]===-1)return;
-  state.finished=true;state.elapsed=Math.floor((Date.now()-state.startTime)/1000);
+  state.finished=true;state.elapsedMs=Date.now()-state.startTime;state.elapsed=Math.floor(state.elapsedMs/1000);
   stopTimer();const st=state;setTimeout(()=>{if(state===st)showResult();},800);  // 그사이 새 판을 시작했으면 결과를 띄우지 않는다 (2026.10.06)
 }
 
@@ -822,7 +902,7 @@ function endGame(){
   if(!confirm('학습을 끝낼까요? 지금까지 채운 결과로 마무리돼요.'))return;
   if(state.finished)return;
   state.finished=true;state.ended=true;
-  state.elapsed=Math.floor((Date.now()-state.startTime)/1000);
+  state.elapsedMs=Date.now()-state.startTime;state.elapsed=Math.floor(state.elapsedMs/1000);
   stopTimer();cbHide();$('banner').className='banner';
   showResult();
 }
@@ -862,6 +942,7 @@ function showResult(){
   DATA.summary.forEach(item=>{const i=DATA.parts.indexOf(item.name);html+='<li><b style="color:var('+DATA.colors[i]+')">'+item.name+'</b><span class="sdesc">'+item.desc+'</span></li>';});
   html+='</ul>';$('summaryBody').innerHTML=html;
 
+  if(BATTLE){sendBattle();show('done');return;}   // 대결 모드: 대결 기록만 보낸다
   // ── 연동 모드: 결과 전송 ──
   if(IS_ONLINE&&STUDENT.verified){
     $('onlineResultMsg').innerHTML='';   // 지난 판의 전송 안내가 쌓이지 않게
