@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <!-- 품사 점프 대결 순위판 (2026.12.22)
+     2026.12.22 12:40 마감 버튼이 눌리지 않던 문제: 누르는 동안·확인 창이 떠 있는 동안 화면을 다시 그리지 않음
      2026.12.22 11:55 파란 톤(스도쿠 순위판과 구별)
      2026.12.22 10:40 순위 = 총점(단계 점수 + 완주 가산점), 단계 표시
      주소: 품사_점프_대결순위.html?battle=대결번호   (선택: &mask=1 이름 가운데 글자 가리기)
@@ -151,6 +152,7 @@
 </div></div>
 
 <script>
+let pressing = false, renderT = null;
 // 공용 대결 기록 웹앱 (게임의 BATTLE_URL 과 같은 주소)
 const API = "https://script.google.com/macros/s/AKfycbydq5_uFWAVm4CE1hDBYYeqi9IpQqUNOpXwBRzoA7kw8N01qvpd6bDjn8igJ5-eatokLg/exec";
 const GAME = 'G107';
@@ -236,8 +238,12 @@ function totalOf(o, all){ return o.total || Math.max(0, ...all.map(x => x.total 
 function pct(o, all){ return o.state === 'done' ? 100 : Math.min(100, Math.round(100 * (o.progress || 0) / totalOf(o, all))); }
 function accOf(o){ return o.acc != null && o.state !== 'play' ? o.acc : o.judged ? Math.round(100 * (o.first || 0) / o.judged) : 0; }
 
+// 버튼을 누르는 중(손가락·마우스가 눌린 동안)에는 화면을 다시 그리지 않는다 — 다시 그리면 그 클릭이 사라진다
+document.addEventListener('pointerdown', () => { pressing = true; }, true);
+['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => setTimeout(() => { pressing = false; }, 120), true));
 function render(){
   if (!CODE) return;
+  if (pressing || $('modal').classList.contains('show')){ clearTimeout(renderT); renderT = setTimeout(render, 400); return; }
   const ok = lastOk && Date.now() - lastOk < REFRESH_MS * 3;
   const all = data ? (data.people || []) : [];
   const classes = [...new Set(all.map(r => r.cls))].sort((a, b) => a - b);
@@ -348,7 +354,7 @@ async function sendAct(){
       const k = pending; closeModal();
       if (k === 'go') { seenDone = null; prevW = {}; if (data) data.people = []; toast('▶ 대결 시작! 학생들 코스가 열려요'); }
       else toast('■ 마감했어요');
-      load();
+      if (data){ data.open = k === 'go'; if (k === 'go') data.roundAt = Date.now() + clockOff; } render(); load();
     } else {
       try { sessionStorage.removeItem('battlePin'); } catch (e) {}
       $('mErr').textContent = d.message || '다시 해 주세요.'; $('mPin').value = ''; $('mPin').style.display = 'block'; $('mPin').focus();
