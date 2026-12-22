@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <!-- G107 품사 점프 · 문법 1학년 · [9국04-03](2022)
      제작 2026.12.21 보라라샘
+     2026.12.22 11:55 학생 피드백: 5연속 정답마다 생명 +1(점수 그대로), 쓰는 동안 게임 멈춤·문 구역을 벌레 구역에서 뗌, Shift·한/영 안내(영어로 쓰면 기회를 쓰지 않음), 배경 2단계 숲·3단계 바닷가
      2026.12.22 10:40 대결 모드: 1→2→3단계를 이어서 달림, 기록 = 총점(단계 점수 + 단계 완주 가산점 50), 단계 사이 쉬는 화면, 공용 앱스크립트에 도달 단계·완주 단계 수·단계별 점수 추가
      2026.12.22 10:20 문항 v2(120문항) · 3단계 '여러 번 따져 보기' 추가 · 블록 수 = 보기 수(2~4) · 단답형은 문 앞 입력칸/문제 창 입력칸 · 문항마다 발문(ask)
      2026.12.22 01:50 코스 다양화: 구간 모양 7가지(기본 길·계단·징검다리·벌레 골짜기·관 넘기·다리·폴짝 구덩이)를 셔플백으로 섞고, 배경 4가지(아침 들판·노을 언덕·초록 숲·별밤)를 판마다 고름
@@ -66,6 +67,7 @@
   .sa input{flex:1;max-width:320px;padding:8px 12px;border:2px solid var(--ac);border-radius:10px;font:inherit;font-size:1.1rem;}
   .sabtn{border:none;border-radius:10px;padding:8px 16px;background:var(--ac);color:#fff;font:inherit;font-weight:800;cursor:pointer;}
   .sep{color:#b9b3cf;}
+  .kbd{font-size:.85rem;color:var(--sub);margin-top:4px;} .kbd b{display:inline-block;border:1px solid #c9c2e0;border-bottom-width:3px;border-radius:5px;padding:0 6px;background:#fff;color:#333;font-weight:700;}
   .blank{color:#7C5CBF;white-space:pre;}
   .hintbox{display:inline-block;margin-top:4px;background:#fff8e1;border:1px dashed #e0b24a;border-radius:10px;padding:4px 10px;color:#6b4e00;font-size:.95rem;}
   .stage{position:relative;margin-top:10px;}
@@ -142,11 +144,12 @@
       <li>← → 로 움직이고 Space(또는 ↑)로 뛰어요.</li>
       <li>🔒 문이 길을 막으면 위에 뜬 문제를 읽고, 정답이 적힌 블록을 머리로 쳐요. 문이 열려요.</li>
       <li>틀린 블록을 치면 생명이 1개 줄고, 한 번 더 고를 수 있어요. 두 번 틀리면 정답과 해설을 보여 주고 문이 열려요. 블록이 2개뿐인 문제는 기회가 한 번이에요.</li>
-      <li>✏️ 3단계의 쓰는 문제는 문 앞 입력칸에 답을 쓰고 Enter를 누르면 문이 열려요.</li>
+      <li>✏️ 3단계의 쓰는 문제는 문 앞 입력칸에 답을 쓰고 Enter를 누르면 문이 열려요. 쓰는 동안은 게임이 멈춰요.</li>
+      <li>⌨️ 된소리 ㄲ·ㄸ·ㅃ·ㅆ·ㅉ는 <b>Shift</b>를 누른 채 ㄱ·ㄷ·ㅂ·ㅅ·ㅈ을 눌러요(예: 따스하다 → Shift+ㄷ). 영어로 써지면 <b>한/영</b> 키를 눌러요.</li>
       <li>점수: 첫 시도 정답 +10점, 다시 골라 맞히면 +5점이에요. 3연속부터 +5점, 5연속부터 +10점이 더 붙어요.</li>
       <li>🐛 오답 벌레는 위에서 밟으면 사라져요. 옆에서 부딪히면 문제가 나오고, 맞히면 생명을 지켜요(점수는 없고 연속 정답이 끊겨요).</li>
       <li>⭐ 두 배 별을 먹으면 문제가 나오고, 첫 시도에 맞히면 점수가 두 배(+20점)예요. 틀려도 생명은 줄지 않아요.</li>
-      <li>🪙 동전 20개를 모으면 생명이 1개 늘어요. 생명을 다 잃으면 생명 3개로 다시 일어나요.</li>
+      <li>❤️ 5연속 정답마다 생명이 1개 늘어요(점수는 그대로). 🪙 동전 20개를 모아도 생명이 1개 늘어요. 생명을 다 잃으면 생명 3개로 다시 일어나요.</li>
     </ul></div>
     <div class="box"><h3>🗂️ 아홉 가지 품사</h3>
       <div class="cats" id="catList"></div>
@@ -155,7 +158,7 @@
         같은 낱말도 문장에서 쓰임이 다르면 품사가 달라요(그 책 / 그는). 동사·형용사는 모양이 바뀌어도(예쁜, 달리는) 품사가 그대로예요.
       </div>
     </div>
-    <div class="box credit">제작 · 보라라샘 · 전주서신중학교 교사 · siaawase@gmail.com<br>제작일 2026.12.21 · <span id="lastMod">최종 수정 2026.12.22 10:34</span></div>
+    <div class="box credit">제작 · 보라라샘 · 전주서신중학교 교사 · siaawase@gmail.com<br>제작일 2026.12.21 · <span id="lastMod">최종 수정 2026.12.22 11:51</span></div>
     <div class="box privacy" id="privIntro"></div>
   </div>
 </div></div>
@@ -1084,9 +1087,10 @@ function drawHero(g, fx, fy, face, pose, ph){
 const THEMES = [
   { name:'아침 들판', sky:['#e9e2fb', '#fbfaff'], hill:'rgba(124,92,191,.13)', grass:'#6fbf73', grass2:'#5aa45e', soil:['#c99a6b', '#b5845a'], night:false },
   { name:'노을 언덕', sky:['#ffcfb8', '#fff4ea'], hill:'rgba(214,110,90,.18)', grass:'#8cc265', grass2:'#74a84f', soil:['#c98e62', '#ad7650'], night:false },
-  { name:'초록 숲', sky:['#cdeedd', '#f5fffa'], hill:'rgba(46,155,121,.20)', grass:'#4caf50', grass2:'#3d8f40', soil:['#a9825e', '#8f6c4c'], night:false },
   { name:'별밤', sky:['#262a5c', '#575aa3'], hill:'rgba(255,255,255,.08)', grass:'#5c9e6e', grass2:'#4a805a', soil:['#7d6a8f', '#655576'], night:true },
 ];
+const FOREST = { name:'깊은 숲', scene:'forest', sky:['#b9dfc3', '#eef9f0'], grass:'#3f8f46', grass2:'#2f7337', soil:['#7a5a3c', '#664a31'], night:false };
+const BEACH = { name:'바닷가', scene:'beach', sky:['#86cdf1', '#e6f7ff'], grass:'#f7e4ad', grass2:'#e8cb83', soil:['#ecc988', '#dcb16a'], night:false };
 function buildLevel(st, plan, rng){
   const cols = [];
   const add = (ground = true) => { const c = new Uint8Array(ROWS); if (ground){ c[GROUND_ROW] = 1; c[GROUND_ROW + 1] = 1; } cols.push(c); return cols.length - 1; };
@@ -1127,7 +1131,7 @@ function buildLevel(st, plan, rng){
     if (plan.itemSegs.has(gi) && spot){ const it = plan.items[L.items.length]; if (it) L.items.push({ x:spot[0], y:spot[1], got:false, plan:it }); }
     // 문 구역: 길 3칸 · 블록 4개(2칸씩, 사이 1칸) · 길 2칸 · 문 · 길 2칸
     const z0 = cols.length; for (let k = 0, n = 3 + Math.floor(rng() * 3); k < n; k++) add();
-    const gate = { idx:gi, plan:g, blocks:[], zoneX:(z0 - 2) * T, col:0, open:false, openT:0, active:false, resolved:false, tries:0 };
+    const gate = { idx:gi, plan:g, blocks:[], zoneX:(z0 + 1) * T, col:0, open:false, openT:0, active:false, resolved:false, tries:0 };
     if (g.opts){
       const k = g.opts.length;
       for (let b = 0; b < k; b++){
@@ -1145,7 +1149,7 @@ function buildLevel(st, plan, rng){
   for (let k = 0; k < 8; k++) add();
   L.flagX = cols.length * T; for (let k = 0; k < 8; k++) add();
   L.W = cols.length * T;
-  L.theme = THEMES[Math.floor(rng() * THEMES.length)];
+  L.theme = st.no === 2 ? FOREST : st.no === 3 ? BEACH : THEMES[Math.floor(rng() * THEMES.length)];   // 1단계 들판(아침·노을·별밤) · 2단계 숲 · 3단계 바닷가
   return L;
 }
 function tileAt(c, r){ if (c < 0) return 1; if (!S || c >= S.L.cols.length || r < 0 || r >= ROWS) return 0; return S.L.cols[c][r]; }
@@ -1180,7 +1184,7 @@ function setPanelIdle(msg){
 }
 function setPanelGate(g, fb){
   const how = g.short ? '✏️ 답을 쓰고 Enter를 누르면 문이 열려요' : g.plan.opts.length === 2 ? '정답 블록을 머리로 쳐요 · 기회는 한 번' : '정답이 적힌 블록을 머리로 쳐요';
-  const box = g.short && !g.resolved ? `<div class="sa"><input id="gIn" type="text" autocomplete="off" maxlength="20" placeholder="답을 쓰세요"><button id="gGo" class="sabtn">확인</button></div>` : '';
+  const box = g.short && !g.resolved ? `<div class="sa"><input id="gIn" type="text" autocomplete="off" maxlength="20" placeholder="답을 쓰세요"><button id="gGo" class="sabtn">확인</button></div><div class="kbd">⌨️ ㄲ·ㄸ·ㅃ·ㅆ·ㅉ는 <b>Shift</b>를 누른 채 ㄱ·ㄷ·ㅂ·ㅅ·ㅈ을 눌러요 · 영어로 써지면 <b>한/영</b> 키</div>` : '';
   S.panel = { html:`<div class="qtop"><span class="qnum">❓ 문제 ${g.idx + 1} / ${stageOf().gates}</span><span class="qsub">${how}</span></div>${gateQText(g)}${fb || ''}${box}` };
   renderPanel();
   if (box){ const inp = $('gIn'); inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); submitGateShort(g); } });
@@ -1189,6 +1193,7 @@ function setPanelGate(g, fb){
 function submitGateShort(g){
   const inp = $('gIn'); if (!inp || g.resolved || S.modal || S.finished) return;
   const v = inp.value.trim(); if (!v){ inp.focus(); return; }
+  if (/^[a-zA-Z]+$/.test(v)){ inp.select(); cbShow('한/영 키를 눌러요', '한글로 바꿔서 다시 써 주세요', 'info'); return; }   // 기회를 쓰지 않음
   const q = g.plan.q; g.tries++; g.picks = (g.picks || []).concat(v);
   if (checkShort(q, v)){
     const res = g.tries === 1 ? 'first' : 'retry'; award('gate', res); logResult('gate', g.plan, res, g.picks);
@@ -1216,7 +1221,9 @@ function award(kind, result){
   else { S.combo = 0; if (result === 'retry') pts = RETRY_PT; }
   S.score += pts;
   if (result === 'first' && kind !== 'hit'){
-    if (S.combo >= 3 && (S.combo === 3 || S.combo % 5 === 0)){ cbShow(S.combo + '연속 정답!', '+' + pts, 'combo'); SFX.combo(); }
+    const lifeUp = S.combo % 5 === 0 && S.lives < MAX_LIVES;
+    if (lifeUp){ S.lives++; setTimeout(SFX.life, 250); }   // 5연속마다 생명 +1 (점수는 더 주지 않음)
+    if (S.combo >= 3 && (S.combo === 3 || S.combo % 5 === 0)){ cbShow(S.combo + '연속 정답!', '+' + pts + (lifeUp ? ' · ❤️ 생명 +1' : ''), 'combo'); SFX.combo(); }
     else { cbShow('정답!', '+' + pts, 'ok'); SFX.ok(); }
     pulseCombo();
   } else if (result === 'retry'){ cbShow('다시 풀어 맞힘', pts ? '+' + pts : '생명을 지켰어요', 'retry'); SFX.ok(); }
@@ -1279,7 +1286,7 @@ function openModal(kind, plan, onClose){
   $('qm').innerHTML = `<div class="kind ${kind}">${kind === 'hit' ? '🐛 오답 벌레에 부딪혔어요! 맞히면 생명을 지켜요' : '⭐ 두 배 별! 첫 시도에 맞히면 점수가 두 배예요'}</div>
     ${qBlock(q)}
     ${plan.opts ? `<div class="opts" style="grid-template-columns:repeat(${plan.opts.length},1fr)">${plan.opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="n">${i + 1}</span>${esc(o)}</button>`).join('')}</div>`
-      : `<div class="sa"><input id="mIn" type="text" autocomplete="off" maxlength="20" placeholder="답을 쓰고 Enter"><button id="mOk" class="sabtn">확인</button></div>`}
+      : `<div class="sa"><input id="mIn" type="text" autocomplete="off" maxlength="20" placeholder="답을 쓰고 Enter"><button id="mOk" class="sabtn">확인</button></div><div class="kbd">⌨️ ㄲ·ㄸ·ㅃ·ㅆ·ㅉ는 <b>Shift</b>를 누른 채 ㄱ·ㄷ·ㅂ·ㅅ·ㅈ을 눌러요 · 영어로 써지면 <b>한/영</b> 키</div>`}
     <div class="fb" id="mFb"></div><button class="go" id="mGo">계속하기 ▶ (Enter)</button>`;
   $('qm').querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => modalPick(+b.dataset.i)));
   if (!plan.opts){ $('mIn').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); modalShort(); } }); $('mOk').addEventListener('click', modalShort); }
@@ -1310,6 +1317,7 @@ function modalPick(i){
 }
 function modalShort(){
   const M = S.modal; if (!M || M.done) return; const inp = $('mIn'), v = inp.value.trim(); if (!v){ inp.focus(); return; }
+  if (/^[a-zA-Z]+$/.test(v)){ inp.select(); cbShow('한/영 키를 눌러요', '한글로 바꿔서 다시 써 주세요', 'info'); return; }
   const q = M.plan.q; M.tries++; M.picks.push(v);
   if (checkShort(q, v)){ M.done = true; M.result = M.tries === 1 ? 'first' : 'retry'; const pts = award(M.kind, M.result);
     $('mFb').className = 'fb ok'; $('mFb').innerHTML = `✅ 정답! <b>${esc(q.answer)}</b>${pts ? ' +' + pts + '점' : ''} <span class="det">${esc(q.detail)}</span>`; }
@@ -1423,6 +1431,7 @@ function draw(){
   const L = S.L, cam = S.cam, P = S.P;
   const TH = L.theme;
   const sky = cx.createLinearGradient(0, 0, 0, VH); sky.addColorStop(0, TH.sky[0]); sky.addColorStop(1, TH.sky[1]); cx.fillStyle = sky; cx.fillRect(0, 0, VW, VH);
+  if (TH.scene === 'forest') drawForest(cam); else if (TH.scene === 'beach') drawBeach(cam); else {
   // 먼 언덕 (느리게)
   cx.fillStyle = TH.hill;
   for (let i = -1; i < 6; i++){ const x = i * 360 - (cam * 0.25) % 360; cx.beginPath(); cx.ellipse(x + 180, 410, 240, 120, 0, Math.PI, 0); cx.fill(); }
@@ -1430,10 +1439,11 @@ function draw(){
     cx.fillStyle = '#fff6c9'; cx.beginPath(); cx.arc(1050, 80, 30, 0, 7); cx.fill(); cx.fillStyle = TH.sky[0]; cx.beginPath(); cx.arc(1064, 70, 26, 0, 7); cx.fill(); }
   cx.fillStyle = TH.night ? 'rgba(255,255,255,0)' : 'rgba(255,255,255,.9)';
   for (let i = -1; i < 5; i++){ const x = i * 420 - (cam * 0.12) % 420 + 60, y = 60 + (i % 2) * 40; cx.beginPath(); cx.ellipse(x, y, 46, 18, 0, 0, Math.PI * 2); cx.ellipse(x + 34, y - 8, 32, 16, 0, 0, Math.PI * 2); cx.fill(); }
+  }
   cx.save(); cx.translate(-Math.round(cam), 0);
   const c0 = Math.max(0, Math.floor(cam / T) - 1), c1 = Math.min(L.cols.length - 1, Math.ceil((cam + VW) / T) + 1);
   for (let c = c0; c <= c1; c++){
-    if (!L.cols[c][GROUND_ROW]){ cx.fillStyle = TH.night ? 'rgba(10,8,30,.55)' : 'rgba(60,40,100,.22)'; cx.fillRect(c * T, GROUND_ROW * T + 14, T, VH); }
+    if (!L.cols[c][GROUND_ROW]){ cx.fillStyle = TH.scene === 'beach' ? 'rgba(25,120,190,.75)' : TH.scene === 'forest' ? 'rgba(25,45,25,.40)' : TH.night ? 'rgba(10,8,30,.55)' : 'rgba(60,40,100,.22)'; cx.fillRect(c * T, GROUND_ROW * T + 14, T, VH); }
     for (let r = 0; r < ROWS; r++){
       const v = L.cols[c][r], x = c * T, y = r * T;
       if (v === 1){ cx.fillStyle = r === GROUND_ROW ? TH.soil[0] : TH.soil[1]; cx.fillRect(x, y, T, T); if (r === GROUND_ROW){ cx.fillStyle = TH.grass; cx.fillRect(x, y, T, 9); cx.fillStyle = TH.grass2; cx.fillRect(x, y + 9, T, 3); } }
@@ -1496,7 +1506,42 @@ function draw(){
     drawHero(cx, P.x + PW / 2, P.y + PH, P.face, pose, P.x / 9);
   }
   cx.restore();
+  if (!S.paused && document.activeElement && document.activeElement.id === 'gIn'){ roundBox(VW / 2 - 230, 14, 460, 40, 12); cx.fillStyle = 'rgba(255,255,255,.88)'; cx.fill();
+    cx.fillStyle = '#3C3489'; cx.font = `bold 18px ${FONT}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText('✏️ 답을 쓰는 동안은 게임이 잠깐 멈춰요', VW / 2, 34); }
   if (S.paused){ cx.fillStyle = 'rgba(40,30,80,.35)'; cx.fillRect(0, 0, VW, VH); cx.fillStyle = '#fff'; cx.font = `bold 40px ${FONT}`; cx.textAlign = 'center'; cx.fillText('⏸ 잠깐 멈춤 · P 또는 버튼으로 이어 하기', VW / 2, VH / 2); }
+}
+// ── 배경: 숲 · 바닷가 (먼 것은 느리게, 가까운 것은 빠르게 움직인다) ──
+const hash = k => { const s = Math.sin(k * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+function layer(cam, par, gap, fn){ const off = cam * par, k0 = Math.floor(off / gap) - 1; for (let k = k0; k < k0 + Math.ceil(VW / gap) + 3; k++) fn(k * gap - off, k); }
+function drawForest(cam){
+  cx.fillStyle = 'rgba(255,255,225,.22)';
+  layer(cam, 0.05, 300, (x, k) => { cx.beginPath(); cx.moveTo(x + 40, 0); cx.lineTo(x + 90, 0); cx.lineTo(x + 230, VH); cx.lineTo(x + 130, VH); cx.closePath(); cx.fill(); });
+  const pine = (x, base, h, w, col) => { cx.fillStyle = col; for (let j = 0; j < 3; j++){ const y0 = base - h + j * h * 0.28; cx.beginPath(); cx.moveTo(x, y0); cx.lineTo(x + w * (0.6 + j * 0.25), y0 + h * 0.45); cx.lineTo(x - w * (0.6 + j * 0.25), y0 + h * 0.45); cx.closePath(); cx.fill(); } cx.fillRect(x - 4, base - h * 0.15, 8, h * 0.15 + 20); };
+  layer(cam, 0.12, 64, (x, k) => pine(x, 405, 150 + hash(k) * 80, 34, 'rgba(70,130,90,.35)'));
+  layer(cam, 0.25, 96, (x, k) => pine(x + 30, 410, 210 + hash(k + 7) * 70, 46, 'rgba(40,100,62,.55)'));
+  layer(cam, 0.45, 260, (x, k) => { const h = 150 + hash(k + 3) * 60; cx.fillStyle = 'rgba(92,64,40,.75)'; cx.fillRect(x + 40, 400 - h * 0.55, 16, h * 0.55 + 10);
+    cx.fillStyle = 'rgba(64,140,72,.80)'; [[48, -h * 0.72, 46], [20, -h * 0.55, 36], [78, -h * 0.55, 36]].forEach(([dx, dy, rr]) => { cx.beginPath(); cx.arc(x + dx, 400 + dy, rr, 0, 7); cx.fill(); });
+    if (hash(k + 11) > 0.5){ cx.fillStyle = '#d9483b'; cx.beginPath(); cx.ellipse(x + 120, 396, 11, 7, 0, Math.PI, 0); cx.fill(); cx.fillStyle = '#f3e6d0'; cx.fillRect(x + 117, 396, 6, 6); } });
+}
+function drawBeach(cam){
+  const sx = 1060 - cam * 0.02 % 40; const g = cx.createRadialGradient(sx, 90, 10, sx, 90, 90); g.addColorStop(0, 'rgba(255,245,180,1)'); g.addColorStop(0.45, 'rgba(255,240,170,.9)'); g.addColorStop(1, 'rgba(255,240,170,0)');
+  cx.fillStyle = g; cx.beginPath(); cx.arc(sx, 90, 90, 0, 7); cx.fill();
+  cx.fillStyle = 'rgba(255,255,255,.92)'; layer(cam, 0.08, 420, (x, k) => { const y = 55 + hash(k) * 60; cx.beginPath(); cx.ellipse(x, y, 50, 17, 0, 0, 7); cx.ellipse(x + 36, y - 8, 32, 15, 0, 0, 7); cx.fill(); });
+  const HZ = 290, sea = cx.createLinearGradient(0, HZ, 0, VH); sea.addColorStop(0, '#5cb8e6'); sea.addColorStop(1, '#2a86c9'); cx.fillStyle = sea; cx.fillRect(0, HZ, VW, VH - HZ);
+  cx.fillStyle = 'rgba(70,120,110,.55)'; layer(cam, 0.04, 900, (x, k) => { cx.beginPath(); cx.ellipse(x + 300, HZ, 120 + hash(k) * 80, 26, 0, Math.PI, 0); cx.fill(); });
+  layer(cam, 0.06, 700, (x, k) => { const bx = x + 150 + hash(k + 2) * 200; cx.fillStyle = '#fff'; cx.beginPath(); cx.moveTo(bx, HZ - 34); cx.lineTo(bx, HZ - 4); cx.lineTo(bx + 22, HZ - 4); cx.closePath(); cx.fill();
+    cx.fillStyle = '#c0533a'; cx.fillRect(bx - 14, HZ - 4, 40, 6); });
+  cx.strokeStyle = 'rgba(255,255,255,.55)'; cx.lineWidth = 2;
+  for (let row = 0; row < 4; row++){ const y = HZ + 22 + row * 26, sp = 0.15 + row * 0.1; layer(cam, sp, 120, (x, k) => { const wx = x + Math.sin(tNow * 1.5 + k + row) * 6; cx.beginPath(); cx.moveTo(wx, y); cx.quadraticCurveTo(wx + 15, y - 6, wx + 30, y); cx.stroke(); }); }
+  cx.strokeStyle = 'rgba(60,60,60,.7)'; cx.lineWidth = 2;
+  layer(cam, 0.1, 380, (x, k) => { const gx = x + hash(k) * 200 + Math.sin(tNow + k) * 10, gy = 150 + hash(k + 4) * 70; cx.beginPath(); cx.moveTo(gx - 9, gy - 4); cx.quadraticCurveTo(gx - 4, gy - 8, gx, gy); cx.quadraticCurveTo(gx + 4, gy - 8, gx + 9, gy - 4); cx.stroke(); });
+  cx.fillStyle = '#f4dda0'; cx.fillRect(0, 384, VW, 16);
+  layer(cam, 0.5, 340, (x, k) => { if (hash(k + 9) < 0.35) return; const bx = x + 60, h = 170 + hash(k) * 60, lean = 26 + hash(k + 1) * 18;
+    cx.strokeStyle = '#8a6239'; cx.lineWidth = 11; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(bx, 398); cx.quadraticCurveTo(bx + lean * 0.2, 398 - h * 0.6, bx + lean, 398 - h); cx.stroke();
+    const tx = bx + lean, ty = 398 - h; cx.strokeStyle = '#2f9a52'; cx.lineWidth = 9;
+    [[-70, 20], [-40, 42], [0, 50], [40, 42], [70, 20]].forEach(([dx, dy]) => { cx.beginPath(); cx.moveTo(tx, ty); cx.quadraticCurveTo(tx + dx * 0.5, ty - 28, tx + dx, ty + dy - 22); cx.stroke(); });
+    cx.fillStyle = '#7a4a24'; cx.beginPath(); cx.arc(tx - 6, ty + 6, 6, 0, 7); cx.arc(tx + 7, ty + 7, 6, 0, 7); cx.fill(); });
+  cx.lineCap = 'butt';
 }
 function star(x, y, R, r){ cx.beginPath(); for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; cx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
   cx.closePath(); cx.fillStyle = '#ffd43b'; cx.fill(); cx.strokeStyle = '#e0a800'; cx.lineWidth = 2; cx.stroke(); }
@@ -1505,7 +1550,8 @@ let lastT = 0, acc = 0, loopOn = false;
 function loop(now){
   if (!$('play').classList.contains('on') || !S || S.finished){ loopOn = false; return; }
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; tNow = now / 1000;
-  if (!S.paused && !S.modal && !document.hidden){ acc += dt; while (acc >= 1 / 120){ step(1 / 120); acc -= 1 / 120; if (S.modal || S.finished) { acc = 0; break; } } }
+  const typing = document.activeElement && document.activeElement.id === 'gIn';   // 문 앞 입력칸에 쓰는 동안은 벌레도 시간도 멈춘다
+  if (!S.paused && !S.modal && !typing && !document.hidden){ acc += dt; while (acc >= 1 / 120){ step(1 / 120); acc -= 1 / 120; if (S.modal || S.finished) { acc = 0; break; } } }
   if (S && !S.finished) draw();
   requestAnimationFrame(loop);
 }
