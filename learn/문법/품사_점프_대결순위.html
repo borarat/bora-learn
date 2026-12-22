@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<!-- 품사 점프 대결 순위판 (2026.12.22)
+     2026.12.22 10:40 순위 = 총점(단계 점수 + 완주 가산점), 단계 표시
+     주소: 품사_점프_대결순위.html?battle=대결번호   (선택: &mask=1 이름 가운데 글자 가리기)
+     공용 대결 기록 웹앱(doGet ?action=rank&game=G107)에서 5초마다 순위를 읽어 온다. 전자칠판에 띄우는 화면
+     품사 스도쿠 순위판을 바탕으로 만듦. 순위 = 점수 높은 순(같으면 정답률 → 걸린 시간)
+     [▶ 대결 시작]·[■ 마감]·[↻ 새 판] (비밀번호는 앱스크립트에만 있음). 순위는 가장 최근 판만 -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>품사 점프 대결 순위</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#24232b;--ink2:#6b6878;--paper:#ffffff;--bg:#f3f0fb;--line:#e2dcf3;
+    --pt:#7c5fd3;--pt-dk:#4b2fa0;--pt-soft:#ece7fb;
+    --gold:#e3a812;--gold-bg:#fff6d9;--silver:#8d96a8;--silver-bg:#eef1f6;--bronze:#c4783d;--bronze-bg:#fbeee3;
+    --live:#22a55b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{height:100%;}
+  body{font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);
+       background:radial-gradient(1200px 600px at 50% -10%,#e4dcfa 0%,var(--bg) 60%);min-height:100%;}
+  .wrap{width:min(96vw,1600px);margin:0 auto;padding:20px 0 28px;}
+  .num{font-variant-numeric:tabular-nums;}
+
+  /* 상단 띠 */
+  .top{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:var(--paper);border-radius:22px;
+       padding:16px 24px;box-shadow:0 6px 24px rgba(75,47,160,.10);}
+  .title{font-size:clamp(1.6rem,2.6vw,2.6rem);font-weight:900;color:var(--pt-dk);letter-spacing:-.5px;white-space:nowrap;}
+  .chip{background:var(--pt-soft);color:var(--pt-dk);font-weight:800;border-radius:999px;padding:6px 16px;font-size:clamp(1rem,1.4vw,1.35rem);white-space:nowrap;}
+  .live{display:flex;align-items:center;gap:8px;color:var(--ink2);font-size:clamp(.9rem,1.1vw,1.05rem);white-space:nowrap;}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(34,165,91,.5);animation:pulse 2s infinite;}
+  .live.bad .dot{background:#c62828;animation:none;}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,165,91,.5)}70%{box-shadow:0 0 0 12px rgba(34,165,91,0)}100%{box-shadow:0 0 0 0 rgba(34,165,91,0)}}
+  .counts{margin-left:auto;display:flex;gap:10px;}
+  .count{background:var(--bg);border-radius:14px;padding:6px 14px;text-align:center;min-width:86px;}
+  .count span{display:block;font-size:.85rem;color:var(--ink2);font-weight:700;}
+  .count b{font-size:clamp(1.4rem,2vw,2rem);font-weight:900;line-height:1.15;}
+  .tools{display:flex;gap:8px;}
+  .tool{border:2px solid var(--line);background:var(--paper);color:var(--pt-dk);border-radius:12px;padding:7px 12px;font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;white-space:nowrap;}
+  .tool.on{background:var(--pt-dk);color:#fff;border-color:var(--pt-dk);}
+
+  /* 반 고르기 */
+  .filters{display:flex;gap:8px;justify-content:center;margin:16px 0 0;flex-wrap:wrap;}
+  .filters:empty{display:none;}
+
+  /* 시상대 */
+  .podium{display:grid;grid-template-columns:1fr 1.18fr 1fr;gap:20px;align-items:end;margin-top:22px;}
+  .pcard{border-radius:26px;padding:22px 18px 20px;text-align:center;position:relative;background:var(--paper);
+         box-shadow:0 10px 30px rgba(36,35,43,.10);border:4px solid transparent;min-height:220px;
+         display:flex;flex-direction:column;justify-content:center;}
+  .pcard.r1{border-color:var(--gold);background:linear-gradient(180deg,var(--gold-bg),#fff 70%);min-height:290px;}
+  .pcard.r2{border-color:var(--silver);background:linear-gradient(180deg,var(--silver-bg),#fff 70%);}
+  .pcard.r3{border-color:var(--bronze);background:linear-gradient(180deg,var(--bronze-bg),#fff 70%);}
+  .pcard.empty{opacity:.45;border-style:dashed;border-color:var(--line);background:var(--paper);}
+  .medal{font-size:clamp(2.6rem,4.4vw,4.6rem);line-height:1;}
+  .r1 .medal{font-size:clamp(3.2rem,5.6vw,6rem);}
+  .pname{font-size:clamp(1.8rem,3.4vw,3.6rem);font-weight:900;margin-top:8px;line-height:1.15;word-break:keep-all;}
+  .r1 .pname{font-size:clamp(2.2rem,4.2vw,4.6rem);}
+  .pwho{font-size:clamp(1rem,1.4vw,1.4rem);color:var(--ink2);font-weight:700;margin-top:4px;}
+  .prec{font-size:clamp(2rem,3.4vw,3.6rem);font-weight:900;margin-top:10px;color:var(--pt-dk);}
+  .r1 .prec{font-size:clamp(2.4rem,4.2vw,4.4rem);}
+  .pdet{font-size:clamp(.9rem,1.15vw,1.15rem);color:var(--ink2);margin-top:4px;}
+
+  /* 4위부터 */
+  .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:12px;margin-top:24px;}
+  .row{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:14px;background:var(--paper);
+       border-radius:18px;padding:12px 20px;box-shadow:0 4px 14px rgba(36,35,43,.06);}
+  .rk{font-size:clamp(1.4rem,2vw,2rem);font-weight:900;color:var(--pt);text-align:center;}
+  .rn{font-size:clamp(1.3rem,1.9vw,1.9rem);font-weight:800;line-height:1.2;word-break:keep-all;}
+  .rn small{font-size:.62em;color:var(--ink2);font-weight:700;margin-left:8px;}
+  .rr{text-align:right;}
+  .rr b{display:block;font-size:clamp(1.4rem,2vw,2rem);font-weight:900;color:var(--pt-dk);}
+  .rr span{font-size:clamp(.82rem,1vw,1rem);color:var(--ink2);}
+  .bar{height:12px;border-radius:999px;background:var(--pt-soft);overflow:hidden;margin-top:6px;}
+  .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--pt),#a58cf0);transition:width 1.2s ease;}
+  .pcard .bar{height:18px;margin:12px auto 0;width:86%;}
+  .prog{font-size:clamp(1.6rem,2.8vw,3rem);font-weight:900;margin-top:10px;color:var(--pt-dk);}
+  .r1 .prog{font-size:clamp(2rem,3.4vw,3.6rem);}
+  .prog small{font-size:.5em;color:var(--ink2);font-weight:700;}
+  .tag{display:inline-block;font-size:.8rem;font-weight:800;border-radius:999px;padding:2px 10px;vertical-align:middle;margin-left:6px;}
+  .tag.done{background:#e3f6e9;color:#1d7a43;} .tag.play{background:var(--pt-soft);color:var(--pt-dk);} .tag.gave{background:#eee;color:#777;}
+  .fire{color:#e0541b;font-weight:900;}
+  .row.gave{opacity:.55;}
+  .row .rmid{min-width:0;}
+  .round{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .rstate{font-weight:900;font-size:clamp(1rem,1.4vw,1.35rem);border-radius:999px;padding:6px 16px;white-space:nowrap;}
+  .rstate.wait{background:#eee;color:#555;} .rstate.open{background:#e3f6e9;color:#1d7a43;} .rstate.closed{background:#fdeaea;color:#b23a3a;}
+  .go{border:none;border-radius:14px;padding:10px 20px;font:inherit;font-weight:900;font-size:clamp(1rem,1.3vw,1.25rem);cursor:pointer;color:#fff;background:#1d9a52;box-shadow:0 4px 0 #13703a;white-space:nowrap;}
+  .go.stop{background:#c0392b;box-shadow:0 4px 0 #8e2a1f;} .go.again{background:var(--pt-dk);box-shadow:0 4px 0 #2f1b70;}
+  .go:active{transform:translateY(3px);box-shadow:none;}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:20;}
+  .modal.show{display:flex;}
+  .modal .box{background:#fff;border-radius:22px;padding:28px;width:min(92vw,420px);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+  .modal h2{font-size:1.5rem;color:var(--pt-dk);font-weight:900;}
+  .modal p{color:var(--ink2);margin:10px 0 14px;line-height:1.6;}
+  .modal input{width:100%;font:inherit;font-size:1.8rem;letter-spacing:.4em;text-align:center;padding:10px;border:3px solid var(--line);border-radius:14px;}
+  .modal .err{color:#c62828;font-weight:700;min-height:22px;margin-top:8px;}
+  .modal .btns{display:flex;gap:10px;margin-top:12px;}
+  .modal .btns button{flex:1;font:inherit;font-weight:800;font-size:1.1rem;padding:12px;border-radius:12px;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink2);}
+  .modal .btns button.ok{border:none;background:var(--pt-dk);color:#fff;}
+  .fresh{animation:fresh 2.4s ease-out;}
+  @keyframes fresh{0%{background:#fff2b8;transform:scale(1.04)}100%{transform:scale(1)}}
+
+  .empty-msg{margin-top:40px;text-align:center;font-size:clamp(1.4rem,2.4vw,2.4rem);font-weight:800;color:var(--pt-dk);line-height:1.6;}
+  .empty-msg small{display:block;font-size:.55em;color:var(--ink2);font-weight:700;}
+  .foot{margin-top:24px;text-align:center;color:var(--ink2);font-size:clamp(.95rem,1.2vw,1.15rem);line-height:1.7;}
+  .foot b{color:var(--pt-dk);}
+
+  /* 새 기록 알림 */
+  .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,140%);background:var(--pt-dk);color:#fff;
+         border-radius:18px;padding:16px 28px;font-size:clamp(1.2rem,2vw,2rem);font-weight:800;
+         box-shadow:0 14px 40px rgba(36,35,43,.3);transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .3s;z-index:10;white-space:nowrap;opacity:0;visibility:hidden;}
+  .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible;}
+
+  /* 대결 번호 입력 */
+  .ask{max-width:520px;margin:12vh auto 0;background:var(--paper);border-radius:24px;padding:34px;text-align:center;box-shadow:0 10px 30px rgba(75,47,160,.12);}
+  .ask h1{font-size:1.9rem;color:var(--pt-dk);font-weight:900;}
+  .ask p{color:var(--ink2);margin:10px 0 18px;line-height:1.6;}
+  .ask input{width:100%;font:inherit;font-size:1.6rem;text-align:center;padding:12px;border:3px solid var(--line);border-radius:14px;}
+  .ask button{margin-top:14px;width:100%;font:inherit;font-size:1.3rem;font-weight:800;padding:13px;border:none;border-radius:14px;background:var(--pt-dk);color:#fff;cursor:pointer;}
+
+  /* 많이 완주하면 한 화면에 더 들어가게 */
+  .compact .pcard{min-height:170px;padding:14px 14px 12px;}
+  .compact .pcard.r1{min-height:210px;}
+  .compact .medal{font-size:clamp(2rem,3vw,3rem);} .compact .r1 .medal{font-size:clamp(2.4rem,3.6vw,3.8rem);}
+  .compact .pname{font-size:clamp(1.6rem,2.6vw,2.8rem);} .compact .r1 .pname{font-size:clamp(1.9rem,3.2vw,3.4rem);}
+  .compact .prec{font-size:clamp(1.7rem,2.6vw,2.8rem);margin-top:4px;} .compact .r1 .prec{font-size:clamp(2rem,3.2vw,3.3rem);}
+  .compact .list{grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:8px;margin-top:16px;}
+  .compact .row{padding:6px 16px;grid-template-columns:48px 1fr auto;}
+  .compact .rn,.compact .rr b,.compact .rk{font-size:clamp(1.1rem,1.5vw,1.5rem);}
+  @media (max-width:760px){
+    .podium{grid-template-columns:1fr;}
+    .pcard.r1{order:-1;}
+    .counts{margin-left:0;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast"></div>
+<div class="modal" id="modal"><div class="box">
+  <h2 id="mTitle"></h2><p id="mText"></p>
+  <input id="mPin" type="password" inputmode="numeric" maxlength="8" placeholder="비밀번호" autocomplete="off">
+  <div class="err" id="mErr"></div>
+  <div class="btns"><button onclick="closeModal()">취소</button><button class="ok" id="mOk">확인</button></div>
+</div></div>
+
+<script>
+// 공용 대결 기록 웹앱 (게임의 BATTLE_URL 과 같은 주소)
+const API = "https://script.google.com/macros/s/AKfycbydq5_uFWAVm4CE1hDBYYeqi9IpQqUNOpXwBRzoA7kw8N01qvpd6bDjn8igJ5-eatokLg/exec";
+const GAME = 'G107';
+const REFRESH_MS = 5000;
+
+const params = new URLSearchParams(location.search);
+const CODE = (params.get('battle') || '').trim();
+let MASK = params.get('mask') === '1';
+let CLS = 'all';           // 반 고르기
+let data = null, seenDone = null, lastOk = 0, loading = false, toastT = null, clockOff = 0;
+let freshKeys = new Set(), prevW = {};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const keyOf = r => r.cls + '-' + r.no;
+
+function fmtRec(sec){ const m = Math.floor(sec/60), s = (sec - m*60).toFixed(1); return m + ':' + (s < 10 ? '0' : '') + s; }
+function fmtClock(sec){ sec = Math.max(0, Math.floor(sec)); return Math.floor(sec/60) + ':' + String(sec % 60).padStart(2, '0'); }
+function shown(name){
+  name = String(name);
+  if (!MASK || name.length < 2) return name;
+  if (name.length === 2) return name[0] + '○';
+  return name[0] + '○'.repeat(name.length - 2) + name[name.length - 1];
+}
+
+// ── 대결 번호가 없으면 입력 화면 ──
+if (!CODE || !/^[0-9A-Za-z가-힣_-]{1,20}$/.test(CODE)) {
+  $('app').innerHTML = `<div class="ask"><h1>⚔️ 품사 점프 대결 순위</h1>
+    <p>학생들에게 준 대결 번호를 적어 주세요.<br>(게임 주소 끝의 <b>?battle=</b> 뒤 번호)</p>
+    <input id="code" placeholder="예: 1234" maxlength="20" autofocus>
+    <button onclick="go()">순위 보기</button></div>`;
+  $('code').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+} else {
+  document.title = '대결 ' + CODE + ' · 품사 점프 순위';
+  render();
+  load();
+  setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
+  setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+}
+function go(){ const v = $('code').value.trim(); if (v) location.search = '?battle=' + encodeURIComponent(v); }
+
+async function load(){
+  if (loading) return; loading = true;
+  try {
+    const res = await fetch(API + '?action=rank&game=' + GAME + '&battle=' + encodeURIComponent(CODE) + '&t=' + Date.now());
+    const d = await res.json();
+    if (d.status !== 'ok') throw new Error(d.message || 'error');
+    if (d.now) clockOff = d.now - Date.now();
+    announce(d);
+    data = d; lastOk = Date.now();
+  } catch (e) { /* 다음 번에 다시 */ }
+  loading = false;
+  render();
+}
+
+// 순서: 완주(점수 높은 순 → 정답률 → 걸린 시간) → 푸는 중(점수 높은 순, 지나간 문 많은 순) → 중간 종료(점수 순)
+// 순위 = 총점 (단계 점수 + 단계 완주 가산점). 달리는 중인 학생도 지금 총점으로 바로 순위에 든다
+// 총점이 같으면 완주한 단계가 많은 순 → 정답률 → 걸린 시간
+function ordered(list){
+  return list.slice().sort((a, b) => (b.score || 0) - (a.score || 0) || (b.cleared || 0) - (a.cleared || 0) ||
+    accOf(b) - accOf(a) || (a.sec || 0) - (b.sec || 0) || (a.startAt || 0) - (b.startAt || 0));
+}
+function stageTxt(o){ return o.state === 'done' ? '🏁 모든 단계 완주' : o.state === 'gave' ? `🏳️ ${o.stage || 1}단계에서 끝냄` : `🏃 ${o.stage || 1}단계 달리는 중`; }
+
+// 새로 완주한 사람 알림 (처음 불러올 때는 알리지 않음)
+function announce(d){
+  const list = ordered(d.people || []);
+  const done = list.filter(o => o.state === 'done');
+  freshKeys = new Set();
+  if (seenDone) {
+    const news = done.map((r, i) => ({ r, rank: i + 1 })).filter(x => !seenDone.has(keyOf(x.r)));
+    news.forEach(x => freshKeys.add(keyOf(x.r)));
+    if (news.length) {
+      const x = news[news.length - 1];
+      toast(`🏁 ${x.r.cls}반 ${shown(x.r.name)} 모든 단계 완주! 총점 ${x.r.score}점 · ${x.rank}위` + (news.length > 1 ? ` 외 ${news.length - 1}명` : ''));
+    }
+  }
+  seenDone = new Set(done.map(keyOf));
+}
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 4000); }
+
+function totalOf(o, all){ return o.total || Math.max(0, ...all.map(x => x.total || 0)) || 34; }
+function pct(o, all){ return o.state === 'done' ? 100 : Math.min(100, Math.round(100 * (o.progress || 0) / totalOf(o, all))); }
+function accOf(o){ return o.acc != null && o.state !== 'play' ? o.acc : o.judged ? Math.round(100 * (o.first || 0) / o.judged) : 0; }
+
+function render(){
+  if (!CODE) return;
+  const ok = lastOk && Date.now() - lastOk < REFRESH_MS * 3;
+  const all = data ? (data.people || []) : [];
+  const classes = [...new Set(all.map(r => r.cls))].sort((a, b) => a - b);
+  if (CLS !== 'all' && classes.indexOf(CLS) === -1) CLS = 'all';
+  const list = ordered(CLS === 'all' ? all : all.filter(r => r.cls === CLS));
+  const nDone = all.filter(o => o.state === 'done').length, nPlay = all.filter(o => o.state === 'play').length;
+  const time = lastOk ? new Date(lastOk).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '불러오는 중…';
+
+  let h = `<div class="top">
+    <div class="title">⚔️ 품사 점프 대결</div>
+    <div class="chip">대결 번호 ${esc(CODE)}</div>
+    <div class="live ${data && !ok ? 'bad' : ''}"><span class="dot"></span>${data && !ok ? '연결 끊김 · 다시 시도 중' : time}</div>
+    <div class="round">${roundUi()}</div>
+    <div class="counts">
+      <div class="count"><span>참가</span><b class="num">${all.length}</b></div>
+      <div class="count"><span>푸는 중</span><b class="num">${nPlay}</b></div>
+      <div class="count"><span>완주</span><b class="num">${nDone}</b></div>
+    </div>
+    <div class="tools">
+      <button class="tool ${MASK ? 'on' : ''}" onclick="toggleMask()">${MASK ? '이름 보이기' : '이름 가리기'}</button>
+      <button class="tool" onclick="full()">⛶ 전체 화면</button>
+    </div>
+  </div>`;
+
+  h += `<div class="filters">${classes.length > 1 ? ['all', ...classes].map(c =>
+        `<button class="tool ${CLS === c ? 'on' : ''}" onclick="pick('${c}')">${c === 'all' ? '전체' : c + '반'}</button>`).join('') : ''}</div>`;
+
+  const tag = o => o.state === 'done' ? '<span class="tag done">🏁 완주</span>' : o.state === 'play' ? '<span class="tag play">달리는 중</span>' : '<span class="tag gave">🏳️ 중간 종료</span>';
+  const clock = o => o.state === 'play' && o.startAt ? `<span class="num" data-start="${o.startAt}">${fmtClock((Date.now() + clockOff - o.startAt) / 1000)}</span>` : '';
+  const combo = o => (o.combo || 0) >= 3 && o.state === 'play' ? ` · <span class="fire">🔥${o.combo}연속</span>` : '';
+
+  if (!data && !lastOk) {
+    h += `<div class="empty-msg">⏳ 순위를 불러오고 있어요</div>`;
+  } else if (!data || !data.roundAt) {
+    h += `<div class="empty-msg">⏸ 아직 대결을 시작하지 않았어요<small>학생들은 이름을 넣고 기다리고 있어요. 위의 <b>▶ 대결 시작</b>을 누르면 모두의 코스가 동시에 열려요</small></div>`;
+  } else if (!list.length) {
+    h += `<div class="empty-msg">🏁 판이 열렸어요<small>학생들이 참가하면 여기에 바로 나타나요</small></div>`;
+  } else {
+    const medal = ['🥇', '🥈', '🥉'], order = [1, 0, 2];
+    h += `<div class="podium">` + order.map(i => {
+      const r = list[i];
+      if (!r) return `<div class="pcard r${i + 1} empty"><div class="medal">${medal[i]}</div><div class="pwho">${i + 1}위 자리 비어 있음</div></div>`;
+      const k = keyOf(r);
+      const body = `<div class="prec num">${r.score || 0}<small style="font-size:.5em">점</small></div>
+           <div class="pdet num">${stageTxt(r)}</div>
+           ${r.state === 'play' ? `<div class="bar"><i data-k="${k}" data-w="${pct(r, all)}"></i></div>` : ''}
+           <div class="pdet num">${r.state === 'play' ? '⏱ ' + clock(r) : fmtRec(r.sec || 0)} · 정답률 ${accOf(r)}%${combo(r)}</div>`;
+      return `<div class="pcard r${i + 1} ${freshKeys.has(k) ? 'fresh' : ''}">
+        <div class="medal">${medal[i]}</div>
+        <div class="pname">${esc(shown(r.name))}</div>
+        <div class="pwho">${esc(r.cls)}반 ${esc(r.no)}번</div>${body}</div>`;
+    }).join('') + `</div>`;
+    const rest = list.slice(3);
+    if (rest.length) {
+      h += `<div class="list">` + rest.map((r, k) => {
+        const key = keyOf(r);
+        const right = `<b class="num" ${r.state === 'gave' ? 'style="color:#999"' : ''}>${r.score || 0}점</b><span class="num">${stageTxt(r)} · 정답률 ${accOf(r)}%${r.state === 'play' ? ' · ⏱ ' + clock(r) + combo(r) : ''}</span>`;
+        return `<div class="row ${r.state === 'gave' ? 'gave' : ''} ${freshKeys.has(key) ? 'fresh' : ''}">
+          <div class="rk num">${k + 4}</div>
+          <div class="rmid"><div class="rn">${esc(shown(r.name))}<small>${esc(r.cls)}반 ${esc(r.no)}번</small></div>
+            ${r.state === 'play' ? `<div class="bar"><i data-k="${key}" data-w="${pct(r, all)}"></i></div>` : ''}</div>
+          <div class="rr">${right}</div></div>`;
+      }).join('') + `</div>`;
+    }
+  }
+  h += `<div class="foot"><b>순위 = 총점 (1·2·3단계 점수 + 단계마다 완주 가산점 50점)</b> · 총점이 같으면 완주 단계 수 → 정답률 → 걸린 시간 순<br>달리는 중인 학생도 지금 총점으로 순위에 들어가요 · 한 판에 한 사람당 처음 기록만 · 5초마다 새로 고침</div>`;
+
+  $('app').innerHTML = h;
+  $('app').classList.toggle('compact', list.length > 15);
+  // 진행 막대: 지난 길이에서 새 길이로 부드럽게
+  const bars = [...document.querySelectorAll('.bar i')];
+  bars.forEach(b => { b.style.transition = 'none'; b.style.width = (prevW[b.dataset.k] || 0) + '%'; });
+  requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach(b => {
+    b.style.transition = ''; b.style.width = b.dataset.w + '%'; prevW[b.dataset.k] = +b.dataset.w; })));
+  freshKeys = new Set();   // 반짝임은 새로 들어온 그 한 번만
+}
+function roundUi(){
+  if (!data) return '';
+  if (!data.roundAt) return `<span class="rstate wait">⏸ 시작 전</span><button class="go" onclick="act('go')">▶ 대결 시작</button>`;
+  if (data.open) return `<span class="rstate open">🟢 진행 중 · <span class="num" data-start="${data.roundAt}">${fmtClock((Date.now() + clockOff - data.roundAt) / 1000)}</span></span>
+    <button class="go stop" onclick="act('stop')">■ 마감</button><button class="go again" onclick="act('go')">↻ 새 판</button>`;
+  return `<span class="rstate closed">⏹ 마감</span><button class="go again" onclick="act('go')">▶ 새 판 시작</button>`;
+}
+// 선생님 버튼: 비밀번호를 물어보고(이 창에서는 한 번 맞히면 기억) 시작·마감을 보낸다
+let pending = null;
+function act(kind){
+  const hasPlayers = data && data.people && data.people.length;
+  const title = kind === 'stop' ? '■ 대결 마감' : (data && data.roundAt ? '↻ 새 판 시작' : '▶ 대결 시작');
+  const text = kind === 'stop' ? '이제부터 들어오는 학생은 기다려요. 지금 푸는 학생은 끝까지 풀 수 있어요.'
+    : (hasPlayers ? '지금 순위판은 비워지고 <b>새 판</b>이 시작돼요. 기다리던 학생들의 코스가 동시에 열려요.' : '기다리던 학생들의 코스가 동시에 열려요.');
+  pending = kind;
+  $('mTitle').textContent = title; $('mText').innerHTML = text; $('mErr').textContent = '';
+  let pin = ''; try { pin = sessionStorage.getItem('battlePin') || ''; } catch (e) {}
+  $('mPin').value = pin; $('mPin').style.display = pin ? 'none' : 'block';
+  $('modal').classList.add('show'); if (!pin) setTimeout(() => $('mPin').focus(), 50); else $('mOk').focus();
+}
+function closeModal(){ $('modal').classList.remove('show'); pending = null; }
+async function sendAct(){
+  if (!pending) return;
+  const pin = $('mPin').value.trim();
+  if (!pin) { $('mErr').textContent = '비밀번호를 적어 주세요.'; $('mPin').style.display = 'block'; $('mPin').focus(); return; }
+  $('mOk').disabled = true; $('mErr').textContent = '보내는 중…';
+  try {
+    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ action: pending, game: GAME, battle: CODE, pin }) });
+    const d = await res.json();
+    if (d.status === 'ok') {
+      try { sessionStorage.setItem('battlePin', pin); } catch (e) {}
+      const k = pending; closeModal();
+      if (k === 'go') { seenDone = null; prevW = {}; if (data) data.people = []; toast('▶ 대결 시작! 학생들 코스가 열려요'); }
+      else toast('■ 마감했어요');
+      load();
+    } else {
+      try { sessionStorage.removeItem('battlePin'); } catch (e) {}
+      $('mErr').textContent = d.message || '다시 해 주세요.'; $('mPin').value = ''; $('mPin').style.display = 'block'; $('mPin').focus();
+    }
+  } catch (e) { $('mErr').textContent = '연결에 실패했어요. 다시 눌러 주세요.'; }
+  $('mOk').disabled = false;
+}
+$('mOk').addEventListener('click', sendAct);
+$('mPin').addEventListener('keydown', e => { if (e.key === 'Enter') sendAct(); if (e.key === 'Escape') closeModal(); });
+function tick(){ document.querySelectorAll('[data-start]').forEach(el => { el.textContent = fmtClock((Date.now() + clockOff - +el.dataset.start) / 1000); }); }
+function pick(c){ CLS = c; render(); }
+function toggleMask(){ MASK = !MASK; const p = new URLSearchParams(location.search); if (MASK) p.set('mask', '1'); else p.delete('mask'); history.replaceState(null, '', '?' + p.toString()); render(); }
+function full(){ if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); else document.exitFullscreen && document.exitFullscreen(); }
+setInterval(() => { if (CODE && data && Date.now() - lastOk > REFRESH_MS * 3) render(); }, 15000);   // 연결 끊김 표시
+</script>
+</body>
+</html>

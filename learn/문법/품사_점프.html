@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<!-- G107 품사 점프 · 문법 1학년 · [9국04-03](2022)
+     제작 2026.12.21 보라라샘
+     2026.12.22 10:40 대결 모드: 1→2→3단계를 이어서 달림, 기록 = 총점(단계 점수 + 단계 완주 가산점 50), 단계 사이 쉬는 화면, 공용 앱스크립트에 도달 단계·완주 단계 수·단계별 점수 추가
+     2026.12.22 10:20 문항 v2(120문항) · 3단계 '여러 번 따져 보기' 추가 · 블록 수 = 보기 수(2~4) · 단답형은 문 앞 입력칸/문제 창 입력칸 · 문항마다 발문(ask)
+     2026.12.22 01:50 코스 다양화: 구간 모양 7가지(기본 길·계단·징검다리·벌레 골짜기·관 넘기·다리·폴짝 구덩이)를 셔플백으로 섞고, 배경 4가지(아침 들판·노을 언덕·초록 숲·별밤)를 판마다 고름
+     2026.12.22 01:40 주인공을 서 있는 보라라샘(코드로 그림, 걷기·점프 자세)으로 바꿈 — 마스코트 그림은 앉은 모습이라 시작 화면에만 씀
+     2026.12.22 엔진 시제품: 횡스크롤 점프. 길을 막은 문 앞의 블록 4개 가운데 정답 블록을 머리로 치면 문이 열린다.
+       오답 벌레에 부딪히면 문제(맞히면 생명 지킴), 두 배 별은 고르는 문제(맞히면 점수 두 배). 동전 20개 = 생명 1개
+       대결 모드: 주소 끝에 ?battle=대결번호. 1·2·3단계를 이어서 달리고, 같은 번호면 모두 같은 코스·같은 문제. 기록 = 총점
+       리포트·오답노트 JPG는 문항 확정 뒤 완성 단계에서 넣는다 -->
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>품사 점프</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  html{color-scheme:light;}
+  :root{--bg:#F7F3FC;--ac:#7C5CBF;--ink:#3C3489;--line:#EAE5F8;--ok:#2f9e44;--ng:#d63c3c;--txt:#333;--sub:#6b6680;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Noto Sans KR','Malgun Gothic','맑은 고딕',sans-serif;background:var(--bg);color:var(--txt);}
+  .wrap{width:min(94vw,1280px);margin:0 auto;padding:20px 0 60px;}
+  .screen{display:none;} .screen.on{display:block;}
+  .band{background:var(--ac);color:#fff;min-height:40px;border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 18px;font-weight:700;font-size:1rem;}
+  .badge{background:rgba(255,255,255,.22);border-radius:999px;padding:3px 12px;font-size:.85rem;white-space:nowrap;}
+  .panel{background:#fff;border:1px solid var(--line);border-top:none;border-radius:0 0 16px 16px;padding:24px 26px;}
+  /* 시작 화면 */
+  .head{display:flex;align-items:center;gap:18px;margin:48px 0 18px;}
+  .head img{height:90px;border-radius:12px;}
+  .head h1{margin:0;font-size:clamp(1.7rem,3vw,2.3rem);color:var(--ink);}
+  .head p{margin:6px 0 0;color:var(--sub);font-size:1.05rem;}
+  .box{border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin:14px 0;background:#fff;line-height:1.7;}
+  .box h3{margin:0 0 6px;font-size:1.05rem;color:var(--ink);}
+  .box ul{margin:0;padding-left:20px;}
+  .std{background:#faf8ff;}
+  .std b{color:var(--ink);}
+  .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px;}
+  .cat{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fcfbff;}
+  .cat b{color:var(--ink);} .cat div{font-size:.92rem;color:#555;margin-top:2px;line-height:1.5;}
+  .group-line{font-size:.95rem;color:#555;margin-top:10px;line-height:1.7;}
+  .stages{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0 6px;}
+  .stbtn{flex:1;min-width:260px;border:none;border-radius:16px;padding:16px 18px;background:var(--ac);color:#fff;font:inherit;font-size:1.15rem;font-weight:800;cursor:pointer;text-align:left;box-shadow:0 4px 0 #5a3fa0;}
+  .stbtn small{display:block;font-weight:500;font-size:.9rem;opacity:.92;margin-top:2px;}
+  .stbtn:active{transform:translateY(3px);box-shadow:none;}
+  .stbtn:disabled{background:#bbb;box-shadow:none;cursor:not-allowed;}
+  .credit{font-size:.9rem;color:var(--sub);line-height:1.7;}
+  .privacy{font-size:.88rem;color:var(--sub);line-height:1.6;background:#faf9fd;}
+  .mblock{display:none;background:#fff3f3;border:2px solid #f2b8b8;color:#a33;border-radius:14px;padding:14px 18px;margin:14px 0;font-weight:700;line-height:1.6;}
+  /* 플레이 화면 */
+  #play .wrap{padding-top:16px;}
+  .pband{border-radius:12px;}
+  .pband .goal{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .pgrid{display:grid;grid-template-columns:1fr 150px;gap:14px;margin-top:12px;align-items:start;}
+  .qpanel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 18px;height:172px;overflow:auto;line-height:1.55;}
+  .qtop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .qnum{font-weight:800;color:var(--ac);white-space:nowrap;}
+  .qtext{font-size:clamp(1.1rem,1.7vw,1.4rem);font-weight:700;color:#222;}
+  .qtext u{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px;color:#1f3fae;}
+  .qsub{font-size:.95rem;color:var(--sub);margin-top:2px;}
+  .fb{margin-top:6px;font-size:1rem;}
+  .fb.ok{color:#1d7a33;} .fb.ng{color:#c62828;}
+  .fb .det{color:#444;font-size:.95rem;}
+  .sa{display:flex;gap:8px;margin-top:6px;}
+  .sa input{flex:1;max-width:320px;padding:8px 12px;border:2px solid var(--ac);border-radius:10px;font:inherit;font-size:1.1rem;}
+  .sabtn{border:none;border-radius:10px;padding:8px 16px;background:var(--ac);color:#fff;font:inherit;font-weight:800;cursor:pointer;}
+  .sep{color:#b9b3cf;}
+  .blank{color:#7C5CBF;white-space:pre;}
+  .hintbox{display:inline-block;margin-top:4px;background:#fff8e1;border:1px dashed #e0b24a;border-radius:10px;padding:4px 10px;color:#6b4e00;font-size:.95rem;}
+  .stage{position:relative;margin-top:10px;}
+  canvas#cv{display:block;width:100%;border-radius:14px;background:#eee;box-shadow:0 4px 16px rgba(60,52,137,.12);}
+  .side{display:flex;flex-direction:column;gap:10px;}
+  .hud{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;text-align:center;}
+  .hud span{display:block;font-size:.82rem;color:var(--sub);font-weight:700;}
+  .hud b{font-size:1.45rem;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .hud.combo.pulse b{animation:pulse .4s;}
+  @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.35)}100%{transform:scale(1)}}
+  .sbtn{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:10px 8px;font:inherit;font-weight:700;cursor:pointer;}
+  .sbtn.end{border-color:#f0c4c4;color:#b23a3a;}
+  .keys{font-size:.8rem;color:var(--sub);line-height:1.5;text-align:center;}
+  .mini{position:absolute;right:12px;bottom:8px;font-size:.75rem;color:rgba(60,52,137,.55);pointer-events:none;}
+  /* 문제 모달 (부딪힘·두 배 별) */
+  .qmodal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(40,30,80,.35);border-radius:14px;}
+  .qmodal.on{display:flex;}
+  .qm{background:#fff;border-radius:18px;width:min(92%,760px);padding:18px 22px;box-shadow:0 18px 50px rgba(0,0,0,.25);}
+  .qm .kind{font-weight:800;color:var(--ac);margin-bottom:4px;}
+  .qm .kind.hit{color:#c0392b;}
+  .opts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px;}
+  .opt{border:2px solid var(--line);background:#faf8ff;border-radius:12px;padding:12px 6px;font:inherit;font-size:1.15rem;font-weight:800;color:#222;cursor:pointer;min-height:56px;}
+  .opt .n{display:inline-block;width:24px;height:24px;line-height:24px;border-radius:50%;background:var(--ac);color:#fff;font-size:.85rem;margin-right:6px;}
+  .opt.wrong{background:#fdeaea;border-color:#e57373;color:#b23a3a;}
+  .opt.right{background:#e6f6ea;border-color:#51cf66;color:#1d7a33;}
+  .opt:disabled{cursor:default;}
+  .shake{animation:shake .35s;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .qm .go{margin-top:12px;width:100%;border:none;border-radius:12px;padding:12px;background:var(--ac);color:#fff;font:inherit;font-size:1.1rem;font-weight:800;cursor:pointer;display:none;}
+  /* 정답 카드 */
+  #cbn{position:fixed;left:50%;top:15%;transform:translate(-50%,-50%) scale(.9);opacity:0;pointer-events:none;z-index:50;
+       border-radius:18px;padding:12px 30px;color:#fff;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.18);transition:opacity .15s,transform .2s;}
+  #cbn.show{opacity:1;transform:translate(-50%,-50%) scale(1);}
+  #cbn b{display:block;font-size:1.7rem;font-weight:900;} #cbn span{font-size:1.05rem;font-weight:700;}
+  #cbn.ok{background:linear-gradient(135deg,#2f9e44,#69db7c);} #cbn.combo{background:linear-gradient(135deg,#e8590c,#fab005);}
+  #cbn.retry{background:linear-gradient(135deg,#1c7ed6,#74c0fc);padding:8px 22px;} #cbn.retry b{font-size:1.2rem;}
+  #cbn.info{background:linear-gradient(135deg,#6741d9,#9775fa);} #cbn.ng{background:linear-gradient(135deg,#c92a2a,#ff8787);}
+  @media (prefers-reduced-motion:reduce){#cbn{transition:none;}}
+  /* 결과 화면 */
+  .rtitle{font-size:clamp(1.6rem,3vw,2.2rem);color:var(--ink);margin:30px 0 6px;font-weight:900;}
+  .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0;}
+  .rc{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center;}
+  .rc span{display:block;font-size:.9rem;color:var(--sub);font-weight:700;} .rc b{font-size:1.7rem;color:var(--ink);}
+  .breakdown{font-size:1.02rem;color:#444;margin:6px 0;}
+  .verdict{font-size:1.2rem;font-weight:800;color:var(--ink);margin:12px 0;}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+  .btn{border:none;border-radius:12px;padding:12px 20px;font:inherit;font-size:1.05rem;font-weight:800;cursor:pointer;background:var(--ac);color:#fff;}
+  .btn.sec{background:#fff;color:var(--ink);border:2px solid var(--line);}
+  .review{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:60;}
+  .review.on{display:flex;}
+  .review .in{background:#fff;border-radius:18px;width:min(94vw,900px);max-height:86vh;overflow:auto;padding:20px 24px;}
+  .ritem{border-bottom:1px solid var(--line);padding:10px 0;line-height:1.6;}
+  .ritem .a{color:#1d7a33;font-weight:800;} .ritem .d{color:#555;font-size:.95rem;}
+  .sbreak{position:fixed;inset:0;background:rgba(40,30,80,.45);display:none;align-items:center;justify-content:center;z-index:70;}
+  .sbreak.on{display:flex;}
+  .sbin{background:#fff;border-radius:20px;padding:26px 34px;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.25);min-width:min(90vw,460px);}
+  .sbt{font-size:1.9rem;font-weight:900;color:var(--ink);} .sbb{font-size:1.15rem;margin:10px 0 18px;line-height:1.8;} .sbb .big{font-size:1.6rem;color:#e8590c;} .sbs{font-size:.85rem;color:var(--sub);margin-top:8px;}
+  .battle-rec{margin:12px 0;padding:14px 16px;border-radius:14px;background:#fff7e0;border:2px solid #e8c25a;text-align:center;line-height:1.6;}
+  .battle-rec b{font-size:1.6rem;color:var(--ink);} .battle-rec .sub{font-size:.92rem;color:var(--sub);}
+  body.battle .battle-hide{display:none !important;}
+</style>
+</head>
+<body>
+
+<!-- ───────── 시작 화면 ───────── -->
+<div class="screen on" id="intro"><div class="wrap">
+  <div class="band"><span>문법</span><span class="badge">💻 노트북 전용</span></div>
+  <div class="panel">
+    <div class="head"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIQAAACxCAMAAAAyLeWLAAAB/lBMVEUAAABMNSXZ1s7hupPcto7alVnNxba4uryMqcKptsLQiEyTp7jTmmfXpXTkwZxGLBvipW3i2snLeDWcscPUrIR8osLnx6NqSDBNMR7FvbLb0b2telCoq6vGxsb7+vqth2eHm6ivpJaMZ0rhmlvgnWGLeGm2g1ipmozGfUJtWEjTgTySlpVaRDS2lHXo6OeVhXbk4dl0UjmdsL6+wL1ELiDFbCd4mraGWDe8wcLGxsaXc1Z4ZVZ8oL77+vo6JhhiPSWoq6uTjIa4urzZ1s6DXELwsnh6bWK8dTuSYzwIBQUbFRNuOBZ3Qh3groDi0rsqHRdMNSWcoJuvpJbFvbLi2sl1nsKSlpWzajKptsLawZ7Nxbbo6OdtWEiLeGmpmowxIyF7c2l+lJ2BTSeTjIa2WBG8YhyjbUXd4eLk4dk8MS1ELiBlT0B4ZVaVhXaTp7imf2GvpJbAZh3An4De3+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADGtm7NAAAAgHRSTlMA///////////////////////////////////////////////////////////////////////////c////3P//3P/c3P///////////////9z/3Nzc/9z/3P/c3Nzc3P/////c/////9z/3P/c3Nz/oP///wAAAAAAAAAAAAAAAKaTQcIAABeqSURBVHja7VwHd+JItl4kUUpVKCAjhMjYYINxTh2me3q6e3vyvNnZ3dmcw8vx/5/z7r1VEghjLLfp3XPeebVjaANWffrud0PdKvYHP/j/sa3xC5Ml7cmrSdLRnvxdAPwjm+wdVPIRH+wN/sZAnhwfVJpepTi8SnzMPvqbQdg79C4q68fhr/8mED5+VvEqm8bBJx8cw68r9w7v4DcfFMJP72EhG3u//GAQXv+wHIRKpXn4iw+E4buDshhwfCBFxg/BUPnnD4Hhk8oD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" alt="보라라샘"><div><h1>🦘 품사 점프</h1><p>정답 블록을 머리로 쳐서 길을 열어요 · 품사의 종류와 특성</p></div></div>
+    <div class="box std"><h3>📘 성취기준</h3><b>[9국04-03]</b> 품사의 종류와 특성을 이해하고 국어 자료를 분석한다.</div>
+    <div class="mblock" id="mblock">💻 이 게임은 노트북에서 열어주세요<br><span style="font-weight:500">키보드로 조작하는 게임이라 휴대폰에서는 제대로 동작하지 않습니다.</span></div>
+    <div class="stages" id="stageBtns"></div>
+    <div class="box"><h3>🎮 게임 방법</h3><ul>
+      <li>← → 로 움직이고 Space(또는 ↑)로 뛰어요.</li>
+      <li>🔒 문이 길을 막으면 위에 뜬 문제를 읽고, 정답이 적힌 블록을 머리로 쳐요. 문이 열려요.</li>
+      <li>틀린 블록을 치면 생명이 1개 줄고, 한 번 더 고를 수 있어요. 두 번 틀리면 정답과 해설을 보여 주고 문이 열려요. 블록이 2개뿐인 문제는 기회가 한 번이에요.</li>
+      <li>✏️ 3단계의 쓰는 문제는 문 앞 입력칸에 답을 쓰고 Enter를 누르면 문이 열려요.</li>
+      <li>점수: 첫 시도 정답 +10점, 다시 골라 맞히면 +5점이에요. 3연속부터 +5점, 5연속부터 +10점이 더 붙어요.</li>
+      <li>🐛 오답 벌레는 위에서 밟으면 사라져요. 옆에서 부딪히면 문제가 나오고, 맞히면 생명을 지켜요(점수는 없고 연속 정답이 끊겨요).</li>
+      <li>⭐ 두 배 별을 먹으면 문제가 나오고, 첫 시도에 맞히면 점수가 두 배(+20점)예요. 틀려도 생명은 줄지 않아요.</li>
+      <li>🪙 동전 20개를 모으면 생명이 1개 늘어요. 생명을 다 잃으면 생명 3개로 다시 일어나요.</li>
+    </ul></div>
+    <div class="box"><h3>🗂️ 아홉 가지 품사</h3>
+      <div class="cats" id="catList"></div>
+      <div class="group-line">
+        체언: 명사·대명사·수사 &nbsp;|&nbsp; 용언: 동사·형용사 &nbsp;|&nbsp; 수식언: 관형사·부사 &nbsp;|&nbsp; 관계언: 조사 &nbsp;|&nbsp; 독립언: 감탄사<br>
+        같은 낱말도 문장에서 쓰임이 다르면 품사가 달라요(그 책 / 그는). 동사·형용사는 모양이 바뀌어도(예쁜, 달리는) 품사가 그대로예요.
+      </div>
+    </div>
+    <div class="box credit">제작 · 보라라샘 · 전주서신중학교 교사 · siaawase@gmail.com<br>제작일 2026.12.21 · <span id="lastMod">최종 수정 2026.12.22 10:34</span></div>
+    <div class="box privacy" id="privIntro"></div>
+  </div>
+</div></div>
+
+<!-- ───────── 플레이 화면 ───────── -->
+<div class="screen" id="play"><div class="wrap">
+  <div class="band pband"><span class="goal" id="pGoal"></span><span id="pRight" style="white-space:nowrap"></span></div>
+  <div class="pgrid">
+    <div>
+      <div class="qpanel" id="qpanel"></div>
+      <div class="stage" id="stageBox">
+        <canvas id="cv" width="1280" height="480"></canvas>
+        <div class="mini">제작 · 보라라샘 · 2026.12.21</div>
+        <div class="qmodal" id="qmodal"><div class="qm" id="qm"></div></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="hud"><span>❤️ 생명</span><b id="hLife">5</b></div>
+      <div class="hud"><span>🪙 동전</span><b id="hCoin">0</b></div>
+      <div class="hud combo" id="hComboBox"><span>🔥 연속 정답</span><b id="hCombo">0</b></div>
+      <div class="hud"><span>⭐ 두 배 별</span><b id="hStar">0/4</b></div>
+      <button class="sbtn" id="bPause">⏸ 잠깐 멈춤</button>
+      <button class="sbtn end" id="bEnd">🏳️ 게임 끝내기</button>
+      <div class="keys">← → 이동<br>Space · ↑ 점프<br>문제 창: 1~4 고르기<br>Enter 계속</div>
+    </div>
+  </div>
+</div></div>
+
+<!-- ───────── 결과 화면 ───────── -->
+<div class="screen" id="done"><div class="wrap">
+  <div class="band"><span>문법</span><span class="badge">💻 노트북 전용</span></div>
+  <div class="panel">
+    <div class="rtitle" id="rTitle"></div>
+    <div id="battleBox"></div>
+    <div class="rgrid" id="rGrid"></div>
+    <div class="breakdown" id="rBreak"></div>
+    <div class="verdict" id="rVerdict"></div>
+    <div class="box" id="rCats"></div>
+    <div class="btns">
+      <button class="btn" id="bReview">📖 오늘 나온 문제 모두 보기</button>
+    </div>
+    <div class="btns">
+      <button class="btn battle-hide" id="bNext">다음 단계로 ➡️</button>
+      <button class="btn sec battle-hide" id="bAgain">🔁 이 단계 다시 하기</button>
+      <button class="btn sec battle-hide" id="bHome">🏠 시작화면으로</button>
+    </div>
+    <div class="box privacy" id="privDone"></div>
+  </div>
+</div></div>
+
+<div class="sbreak" id="stageBreak"><div class="sbin"><div class="sbt" id="sbTitle"></div><div class="sbb" id="sbBody"></div>
+  <button class="btn" id="sbNext" onclick="goNextStage()"></button><div class="sbs">8초 뒤에 저절로 시작해요</div></div></div>
+<div class="review" id="review"><div class="in"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0;color:var(--ink)">📖 오늘 나온 문제</h2><button class="btn sec" onclick="$('review').classList.remove('on')">닫기</button></div><div id="reviewList"></div></div></div>
+<div id="cbn"><b></b><span></span></div>
+
+<!-- 대결 참가 창 -->
+<div id="battleOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:9999;justify-content:center;align-items:center">
+ <div style="background:#fff;border-radius:20px;padding:28px 30px;max-width:440px;width:92%;box-shadow:0 20px 60px rgba(0,0,0,0.3);text-align:center">
+  <div style="font-size:40px;margin-bottom:4px">⚔️</div>
+  <h2 style="font-size:22px;margin:0 0 6px;color:var(--ink)">품사 점프 대결</h2>
+  <p id="battleInfo" style="font-size:14px;color:var(--sub);margin:0 0 16px;line-height:1.6"></p>
+  <div id="bForm">
+   <div style="display:flex;gap:10px;margin-bottom:12px;text-align:left">
+    <label style="flex:1;font-size:13px;font-weight:700;color:var(--ink)">반<input id="bCls" type="text" maxlength="2" inputmode="numeric" placeholder="예: 1" style="width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;font-size:16px;margin-top:4px"></label>
+    <label style="flex:1;font-size:13px;font-weight:700;color:var(--ink)">번호<input id="bNo" type="text" maxlength="2" inputmode="numeric" placeholder="예: 7" style="width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;font-size:16px;margin-top:4px"></label>
+   </div>
+   <label style="display:block;text-align:left;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px">이름<input id="bName" type="text" maxlength="10" placeholder="예: 김민준" style="width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;font-size:16px;margin-top:4px"></label>
+   <div id="bMsg" style="font-size:13px;color:var(--ng);min-height:20px;margin-bottom:8px"></div>
+   <button id="bStart" style="width:100%;padding:13px;background:#5a3fb0;color:#fff;border:none;border-radius:12px;font-size:17px;font-weight:800;cursor:pointer">⚔️ 대결 참가</button>
+  </div>
+  <div id="bWait" style="display:none;padding:8px 0 4px">
+   <div style="font-size:44px;line-height:1">⏳</div>
+   <div style="font-size:19px;font-weight:800;color:#5a3fb0;margin-top:10px">선생님이 시작하면 바로 시작돼요</div>
+   <div id="bWho" style="font-size:15px;color:var(--ink);margin-top:8px;font-weight:700"></div>
+   <div id="bWaitMsg" style="font-size:13px;color:var(--sub);margin-top:6px;min-height:18px">화면을 닫지 말고 기다려 주세요.</div>
+   <button id="bEdit" style="margin-top:10px;padding:6px 14px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--sub);font-size:13px;cursor:pointer">이름 고치기</button>
+  </div>
+  <p style="font-size:12px;color:var(--sub);margin-top:12px;line-height:1.55">🔒 반·번호·이름과 대결 기록은 담당 선생님의 스프레드시트에 저장되고, 수업 시간에 순위표로 보여 줄 수 있어요. 한 판에서는 처음 기록만 순위에 들어가요.</p>
+ </div>
+</div>
+
+<script>
+// ═══════════ 1. 설정 ═══════════
+const GAME_CONFIG = { gameCode:'G107', gameName:'품사 점프', made:'2026.12.21' };
+const STAGES = [
+  { no:1, title:'품사의 기본 개념', goal:'품사의 뜻과 묶음을 판단한다', gates:10, items:4, prompt:'' },
+  { no:2, title:'문장 속 낱말의 품사', goal:'밑줄 친 낱말의 품사를 판단한다', gates:12, items:4, prompt:'밑줄 친 낱말의 품사는?' },
+  { no:3, title:'여러 번 따져 보기', goal:'조건을 여러 번 따져 품사를 판단한다', gates:12, items:4, prompt:'' },
+];
+const BASE = 10, ITEM_MUL = 2, RETRY_PT = 5;
+const STAGE_BONUS = 50;   // 대결 모드: 단계를 끝까지 완주할 때마다 더하는 가산점
+const START_LIVES = 5, MAX_LIVES = 9, COIN_LIFE = 20, RESCUE_LIVES = 3;
+const BATTLE_URL = "https://script.google.com/macros/s/AKfycbydq5_uFWAVm4CE1hDBYYeqi9IpQqUNOpXwBRzoA7kw8N01qvpd6bDjn8igJ5-eatokLg/exec";   // 공용 대결 기록 웹앱 주소. 비우면 기록을 보내지 않고 화면에만 보여 준다
+const DASH_PAGE = '품사_점프_대결순위.html';
+
+// ═══════════ 2·3. 유형 마스터 · 문항 데이터 ═══════════
+// 품사 점프(G107) · 문항 데이터 v2 · 2026.12.22
+// 성취기준 [9국04-03](2022) 품사의 종류와 특성을 이해하고 국어 자료를 분석한다.
+// 판정 기준: 국어_개념판정기준표.md 2-2·2-3 (v1.6) · 출제 참고: claude/품사_출제참고_평가지분석.md
+// text의 {중괄호} = 밑줄 칠 낱말. ask = 문항마다 다른 발문(없으면 단계 발문을 씀).
+// options 개수는 2~4개(2개면 재시도 없음 · 지침 3-6). 정답 위치는 출제 때 정한다(3-2).
+// type: 'short' = 단답형(3단계). accept = 정답으로 인정하는 말(띄어쓰기 무시).
+// v2 변경: 1단계 정의를 평가 자료 문구로 고침, 1단계 20문항 추가(형태·기능·의미 기준, 가변어·불변어, 활용·기본형, ○✕, 단위 명사, 인칭·지시 대명사)
+//          2단계 8문항 교체 + 4문항 추가(단위 명사, 아무·저·당신, 과연, 아주 많이, 이다, 빠르게, 한)
+//          3단계 40문항 새로 만듦(품사가 다른 하나, 조건 맞는 단어, 문장에서 찾기, 기능·의미 분류, 단답형 13)
+
+const CATEGORIES = {
+  noun:   { label: '명사',   emoji: '🏷️', desc: '대상의 이름을 나타내는 말',
+            tip: '"무엇의 이름인가?"를 먼저 물어 보세요. 마리·개·그루처럼 단위를 나타내는 말도 명사입니다.' },
+  pron:   { label: '대명사', emoji: '👉', desc: '대상의 이름을 대신하여 나타내는 말',
+            tip: '그 자리에 진짜 이름을 넣어 보세요. 이름을 대신하고 뒤에 조사가 붙으면 대명사, "그 책"처럼 뒤의 말을 꾸미면 관형사입니다.' },
+  num:    { label: '수사',   emoji: '🔢', desc: '수량이나 순서를 나타내는 말',
+            tip: '수를 나타내는 말 뒤에 조사가 붙을 수 있는지 보세요. 조사 자리에 오면 수사(하나가, 첫째가), 뒤의 말을 꾸미면 관형사(한 개, 첫째 줄)입니다.' },
+  verb:   { label: '동사',   emoji: '🏃', desc: '대상의 움직임을 나타내는 말',
+            tip: '"-는다/-ㄴ다", "-자", "-아라/-어라"를 붙여 보세요. 자연스러우면 동사입니다(앉는다·앉자·앉아라).' },
+  adj:    { label: '형용사', emoji: '🌈', desc: '대상의 상태나 성질을 나타내는 말',
+            tip: '기본형으로 바꿔 보세요(예쁜 → 예쁘다, 빠르게 → 빠르다). 기본형이 있으면 용언이고, "-는다"가 어색하면 형용사입니다.' },
+  det:    { label: '관형사', emoji: '🎀', desc: '체언 앞에서 그 체언을 꾸며 주는 말',
+            tip: '조사를 붙여 보고, 기본형으로 바꿔 보세요. 둘 다 안 되고 뒤의 체언만 꾸미면 관형사입니다(새, 헌, 한, 저).' },
+  adv:    { label: '부사',   emoji: '💨', desc: '용언이나 다른 부사, 문장 전체 등을 꾸며 주는 말',
+            tip: '무엇을 꾸미는지 화살표를 그어 보세요. 용언·부사·문장 전체를 꾸미면 부사, 체언을 꾸미면 관형사입니다.' },
+  prt:    { label: '조사',   emoji: '🔗', desc: '다른 말에 붙어 문법적 관계를 나타내거나 특별한 뜻을 더해 주는 말',
+            tip: '낱말을 떼어 보세요. 혼자 쓰이지 못하고 앞말에 붙어 있으면 조사입니다. 조사 가운데 "이다"만 형태가 변합니다.' },
+  interj: { label: '감탄사', emoji: '😮', desc: '다른 단어와 관계를 맺지 않고 독립적으로 쓰이는 말',
+            tip: '그 말을 빼도 나머지 문장이 그대로인지 보세요. 놀람·부름·대답을 나타내며 따로 떨어져 있으면 감탄사입니다.' },
+  group:  { label: '품사 분류 기준', emoji: '🗂️', desc: '형태(불변어·가변어) · 기능(체언·용언·수식언·관계언·독립언) · 의미(9품사)',
+            tip: '형태가 변하는가(불변어·가변어), 문장에서 무슨 일을 하는가(체언·용언·수식언·관계언·독립언), 무슨 뜻인가(9품사)를 따로 따져 보세요.' },
+};
+
+const QUESTIONS = [
+  // ═════════ 1단계 · 품사의 기본 개념 (40문항) ═════════
+  // ── 의미에 따른 9품사 정의 (자료 문구) ──
+  { id: 101, cat: 'noun', stage: 1, text: '대상의 이름을 나타내는 품사는?', answer: '명사',
+    options: ['명사', '대명사' /* 이름과 관련 → 혼동 */, '수사' /* 체언끼리 */, '관형사' /* 이름 앞에 붙는 말 */],
+    hint: '"낙엽, 자유, 아이스크림"은 무엇을 나타내는 말인가요?',
+    detail: '낙엽·자유·아이스크림처럼 대상에 붙인 이름 자체를 나타내는 품사가 명사입니다. 이름을 대신 가리키면 대명사, 이름 앞에서 꾸미면 관형사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 102, cat: 'pron', stage: 1, text: '대상의 이름을 대신하여 나타내는 품사는?', answer: '대명사',
+    options: ['대명사', '명사' /* 이름 자체 */, '관형사' /* 이·그·저 지시 관형사 */, '부사'],
+    hint: '"민지는" 대신 "그는"이라고 말하면 "그"는 무슨 일을 하나요?',
+    detail: '"그는", "여기가"처럼 이름 자리에 대신 들어가 대상을 가리키는 품사가 대명사입니다. 뒤에 조사가 붙을 수 있다는 점은 명사와 같습니다.',
+    edge: false, src: '교사 제공' },
+  { id: 103, cat: 'num', stage: 1, text: '"하나, 다섯, 첫째"처럼 수량이나 순서를 나타내는 품사는?', answer: '수사',
+    options: ['수사', '관형사' /* 세 개의 '세' */, '명사' /* 체언끼리 */, '부사'],
+    hint: '이 말들 뒤에 "가"나 "를"을 붙여 볼 수 있나요?',
+    detail: '하나·다섯은 수량을, 첫째는 순서를 나타내고, "하나가", "첫째를"처럼 조사가 붙어 체언으로 쓰입니다. 이런 품사가 수사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 104, cat: 'verb', stage: 1, text: '대상의 움직임을 나타내는 품사는?', answer: '동사',
+    options: ['동사', '형용사' /* 용언끼리 */, '부사' /* "빨리" 등 */, '명사'],
+    hint: '"달리다, 먹다, 웃다"에 공통으로 있는 것은 무엇인가요?',
+    detail: '달리다·먹다·웃다는 모두 움직이는 일을 나타냅니다. 이런 품사가 동사이고, "달린다"처럼 "-ㄴ다"가 자연스럽게 붙습니다.',
+    edge: false, src: '교사 제공' },
+  { id: 105, cat: 'adj', stage: 1, text: '대상의 상태나 성질을 나타내는 품사는?', answer: '형용사',
+    options: ['형용사', '동사' /* 용언끼리 */, '관형사' /* 꾸미는 말 */, '부사'],
+    hint: '"작다, 빨갛다, 조용하다"는 움직임인가요, 어떤 모습인가요?',
+    detail: '작다·빨갛다·조용하다는 움직이는 일이 아니라 어떤 모습인지를 나타냅니다. 이런 품사가 형용사이고, "작는다"처럼 "-는다"를 붙이면 어색합니다.',
+    edge: false, src: '교사 제공' },
+  { id: 106, cat: 'det', stage: 1, text: '체언 앞에서 그 체언을 꾸며 주는 품사는?', answer: '관형사',
+    options: ['관형사', '부사' /* 꾸미는 말끼리 */, '형용사' /* "예쁜 꽃" */, '조사'],
+    hint: '"새 신발"에서 "새"가 꾸미는 말은 명사인가요, 동사인가요?',
+    detail: '"새 신발", "온갖 꽃"에서 "새·온갖"은 뒤의 명사를 꾸밉니다. 체언을 꾸미는 품사는 관형사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 107, cat: 'adv', stage: 1, text: '용언을 꾸미고, "아주 많이"처럼 같은 품사끼리 꾸미기도 하며, 문장 전체를 꾸미기도 하는 품사는?', answer: '부사',
+    options: ['부사', '관형사' /* 꾸미는 말끼리 */, '형용사', '감탄사' /* 문장 앞에 오는 말 */],
+    hint: '"아주 쉽다", "아주 많이", "과연 그렇다"에서 "아주·과연"이 꾸미는 말은 체언인가요?',
+    detail: '"아주 쉽다"는 용언을, "아주 많이"는 부사를, "과연 그 말이 맞았다"는 문장 전체를 꾸밉니다. 체언이 아닌 말을 꾸미는 이런 품사가 부사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 108, cat: 'prt', stage: 1, text: '다른 말에 붙어 문법적 관계를 나타내거나 특별한 뜻을 더해 주는 품사는?', answer: '조사',
+    options: ['조사', '부사' /* '도' 같은 뜻 더하기 */, '관형사', '감탄사'],
+    hint: '"친구가", "나도"에서 혼자 떼어 쓸 수 없는 부분은 어디인가요?',
+    detail: '"친구가"의 "가"는 주어라는 관계를, "나도"의 "도"는 "또한"이라는 뜻을 더합니다. 홀로 쓰이지 못하고 다른 말에 붙는 이런 품사가 조사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 109, cat: 'interj', stage: 1, text: '다른 단어와 관계를 맺지 않고 독립적으로 쓰이며 놀람·부름·대답을 나타내는 품사는?', answer: '감탄사',
+    options: ['감탄사', '부사' /* 문장 앞 */, '조사', '대명사' /* "네"(너) */],
+    hint: '"아차, 여보세요, 응"을 빼도 나머지 문장이 그대로 성립하나요?',
+    detail: '"아차"(놀람), "여보세요"(부름), "응"(대답)은 다른 말과 묶이지 않고 따로 쓰입니다. 이런 품사가 감탄사입니다.',
+    edge: false, src: '교사 제공' },
+  // ── 기능에 따른 묶음 (교과서 용어) ──
+  { id: 110, cat: 'group', stage: 1, text: '명사·대명사·수사를 함께 묶어 부르는 이름은?', answer: '체언',
+    options: ['체언', '용언', '수식언', '관계언'],
+    hint: '세 품사는 문장에서 주로 주어나 목적어 자리에 오나요?',
+    detail: '명사·대명사·수사는 문장에서 주로 주어나 목적어 등으로 쓰입니다. 이 셋을 기능에 따라 묶어 체언이라고 합니다.',
+    edge: false, src: '교사 제공' },
+  { id: 111, cat: 'group', stage: 1, text: '동사·형용사를 함께 묶어 부르는 이름은?', answer: '용언',
+    options: ['용언', '체언', '수식언' /* 형용사를 꾸미는 말로 */, '독립언'],
+    hint: '두 품사는 문장에서 주로 무슨 일을 하나요?',
+    detail: '동사와 형용사는 주로 주어의 움직임이나 상태·성질을 서술합니다. 이 둘을 기능에 따라 묶어 용언이라고 합니다.',
+    edge: false, src: '교사 제공' },
+  { id: 112, cat: 'group', stage: 1, text: '관형사·부사를 함께 묶어 부르는 이름은?', answer: '수식언',
+    options: ['수식언', '관계언', '용언', '독립언'],
+    hint: '두 품사가 공통으로 하는 일은 무엇인가요?',
+    detail: '관형사는 체언을, 부사는 용언이나 다른 부사 등을 꾸민다는 차이는 있지만 둘 다 다른 말을 꾸며 줍니다. 그래서 수식언으로 묶습니다.',
+    edge: false, src: '교사 제공' },
+  { id: 113, cat: 'group', stage: 1, text: '조사는 기능에 따라 어느 갈래에 속하나요?', answer: '관계언',
+    options: ['관계언', '수식언' /* 뜻을 더해서 */, '독립언', '체언' /* 체언에 붙어 있어서 */],
+    hint: '"친구가"의 "가"는 앞말과 다른 말 사이에서 무슨 일을 하나요?',
+    detail: '조사는 앞말이 다른 말과 어떤 관계인지(주어인지, 목적어인지 등)를 나타냅니다. 관계를 나타내므로 관계언입니다. 체언에 붙어 있을 뿐 체언은 아닙니다.',
+    edge: false, src: '교사 제공' },
+  { id: 114, cat: 'group', stage: 1, text: '감탄사는 기능에 따라 어느 갈래에 속하나요?', answer: '독립언',
+    options: ['독립언', '관계언', '수식언', '용언'],
+    hint: '감탄사는 다른 말과 관계를 맺나요, 따로 쓰이나요?',
+    detail: '감탄사는 다른 말을 꾸미지도, 다른 말에 붙지도 않고 혼자 떨어져 쓰입니다. 그래서 독립언입니다.',
+    edge: false, src: '교사 제공' },
+  // ── 분류 기준 세 가지 ──
+  { id: 121, cat: 'group', stage: 1, text: '체언·용언·수식언·관계언·독립언은 무엇을 기준으로 나눈 것인가요?', answer: '기능',
+    options: ['기능', '의미' /* 자료의 대표 함정 */, '형태'],
+    hint: '체언은 주어 자리, 용언은 서술, 수식언은 꾸밈… 이것은 뜻인가요, 하는 일인가요?',
+    detail: '체언·용언·수식언·관계언·독립언은 단어가 문장에서 하는 일, 즉 기능에 따라 나눈 것입니다. 의미에 따라 나누면 명사·동사 같은 9품사가 됩니다.',
+    edge: false, src: '교사 제공' },
+  { id: 122, cat: 'group', stage: 1, text: '불변어와 가변어는 무엇을 기준으로 나눈 것인가요?', answer: '형태',
+    options: ['형태', '기능', '의미'],
+    hint: '불변어·가변어의 "변"은 무엇이 변한다는 뜻인가요?',
+    detail: '문장에서 쓰일 때 모양이 변하는가를 보고 나눈 것이므로 형태 기준입니다. 먹다(먹고·먹어)는 형태가 변하고, 책(책이·책을)의 "책"은 변하지 않습니다.',
+    edge: false, src: '교사 제공' },
+  { id: 123, cat: 'group', stage: 1, text: '명사·동사·부사처럼 아홉 품사로 나눈 것은 무엇을 기준으로 한 것인가요?', answer: '의미',
+    options: ['의미', '기능' /* 체언 등과 혼동 */, '형태'],
+    hint: '"이름을 나타냄", "움직임을 나타냄"은 그 단어의 무엇을 본 것인가요?',
+    detail: '명사는 이름을, 동사는 움직임을, 부사는 꾸밈의 뜻을 나타낸다는 식으로 단어의 뜻을 보고 나눈 것이므로 의미 기준입니다.',
+    edge: false, src: '교사 제공' },
+  // ── 형태: 가변어·불변어 · 활용 · 기본형 ──
+  { id: 124, cat: 'group', stage: 1, text: '문장에서 쓰일 때 형태가 변하는 단어를 무엇이라고 하나요?', answer: '가변어',
+    options: ['가변어', '불변어' /* 거꾸로 기억 */, '체언', '수식언'],
+    hint: '"가변"의 "변"과 "불변"의 "불"은 각각 무슨 뜻일까요?',
+    detail: '"먹다 → 먹고, 먹어"처럼 형태가 변하는 단어가 가변어입니다. 동사·형용사와 조사 "이다"가 여기에 속합니다.',
+    edge: false, src: '교사 제공' },
+  { id: 125, cat: 'group', stage: 1, text: '문장에서 쓰일 때 형태가 변하지 않는 단어를 무엇이라고 하나요?', answer: '불변어',
+    options: ['불변어', '가변어' /* 거꾸로 기억 */, '용언', '관계언'],
+    hint: '"아주"는 "아주고, 아주어"처럼 바뀌나요?',
+    detail: '"아주, 책, 새"처럼 어느 자리에 와도 모양이 그대로인 단어가 불변어입니다. 명사·대명사·수사·관형사·부사·감탄사와 "이다"를 뺀 조사가 여기에 속합니다.',
+    edge: false, src: '교사 제공' },
+  { id: 126, cat: 'group', stage: 1, text: '"먹었다, 먹고, 먹어야"처럼 쓰일 때 형태가 변하는 것을 무엇이라고 하나요?', answer: '활용',
+    options: ['활용', '수식' /* 꾸밈 */, '기본형' /* 사전에 실리는 꼴 */, '파생' /* 단어의 짜임 */],
+    hint: '바뀌지 않는 앞부분 "먹-"에 끝부분이 갈아 끼워지고 있지요. 이것을 부르는 말은?',
+    detail: '어간 "먹-"은 그대로 두고 어미가 "-었다, -고, -어야"로 바뀌는 것을 활용이라고 합니다. 파생은 새 단어를 만드는 것이라 다릅니다.',
+    edge: false, src: '교사 제공' },
+  { id: 127, cat: 'group', stage: 1, text: '활용하는 단어가 국어사전에 실릴 때의 형태는?', answer: '기본형',
+    options: ['기본형', '활용형' /* 문장 속 모양 */, '어간', '어미'],
+    hint: '사전에서 "하얀"을 찾으려면 어떤 꼴로 찾아야 하나요?',
+    detail: '사전에는 어간에 "-다"를 붙인 기본형으로 실립니다. "하얀"은 "하얗다", "따스한"은 "따스하다"로 찾아야 합니다.',
+    edge: false, src: '교사 제공' },
+  { id: 128, cat: 'group', stage: 1, text: '다음 가운데 불변어인 품사는?', answer: '부사',
+    options: ['부사', '동사' /* 가변어 */, '형용사' /* 가변어 */],
+    hint: '"빨리"를 "빨리고, 빨리어"처럼 바꿀 수 있나요?',
+    detail: '부사는 "빨리, 아주"처럼 어느 자리에서나 형태가 그대로인 불변어입니다. 동사·형용사는 "먹고, 예뻐서"처럼 활용하는 가변어입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 129, cat: 'group', stage: 1, text: '다음 가운데 가변어인 품사는?', answer: '형용사',
+    options: ['형용사', '관형사' /* "새"와 "새로운"을 같다고 봄 */, '부사', '명사'],
+    hint: '"예쁘다 → 예쁘고, 예뻐서"처럼 바뀌는 품사는 어느 것인가요?',
+    detail: '형용사는 "예쁘다, 예쁘고, 예뻐서"처럼 활용하는 가변어입니다. 관형사는 "새 옷"의 "새"처럼 모양이 바뀌지 않습니다.',
+    edge: false, src: '교사 제공' },
+  { id: 130, cat: 'prt', stage: 1, text: '조사 가운데 형태가 변하는 단 하나는?', answer: '이다',
+    options: ['이다', '이/가' /* 이다의 '이'와 혼동 */, '은/는', '도'],
+    hint: '"학생이다 → 학생이고, 학생이니"처럼 바뀌는 조사는 어느 것인가요?',
+    detail: '"이다"는 조사이지만 "이고, 이니, 이어서"로 활용합니다. 그래서 "모든 조사는 불변어다"는 틀린 말입니다. "학생이"의 "이"는 바뀌지 않습니다.',
+    edge: true, src: '기준표 2-2' },
+  // ── ○✕ (2지선다 · 재시도 없음) ──
+  { id: 131, cat: 'prt', stage: 1, text: '"조사는 홀로 쓰일 수 없으므로 단어가 아니다."', answer: '틀려요',
+    options: ['맞아요', '틀려요'],
+    hint: '조사도 9품사 가운데 하나로 들어가 있나요?',
+    detail: '조사는 홀로 쓰이지 못하지만 앞말과 쉽게 떼어 낼 수 있어 단어로 인정합니다. 9품사 가운데 하나입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 132, cat: 'group', stage: 1, text: '"체언은 관형어의 꾸밈을 받을 수 있다."', answer: '맞아요',
+    options: ['맞아요', '틀려요'],
+    hint: '"새 책"에서 "새"의 꾸밈을 받는 "책"은 무슨 품사인가요?',
+    detail: '"새 책", "예쁜 꽃"처럼 체언은 앞에서 꾸미는 말(관형어)의 꾸밈을 받습니다.',
+    edge: false, src: '교사 제공' },
+  { id: 133, cat: 'verb', stage: 1, text: '"동사에는 청유형 \'-자\'를 자연스럽게 붙일 수 있다."', answer: '맞아요',
+    options: ['맞아요', '틀려요'],
+    hint: '"앉자", "쉬자"와 "예쁘자"를 소리 내 보세요.',
+    detail: '"앉자, 쉬자"처럼 동사에는 "-자"가 자연스럽게 붙지만, 형용사 "예쁘자"는 어색합니다. 예쁜 상태가 되자고 권하는 것은 이상하기 때문입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 134, cat: 'num', stage: 1, text: '"\'첫째, 둘째\'는 수량을 나타내는 수사이다."', answer: '틀려요',
+    options: ['맞아요', '틀려요'],
+    hint: '"첫째"는 몇 개인지를 말하나요, 몇 번째인지를 말하나요?',
+    detail: '첫째·둘째는 몇 번째인지, 즉 순서를 나타내는 수사입니다. 수량을 나타내는 수사는 하나·둘입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 135, cat: 'adv', stage: 1, text: '"부사는 다른 부사를 꾸미기도 한다."', answer: '맞아요',
+    options: ['맞아요', '틀려요'],
+    hint: '"아주 많이"에서 "아주"가 꾸미는 "많이"는 무슨 품사인가요?',
+    detail: '"아주 많이"에서 부사 "아주"가 부사 "많이"를 꾸밉니다. 부사는 용언뿐 아니라 다른 부사나 문장 전체도 꾸밉니다.',
+    edge: false, src: '교사 제공' },
+  { id: 136, cat: 'group', stage: 1, text: '"불변어는 문장에서 쓰일 때 형태가 변하는 단어이다."', answer: '틀려요',
+    options: ['맞아요', '틀려요'],
+    hint: '"불(不)"이 붙으면 무슨 뜻이 되나요?',
+    detail: '불변어는 형태가 변하지 않는 단어입니다. 형태가 변하는 단어는 가변어입니다. 둘을 거꾸로 기억하지 않도록 조심하세요.',
+    edge: false, src: '교사 제공' },
+  { id: 137, cat: 'det', stage: 1, text: '"\'새\'와 \'새롭다\'는 둘 다 형태가 변하지 않는다."', answer: '틀려요',
+    options: ['맞아요', '틀려요'],
+    hint: '"새롭다"를 "새롭고, 새로운, 새로워"로 바꿀 수 있나요? "새"는요?',
+    detail: '"새"(관형사)는 "새 옷"처럼 늘 그대로인 불변어이지만, "새롭다"(형용사)는 "새롭고, 새로운, 새로워"로 변하는 가변어입니다.',
+    edge: true, src: '기준표 2-2' },
+  // ── 체언 더 알기 ──
+  { id: 138, cat: 'noun', stage: 1, text: '"마리, 개, 그루"처럼 수량의 단위를 나타내는 말의 품사는?', answer: '명사',
+    options: ['명사', '수사' /* 수와 함께 쓰여서 */, '관형사' /* "한"과 혼동 */, '조사' /* 홀로 못 쓰여서 */],
+    hint: '"고양이 한 마리"에서 "한"이 꾸미는 말은 무엇인가요? 꾸밈을 받는 말은 어떤 품사일까요?',
+    detail: '"마리"는 홀로 쓰이지 못하고 "한 마리"처럼 앞의 꾸밈을 받아야 하지만, 단위의 이름을 나타내는 명사입니다. 수를 나타내는 "한"은 관형사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 139, cat: 'pron', stage: 1, text: '"이것, 여기, 저기"는 대명사 가운데 어느 갈래(○○ 대명사)인가요?', answer: '지시',
+    options: ['지시', '인칭'],
+    hint: '이 말들은 사람을 가리키나요, 사물이나 장소를 가리키나요?',
+    detail: '이것·여기·저기는 사물이나 장소를 가리키는 지시 대명사입니다. 나·너·우리처럼 사람을 가리키면 인칭 대명사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 140, cat: 'pron', stage: 1, text: '"나, 너, 당신"은 대명사 가운데 어느 갈래(○○ 대명사)인가요?', answer: '인칭',
+    options: ['지시', '인칭'],
+    hint: '이 말들이 가리키는 것은 사람인가요, 장소인가요?',
+    detail: '나·너·당신은 사람을 가리키는 인칭 대명사입니다. 이것·여기처럼 사물이나 장소를 가리키면 지시 대명사입니다.',
+    edge: false, src: '교사 제공' },
+  // ── 판별 기준 (경계) ──
+  { id: 115, cat: 'group', stage: 1, text: '쓰임에 따라 형태가 바뀌는(활용하는) 품사는?', answer: '동사',
+    // 형용사와 조사('이다')는 보기에서 뺌 — 넣으면 정답이 둘이 된다
+    options: ['동사', '부사', '관형사', '명사'],
+    hint: '"먹다, 먹고, 먹어서"처럼 끝이 바뀌는 말은 어느 것인가요?',
+    detail: '"먹다 → 먹고 → 먹어서"처럼 동사는 쓰임에 따라 끝이 바뀝니다. 부사·관형사·명사는 모양이 바뀌지 않습니다. (형용사와 조사 "이다"도 활용하지만 이 문제의 보기에는 없습니다.)',
+    edge: false, src: '교사 제공' },
+  { id: 116, cat: 'verb', stage: 1, text: '기본형 끝에 "-는다/-ㄴ다"를 붙여 자연스러우면 어떤 품사인가요?', answer: '동사',
+    options: ['동사', '형용사' /* 판별 결과를 거꾸로 */, '부사', '관형사'],
+    hint: '"먹다 → 먹는다", "작다 → 작는다"를 소리 내 보세요. 어느 쪽이 자연스럽나요?',
+    detail: '"먹는다"는 자연스럽고 "작는다"는 어색합니다. 현재의 움직임을 나타내는 "-는다/-ㄴ다"는 움직임을 나타내는 동사에만 붙습니다.',
+    edge: true, src: '기준표 2-3' },
+  { id: 117, cat: 'adj', stage: 1, text: '"작다"처럼 "-는다"를 붙이면 어색해지는 용언의 품사는?', answer: '형용사',
+    options: ['형용사', '동사' /* 판별 결과를 거꾸로 */, '부사', '관형사'],
+    hint: '용언은 두 가지뿐입니다. "-는다"가 붙지 않으면 둘 가운데 무엇인가요?',
+    detail: '용언은 동사와 형용사 둘입니다. "-는다"가 자연스럽게 붙는 것은 동사이므로, "작는다"처럼 어색해지는 "작다"는 상태를 나타내는 형용사입니다.',
+    edge: true, src: '기준표 2-3' },
+  { id: 118, cat: 'det', stage: 1, text: '"세 개"의 "세"처럼 수를 나타내면서 뒤의 체언을 꾸미는 말의 품사는?', answer: '관형사',
+    options: ['관형사', '수사' /* 수를 나타내면 모두 수사 */, '형용사', '부사'],
+    hint: '"세" 뒤에 조사를 붙여 "세가"라고 말할 수 있나요?',
+    detail: '"세"는 수를 나타내지만 조사가 붙지 않고 뒤의 "개"를 꾸밉니다. 체언을 꾸미므로 관형사입니다. 같은 수라도 "셋이 왔다"의 "셋"은 조사가 붙으므로 수사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 119, cat: 'num', stage: 1, text: '"셋이 왔다"의 "셋"처럼 수를 나타내면서 조사가 붙는 말의 품사는?', answer: '수사',
+    options: ['수사', '관형사' /* "세 개"의 '세' */, '명사', '부사'],
+    hint: '"셋"은 뒤의 말을 꾸미나요, 조사 "이"와 함께 주어 자리에 있나요?',
+    detail: '"셋이"에서 "셋"은 조사 "이"가 붙어 주어 자리에 왔습니다. 꾸미는 말이 아니라 체언이므로 수사입니다. 조사가 생략된 "셋 왔다"에서도 수사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 120, cat: 'det', stage: 1, text: '"이 책, 그 사람"처럼 "이, 그"가 체언 앞에서 꾸밀 때의 품사는?', answer: '관형사',
+    options: ['관형사', '대명사' /* "이것, 그는"과 혼동 */, '부사', '형용사'],
+    hint: '"이 책"의 "이" 뒤에 조사를 붙일 수 있나요? 이 "이"는 무엇을 꾸미나요?',
+    detail: '"이 책"의 "이"는 조사 없이 뒤의 "책"을 꾸밉니다. 체언을 꾸미므로 관형사입니다. "이것은 내 책이다", "그는 내 친구다"처럼 조사가 붙어 대상을 가리키면 대명사입니다.',
+    edge: true, src: '기준표 2-2' },
+
+  // ═════════ 2단계 · 문장 속 낱말의 품사 (40문항) ═════════
+  // 명사 3
+  { id: 201, cat: 'noun', stage: 2, text: '{하늘}이 맑다.', answer: '명사',
+    options: ['명사', '대명사', '형용사' /* 뒤의 '맑다' */, '부사'],
+    hint: '"하늘"은 무엇을 가리키는 이름인가요, 이름을 대신하는 말인가요?',
+    detail: '"하늘"은 대상에 붙은 이름이고 조사 "이"가 붙어 주어가 되었습니다. 모양도 바뀌지 않으므로 명사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 203, cat: 'noun', stage: 2, text: '{기쁨}을 함께 나누자.', answer: '명사',
+    options: ['명사', '형용사' /* '기쁘다'에서 왔다고 */, '동사', '부사'],
+    hint: '"기쁨" 뒤에 조사가 붙었나요? 형용사라면 "기쁨을"처럼 조사가 붙을 수 있을까요?',
+    detail: '"기쁨"은 "기쁘다"에서 만들어졌지만 조사 "을"이 붙어 목적어가 되었고, 사전에도 명사로 올라 있습니다. 감정의 이름이 된 말이므로 명사입니다.',
+    edge: false, src: '기준표 2-1' },
+  { id: 204, cat: 'noun', stage: 2, text: '고양이 한 {마리}가 지나갔다.', answer: '명사',
+    options: ['명사', '수사' /* 수와 함께 쓰여서 */, '관형사' /* "한"과 혼동 */, '조사' /* 홀로 못 쓰여서 */],
+    hint: '"마리" 뒤에 조사가 붙었나요? 앞의 "한"은 무엇을 꾸미나요?',
+    detail: '"마리"는 수량의 단위를 나타내는 명사입니다. 홀로 쓰이지 못해 "한"의 꾸밈을 받았고, 뒤에 조사 "가"가 붙었습니다. "한"은 "마리"를 꾸미는 관형사입니다.',
+    edge: true, src: '기준표 2-2' },
+  // 대명사 7
+  { id: 205, cat: 'pron', stage: 2, text: '{나}는 국어를 좋아한다.', answer: '대명사',
+    options: ['대명사', '명사' /* 사람이라 이름으로 */, '감탄사', '조사'],
+    hint: '"나" 자리에 내 이름을 넣어도 말이 되나요?',
+    detail: '"나" 자리에 말하는 사람의 이름을 넣어도 뜻이 같습니다. 이름을 대신해 자신을 가리키는 인칭 대명사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 206, cat: 'pron', stage: 2, text: '우리가 찾던 교실이 바로 {여기}야.', answer: '대명사',
+    options: ['대명사', '부사' /* 장소를 나타내는 꾸밈말 */, '명사', '형용사' /* 문장 끝이라 서술어로 */],
+    hint: '"여기" 자리에 장소 이름(예: 1반 교실)을 넣어도 말이 되나요?',
+    detail: '"여기"는 "1반 교실" 같은 장소 이름을 대신 가리키는 지시 대명사입니다. 문장 끝에 있지만 서술어가 아니라 "여기 + 야"로, 뒤에 조사가 붙었습니다.',
+    edge: false, src: '교사 제공' },
+  { id: 207, cat: 'pron', stage: 2, text: '{누구}를 기다리니?', answer: '대명사',
+    options: ['대명사', '명사', '감탄사' /* 묻는 말이라 */, '부사'],
+    hint: '"누구"는 정해진 사람의 이름인가요, 모르는 사람을 가리키는 말인가요?',
+    detail: '"누구"는 모르는 사람을 가리켜 묻는 말이고 조사 "를"이 붙었습니다. 이름을 대신해 가리키므로 대명사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 208, cat: 'pron', stage: 2, text: '{그것}은 내 가방이다.', answer: '대명사',
+    options: ['대명사', '관형사' /* "그 가방"의 '그' */, '명사', '수사'],
+    hint: '"그것" 뒤에 조사가 붙었나요? 뒤의 말을 꾸미나요?',
+    detail: '"그것"은 조사 "은"이 붙어 주어가 되었고, 가방이라는 물건을 대신 가리킵니다. "그 가방"의 "그"처럼 꾸미는 말이 아니므로 대명사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 237, cat: 'pron', stage: 2, text: '교실에는 {아무}도 없었다.', answer: '대명사',
+    options: ['대명사', '관형사' /* "아무 말이나"와 혼동 */, '부사', '명사'],
+    hint: '"아무" 뒤에 조사가 붙었나요, 꾸밈을 받는 말이 있나요?',
+    detail: '"아무도"에서 "아무"는 조사 "도"가 붙어 어떤 사람을 막연히 가리키는 대명사입니다. "아무 말이나"처럼 뒤의 체언을 꾸미면 관형사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 239, cat: 'pron', stage: 2, text: '{당신}, 이리 와 보세요.', answer: '대명사',
+    options: ['대명사', '감탄사' /* 부르는 자리라서 */, '명사', '부사'],
+    hint: '"당신"은 부르는 소리 자체인가요, 상대를 가리키는 말인가요?',
+    detail: '부르는 자리에 있어도 "당신"은 상대를 가리키는 인칭 대명사입니다. "여보세요"처럼 부르는 소리 자체만 감탄사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 240, cat: 'pron', stage: 2, text: '{저}는 1학년 2반 학생입니다.', answer: '대명사',
+    options: ['대명사', '관형사' /* "저 사람"의 '저' */, '명사', '감탄사'],
+    hint: '"저" 뒤에 조사가 붙었나요, 꾸밈을 받는 체언이 있나요?',
+    detail: '"저는"에서 "저"는 조사 "는"이 붙어 말하는 이 자신을 낮추어 가리키는 인칭 대명사입니다. "저 사람"처럼 뒤의 체언을 꾸미면 관형사입니다.',
+    edge: true, src: '기준표 2-2' },
+  // 수사 3
+  { id: 209, cat: 'num', stage: 2, text: '사과를 {하나}만 주세요.', answer: '수사',
+    options: ['수사', '관형사' /* "한 개"와 혼동 */, '명사', '부사'],
+    hint: '"하나" 뒤에 붙은 "만"은 무엇인가요? 꾸밈을 받는 말이 뒤에 있나요?',
+    detail: '"하나만"에서 "만"은 조사입니다. "하나"는 뒤의 말을 꾸미지 않고 조사가 붙어 수량을 나타내므로 수사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 210, cat: 'num', stage: 2, text: '사람 {셋}이 왔다.', answer: '수사',
+    options: ['수사', '관형사' /* "세 사람"의 '세' */, '명사', '대명사'],
+    hint: '"셋" 뒤에 꾸밈을 받는 체언이 있나요, 조사가 있나요?',
+    detail: '"셋이"에서 "셋" 뒤에는 조사 "이"가 붙었습니다. 꾸미는 말이 아니라 주어 자리의 체언이므로 수사입니다. "세 사람"이라고 하면 "세"는 관형사가 됩니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 211, cat: 'num', stage: 2, text: '그가 이번 대회에서 {첫째}가 되었다.', answer: '수사',
+    options: ['수사', '관형사' /* "첫째 줄"과 혼동 */, '명사', '부사'],
+    hint: '"첫째" 뒤에 조사가 붙었나요, 꾸밈을 받는 말이 왔나요?',
+    detail: '"첫째가"에서 "첫째"는 조사 "가"가 붙어 순서를 나타냅니다. 뒤의 말을 꾸미지 않으므로 수사입니다. "첫째 줄"처럼 체언을 꾸미면 관형사입니다.',
+    edge: true, src: '기준표 2-2' },
+  // 관형사 7
+  { id: 202, cat: 'det', stage: 2, text: '생각나는 대로 {아무} 말이나 해 봐.', answer: '관형사',
+    options: ['관형사', '대명사' /* "아무도"와 혼동 */, '부사', '명사'],
+    hint: '"아무" 바로 뒤에 조사가 있나요, 꾸밈을 받는 체언이 있나요?',
+    detail: '"아무"는 조사 없이 뒤의 "말"을 꾸밉니다. 체언을 꾸미므로 관형사입니다. "아무도 없다"처럼 조사가 붙으면 대명사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 212, cat: 'det', stage: 2, text: '고양이 {한} 마리가 지나갔다.', answer: '관형사',
+    options: ['관형사', '수사' /* "하나"와 혼동 */, '형용사', '명사'],
+    hint: '"한"에 조사를 붙여 "한이", "한을"이라고 할 수 있나요?',
+    detail: '"한"은 수를 나타내지만 조사가 붙지 않고 뒤의 "마리"를 꾸미는 관형사입니다. 같은 수라도 "하나가 남았다"의 "하나"는 수사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 213, cat: 'det', stage: 2, text: '{세} 사람이 함께 왔다.', answer: '관형사',
+    options: ['관형사', '수사' /* 수를 나타내면 수사라는 오개념 */, '형용사', '부사'],
+    hint: '"세" 뒤에 조사를 붙일 수 있나요? "세"가 꾸미는 말은 무엇인가요?',
+    detail: '"세"는 수를 나타내지만 조사가 붙지 않고 뒤의 "사람"을 꾸밉니다. 체언을 꾸미므로 관형사입니다. 조사가 붙는 "셋"이었다면 수사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 214, cat: 'det', stage: 2, text: '{첫째} 줄에 앉았다.', answer: '관형사',
+    options: ['관형사', '수사' /* "첫째가 되었다"와 혼동 */, '명사', '부사'],
+    hint: '"첫째" 바로 뒤에 조사가 있나요, 꾸밈을 받는 체언이 있나요?',
+    detail: '"첫째" 뒤에 조사 없이 "줄"이 와서 "첫째"가 "줄"을 꾸밉니다. 체언을 꾸미므로 관형사입니다. 같은 낱말도 "첫째가 되었다"에서는 수사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 215, cat: 'det', stage: 2, text: '오늘 {새} 신발을 신었다.', answer: '관형사',
+    options: ['관형사', '형용사' /* '새롭다'와 혼동 */, '명사' /* 날짐승 '새' */, '부사'],
+    hint: '"새"를 "새고, 새어"처럼 모양을 바꿀 수 있나요? 조사를 붙일 수 있나요?',
+    detail: '여기서 "새"는 모양이 바뀌지 않고 조사도 붙지 않으며 뒤의 "신발"을 꾸미는 관형사입니다. 뜻이 비슷한 "새로운"은 "새롭다"가 모양을 바꾼 것이라 형용사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 216, cat: 'det', stage: 2, text: '우리 반 {모든} 학생이 손을 들었다.', answer: '관형사',
+    options: ['관형사', '형용사' /* '-ㄴ'으로 끝나서 */, '부사', '대명사'],
+    hint: '"모든"의 기본형이 "모들다"나 "모드다"처럼 있나요?',
+    detail: '"모든"은 "-ㄴ"으로 끝나 형용사처럼 보이지만 기본형이 따로 없고 모양이 바뀌지 않습니다. 뒤의 "학생"만 꾸미므로 관형사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 217, cat: 'det', stage: 2, text: '{그} 책을 빌려줘.', answer: '관형사',
+    options: ['관형사', '대명사' /* "그는"의 '그' */, '부사', '명사'],
+    hint: '"그" 뒤에 조사가 붙었나요? "그"가 꾸미는 말이 바로 뒤에 있나요?',
+    detail: '"그"는 조사 없이 뒤의 "책"을 꾸미는 지시 관형사입니다. "그는 내 친구다"처럼 조사가 붙어 사람을 가리키면 인칭 대명사입니다.',
+    edge: true, src: '기준표 2-2' },
+  // 형용사 5
+  { id: 218, cat: 'adj', stage: 2, text: '꽃이 정말 {예쁘다}.', answer: '형용사',
+    options: ['형용사', '동사', '부사' /* 앞의 '정말' */, '관형사'],
+    hint: '"예쁜다"라고 말할 수 있나요? "예쁘자"는요?',
+    detail: '"예쁜다", "예쁘자"는 어색합니다. "-ㄴ다"와 "-자"가 붙지 않고 꽃의 모습을 나타내므로 형용사입니다.',
+    edge: false, src: '기준표 2-3' },
+  { id: 219, cat: 'adj', stage: 2, text: '토끼가 {빠르게} 달린다.', answer: '형용사',
+    options: ['형용사', '부사' /* 꾸미는 자리라서 "빨리"와 혼동 */, '관형사', '동사'],
+    hint: '"빠르게"의 기본형이 있나요? "빠르고, 빨라서"로 바꿔 보세요.',
+    detail: '"빠르게"는 "빠르다"가 꾸미는 자리에 쓰이려고 모양을 바꾼 것입니다. 활용하는 말이므로 형용사이고, 부사가 아닙니다. 모양이 바뀌지 않는 "빨리"가 부사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 220, cat: 'adj', stage: 2, text: '내 동생은 키가 {크다}.', answer: '형용사',
+    options: ['형용사', '동사' /* "쑥쑥 큰다" */, '부사', '관형사'],
+    hint: '이 문장을 "내 동생은 키가 큰다"로 바꾸면 뜻이 같나요?',
+    detail: '여기서 "크다"는 키가 어떠한지, 즉 상태를 나타냅니다. "키가 큰다"로 바꾸면 "자란다"는 다른 뜻이 됩니다. 상태를 나타내므로 형용사입니다.',
+    edge: true, src: '기준표 2-3' },
+  { id: 221, cat: 'adj', stage: 2, text: '불을 켜니 방이 {밝다}.', answer: '형용사',
+    options: ['형용사', '동사' /* "날이 밝는다" */, '관형사', '부사'],
+    hint: '"방이 밝는다"라고 하면 자연스러운가요?',
+    detail: '"방이 밝는다"는 어색합니다. 여기서 "밝다"는 방의 상태를 나타내므로 형용사입니다. "날이 밝는다"처럼 밤이 지나 환해지는 움직임을 나타낼 때만 동사입니다.',
+    edge: true, src: '기준표 2-3' },
+  { id: 222, cat: 'adj', stage: 2, text: '{예쁜} 꽃이 피었다.', answer: '형용사',
+    options: ['형용사', '관형사' /* 체언을 꾸미면 관형사라는 오개념 */, '동사', '부사'],
+    hint: '"예쁜"의 기본형은 무엇인가요? 기본형으로 바꿀 수 있으면 어떤 품사일까요?',
+    detail: '"예쁜"은 "예쁘다"가 꽃을 꾸미려고 모양을 바꾼 것입니다. 모양이 바뀌는 말이므로 관형사가 아니라 형용사입니다. 관형사(새, 헌, 옛)는 기본형이 따로 없습니다.',
+    edge: true, src: '기준표 2-2' },
+  // 동사 5
+  { id: 223, cat: 'verb', stage: 2, text: '{달리는} 기차에서 창밖을 보았다.', answer: '동사',
+    options: ['동사', '관형사' /* 체언 앞에서 꾸며서 */, '형용사', '부사'],
+    hint: '"달리는"의 기본형은 무엇인가요? 기본형에 "-ㄴ다"를 붙여 보세요.',
+    detail: '"달리는"은 "달리다"가 "기차"를 꾸미려고 모양을 바꾼 것입니다. 모양이 바뀌므로 관형사가 아니고, "달린다"가 자연스러우므로 동사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 224, cat: 'verb', stage: 2, text: '아기가 새근새근 {잔다}.', answer: '동사',
+    options: ['동사', '형용사' /* 조용한 모습이라 상태로 */, '부사', '감탄사'],
+    hint: '"잔다"의 기본형은 무엇이고, "-ㄴ다"가 자연스럽게 붙었나요?',
+    detail: '"자다"에 "-ㄴ다"가 붙어 "잔다"가 되었습니다. 조용해 보여도 "-ㄴ다"가 자연스럽게 붙는 말이므로 동사입니다.',
+    edge: false, src: '기준표 2-3' },
+  { id: 225, cat: 'verb', stage: 2, text: '아이가 쑥쑥 {큰다}.', answer: '동사',
+    options: ['동사', '형용사' /* "키가 크다" */, '부사', '관형사'],
+    hint: '"큰다"에는 "-ㄴ다"가 붙어 있나요? 여기서 "크다"는 "자라다"로 바꿀 수 있나요?',
+    detail: '"큰다"는 "크다"에 "-ㄴ다"가 붙은 꼴이고 "자란다"로 바꿔도 뜻이 같습니다. 자라는 움직임이므로 동사입니다. "키가 크다"처럼 상태를 나타낼 때는 형용사입니다.',
+    edge: true, src: '기준표 2-3' },
+  { id: 226, cat: 'verb', stage: 2, text: '밤이 지나고 날이 {밝는다}.', answer: '동사',
+    options: ['동사', '형용사' /* "방이 밝다" */, '부사', '명사'],
+    hint: '"밝는다"처럼 "-는다"가 자연스럽게 붙었나요?',
+    detail: '"날이 밝는다"는 밤이 지나 환해지는 변화를 나타내고 "-는다"가 자연스럽게 붙습니다. 그래서 동사입니다. "방이 밝다"처럼 상태를 나타내면 형용사입니다.',
+    edge: true, src: '기준표 2-3' },
+  { id: 227, cat: 'verb', stage: 2, text: '네가 고른 답이 {맞다}.', answer: '동사',
+    options: ['동사', '형용사' /* '옳다'와 뜻이 비슷해서 */, '부사', '관형사'],
+    hint: '"답이 맞는다", "맞는 답"이라고 말할 수 있나요?',
+    detail: '"맞다"는 뜻이 "옳다"와 비슷해 형용사처럼 느껴지지만 "답이 맞는다"처럼 "-는다"가 붙습니다. 사전에도 동사로 올라 있습니다.',
+    edge: true, src: '기준표 2-3' },
+  // 부사 3
+  { id: 228, cat: 'adv', stage: 2, text: '거북이가 {천천히} 걷는다.', answer: '부사',
+    options: ['부사', '형용사' /* 느린 상태로 */, '관형사', '동사'],
+    hint: '"천천히"가 꾸미는 말은 무엇인가요? 그 말의 품사는요?',
+    detail: '"천천히"는 뒤의 "걷는다"를 꾸밉니다. "걷는다"는 동사이고, 용언을 꾸미는 말은 부사입니다. "천천히"는 모양도 바뀌지 않습니다.',
+    edge: false, src: '교사 제공' },
+  { id: 229, cat: 'adv', stage: 2, text: '어젯밤에 눈이 {아주} 많이 왔다.', answer: '부사',
+    options: ['부사', '관형사' /* 꾸미는 말끼리 */, '형용사', '명사'],
+    hint: '"아주"가 꾸미는 말은 "눈"인가요, "많이"인가요? "많이"는 무슨 품사인가요?',
+    detail: '"아주"는 바로 뒤의 "많이"를 꾸밉니다. "많이"도 부사이므로, 부사가 다른 부사를 꾸민 것입니다. 체언을 꾸미지 않으므로 관형사가 아닙니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 230, cat: 'adv', stage: 2, text: '{과연} 그의 말이 맞았다.', answer: '부사',
+    options: ['부사', '관형사' /* 뒤의 '그의 말'을 꾸민다고 */, '감탄사' /* 문장 맨 앞이라서 */, '형용사'],
+    hint: '"과연"은 "그의"만 꾸미나요, "그의 말이 맞았다" 전체를 꾸미나요?',
+    detail: '"과연"은 바로 뒤의 체언이 아니라 "그의 말이 맞았다"는 문장 전체를 꾸미는 부사입니다. 체언을 꾸미지 않으므로 관형사가 아니고, 따로 떨어진 느낌·부름·대답도 아니므로 감탄사도 아닙니다.',
+    edge: true, src: '기준표 2-2' },
+  // 조사 4
+  { id: 231, cat: 'prt', stage: 2, text: '친구{가} 웃었다.', answer: '조사',
+    options: ['조사', '명사' /* '친구가'를 한 낱말로 */, '대명사', '부사'],
+    hint: '"가"를 혼자 떼어 쓸 수 있나요?',
+    detail: '"가"는 혼자 쓰이지 못하고 "친구"에 붙어 "친구"가 주어임을 나타냅니다. 그래서 조사입니다. 조사도 따로 세는 품사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 232, cat: 'prt', stage: 2, text: '도서관{에서} 책을 읽었다.', answer: '조사',
+    options: ['조사', '부사' /* 장소를 나타내 꾸밈말로 */, '명사', '관형사'],
+    hint: '"에서"는 어떤 말에 붙어 있나요? 혼자 쓰일 수 있나요?',
+    detail: '"에서"는 "도서관"에 붙어 책을 읽은 장소임을 나타냅니다. 혼자 쓰이지 못하고 체언에 붙어 관계를 나타내므로 조사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 233, cat: 'prt', stage: 2, text: '나{도} 같이 갈래.', answer: '조사',
+    options: ['조사', '부사' /* '또한'처럼 뜻을 더해서 */, '대명사', '감탄사'],
+    hint: '"도"를 떼어 "도 같이 갈래"라고 할 수 있나요? 어디에 붙어 있나요?',
+    detail: '"도"는 "또한"이라는 뜻을 더하지만 혼자 쓰이지 못하고 "나"에 붙어 있습니다. 다른 말에 붙어 특별한 뜻을 더하므로 조사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 238, cat: 'prt', stage: 2, text: '내 꿈은 선생님{이다}.', answer: '조사',
+    options: ['조사', '형용사' /* 활용해서 용언으로 */, '동사' /* 서술어 자리라서 */, '명사'],
+    hint: '"이다"는 홀로 쓰일 수 있나요? "선생님이고, 선생님이니"처럼 앞말에 붙어 바뀌지요?',
+    detail: '"이다"는 "선생님"에 붙어 서술어가 되게 하는 조사입니다. "이고, 이니"로 활용하지만 홀로 쓰이지 못하고 앞말에 붙으므로 용언이 아니라 조사입니다. 조사 가운데 형태가 변하는 것은 "이다"뿐입니다.',
+    edge: true, src: '기준표 2-2' },
+  // 감탄사 3
+  { id: 234, cat: 'interj', stage: 2, text: '{와}, 눈이 온다!', answer: '감탄사',
+    options: ['감탄사', '부사' /* 문장 앞이라서 */, '조사' /* "과/와" */, '명사'],
+    hint: '"와"를 빼도 "눈이 온다!"가 성립하나요?',
+    detail: '"와"를 빼도 문장이 그대로이고, "와"는 놀라는 느낌만 나타냅니다. 따로 떨어져 느낌을 나타내므로 감탄사입니다. "너와 나"의 "와"(조사)와는 다른 말입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 235, cat: 'interj', stage: 2, text: '{네}, 제가 하겠습니다.', answer: '감탄사',
+    options: ['감탄사', '대명사' /* "네가"의 '네' */, '부사', '명사'],
+    hint: '여기서 "네"는 상대를 가리키나요, 대답하는 말인가요?',
+    detail: '여기서 "네"는 부름에 대답하는 말이고 쉼표로 따로 떨어져 있습니다. 대답을 나타내므로 감탄사입니다. "네가 해"의 "네"는 상대를 가리키는 대명사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 236, cat: 'interj', stage: 2, text: '{아이고}, 깜짝이야.', answer: '감탄사',
+    options: ['감탄사', '부사', '형용사', '명사' /* '아이'(어린이) */],
+    hint: '"아이고"는 다른 말을 꾸미나요, 혼자 느낌을 나타내나요?',
+    detail: '"아이고"는 어떤 말도 꾸미지 않고 놀란 느낌을 혼자 나타냅니다. 그래서 감탄사입니다.',
+    edge: false, src: '교사 제공' },
+
+  // ═════════ 3단계 · 여러 번 따져 보기 (40문항 · 단답형 13) ═════════
+  // ── 품사가 다른 하나 (밑줄 넷 가운데) ──
+  { id: 301, cat: 'det', stage: 3, ask: '밑줄 친 말 가운데 품사가 다른 하나는?',
+    text: '길이 {몹시} 미끄럽다. / {온갖} 꽃이 피었다. / 소리가 {아주} 작다. / 아침 {일찍} 일어났다.', answer: '온갖',
+    options: ['몹시', '온갖', '아주', '일찍'],
+    hint: '네 말이 각각 꾸미는 말을 찾아보세요. 체언을 꾸미는 것은 어느 것인가요?',
+    detail: '"온갖"은 체언 "꽃"을 꾸미는 관형사입니다. "몹시"(미끄럽다), "아주"(작다), "일찍"(일어났다)은 용언을 꾸미는 부사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 302, cat: 'adj', stage: 3, ask: '밑줄 친 말 가운데 품사가 다른 하나는?',
+    text: '{새} 옷을 샀다. / {헌} 책을 팔았다. / {옛} 친구를 만났다. / {새로운} 생각이 났다.', answer: '새로운',
+    options: ['새', '헌', '옛', '새로운'],
+    hint: '네 말 가운데 기본형("-다")으로 바꿀 수 있는 것은 어느 것인가요?',
+    detail: '"새로운"은 "새롭다"가 활용한 형용사입니다. "새, 헌, 옛"은 모양이 바뀌지 않고 뒤의 체언을 꾸미는 관형사입니다. 넷 다 체언을 꾸미지만 품사는 다릅니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 303, cat: 'det', stage: 3, ask: '밑줄 친 말 가운데 품사가 다른 하나는?',
+    text: '{하나}만 주세요. / 사탕 {한} 개만 주세요. / 빵이 {둘} 남았다. / {셋}을 세고 출발해.', answer: '한',
+    options: ['하나', '한', '둘', '셋'],
+    hint: '네 말 뒤에 조사를 붙일 수 있는지 하나씩 보세요.',
+    detail: '"한"은 조사가 붙지 않고 뒤의 "개"를 꾸미는 관형사입니다. "하나만, 둘, 셋을"은 조사가 붙거나 조사 자리에 오는 수사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 304, cat: 'det', stage: 3, ask: '밑줄 친 말 가운데 품사가 다른 하나는?',
+    text: '{이것}은 내 책이다. / {그것}을 주워 줄래? / {저} 사람은 누구니? / {여기}가 우리 교실이다.', answer: '저',
+    options: ['이것', '그것', '저', '여기'],
+    hint: '뒤에 조사가 붙은 말과 뒤의 체언을 꾸미는 말을 나눠 보세요.',
+    detail: '"저"는 뒤의 "사람"을 꾸미는 지시 관형사입니다. "이것은, 그것을, 여기가"는 조사가 붙어 사물·장소를 가리키는 지시 대명사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 305, cat: 'det', stage: 3, ask: '밑줄 친 말 가운데 품사가 다른 하나는?',
+    text: '{우리}는 친구다. / 나는 {당신}을 믿어요. / {누구}를 찾니? / {무슨} 일이 있었니?', answer: '무슨',
+    options: ['우리', '당신', '누구', '무슨'],
+    hint: '네 말 가운데 조사가 붙지 않고 뒤의 말을 꾸미는 것은 어느 것인가요?',
+    detail: '"무슨"은 뒤의 "일"을 꾸미는 관형사입니다. "우리는, 당신을, 누구를"은 조사가 붙어 사람을 가리키는 대명사입니다.',
+    edge: false, src: '교사 제공' },
+  // ── 형태: 가변어·불변어 ──
+  { id: 306, cat: 'adv', stage: 3, ask: '다음 가운데 형태가 변하지 않는 단어는?', text: '달리다 · 예쁘다 · 빨리 · 춥다', answer: '빨리',
+    options: ['달리다', '예쁘다', '빨리', '춥다'],
+    hint: '각 말 뒤에 "-고, -아/-어"를 붙여 바꿔 보세요. 안 바뀌는 것은?',
+    detail: '"빨리"는 어디에 쓰여도 "빨리" 그대로인 부사(불변어)입니다. 달리다·예쁘다·춥다는 "달리고, 예뻐서, 추워"처럼 활용하는 가변어입니다. 뜻이 비슷한 "빠르게"는 "빠르다"의 활용형이라 가변어입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 307, cat: 'adj', stage: 3, ask: '다음 가운데 가변어는?', text: '새롭다 · 새 · 헌 · 아주', answer: '새롭다',
+    options: ['새롭다', '새', '헌', '아주'],
+    hint: '"-고, -은, -어"를 붙여 모양을 바꿀 수 있는 것은 어느 것인가요?',
+    detail: '"새롭다"는 "새롭고, 새로운, 새로워"로 바뀌는 형용사(가변어)입니다. "새, 헌"은 관형사, "아주"는 부사로 모두 불변어입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 308, cat: 'prt', stage: 3, ask: '다음 가운데 불변어가 아닌 것은?', text: '마리 · 이다 · 아차 · 과연', answer: '이다',
+    options: ['마리', '이다', '아차', '과연'],
+    hint: '네 말 가운데 "-고, -니"처럼 끝이 바뀌는 것이 있나요?',
+    detail: '"이다"는 조사이지만 "이고, 이니, 이어서"로 활용하는 가변어입니다. "마리"(명사), "아차"(감탄사), "과연"(부사)은 불변어입니다.',
+    edge: true, src: '기준표 2-2' },
+  // ── 조건을 모두 만족하는 단어 ──
+  { id: 309, cat: 'pron', stage: 3, ask: '조건을 모두 만족하는 단어는?', text: '형태가 변하지 않는다 · 독립언이 아니다 · 대상의 이름을 대신한다', answer: '여기',
+    options: ['여기', '아이고', '학교', '새'],
+    hint: '조건을 하나씩 적용해 보기를 지워 보세요. 마지막 조건은 "이름 자체"와 "이름을 대신함" 가운데 무엇인가요?',
+    detail: '"여기"는 불변어이고, 독립언이 아니며, 장소의 이름을 대신하는 대명사입니다. "아이고"는 독립언, "학교"는 이름 자체(명사), "새"는 꾸미는 관형사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 310, cat: 'verb', stage: 3, ask: '조건을 모두 만족하는 단어는?', text: '형태가 변한다 · 대상의 움직임을 나타낸다', answer: '달리다',
+    options: ['달리다', '빠르다', '달리기', '빨리'],
+    hint: '먼저 형태가 변하는 말만 남기세요. 그중 움직임을 나타내는 것은?',
+    detail: '"달리다"는 활용하는 동사입니다. "빠르다"는 활용하지만 상태를 나타내는 형용사, "달리기"는 이름이 된 명사, "빨리"는 모양이 바뀌지 않는 부사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 311, cat: 'det', stage: 3, ask: '조건을 모두 만족하는 단어는?', text: '형태가 변하지 않는다 · 체언을 꾸민다', answer: '헌',
+    options: ['헌', '낡은', '아주', '책'],
+    hint: '체언을 꾸미는 말은 둘이에요. 그중 기본형이 없는 것은?',
+    detail: '"헌"은 모양이 바뀌지 않고 "헌 책"처럼 체언을 꾸미는 관형사입니다. "낡은"도 체언을 꾸미지만 "낡다"가 활용한 형용사입니다. "아주"는 용언을 꾸미고, "책"은 꾸밈을 받는 명사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 312, cat: 'adv', stage: 3, ask: '조건을 모두 만족하는 단어는?', text: '형태가 변하지 않는다 · 용언을 꾸민다', answer: '천천히',
+    options: ['천천히', '느린', '온갖', '거북'],
+    hint: '꾸미는 대상이 용언인 말은 어느 것인가요? 그 말은 모양이 바뀌나요?',
+    detail: '"천천히"는 "천천히 걷는다"처럼 용언을 꾸미는 부사이고 모양이 바뀌지 않습니다. "느린"은 "느리다"의 활용형, "온갖"은 체언을 꾸미는 관형사, "거북"은 명사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 313, cat: 'prt', stage: 3, ask: '조건을 모두 만족하는 단어는?', text: '다른 말에 붙어 쓰인다 · 형태가 변한다', answer: '이다',
+    options: ['이다', '은', '를', '달리다'],
+    hint: '다른 말에 붙어 쓰이는 조사들 가운데 "-고, -니"로 바뀌는 것은?',
+    detail: '"이다"는 "학생이다"처럼 앞말에 붙어 쓰이는 조사이면서 "이고, 이니"로 활용합니다. "은, 를"은 붙어 쓰이지만 변하지 않고, "달리다"는 변하지만 홀로 쓰이는 동사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 314, cat: 'num', stage: 3, ask: '조건을 모두 만족하는 단어는?', text: '체언이다 · 순서를 나타낸다', answer: '첫째',
+    options: ['첫째', '첫', '셋', '한'],
+    hint: '조사가 붙을 수 있는(체언인) 말 가운데 몇 번째인지를 나타내는 것은?',
+    detail: '"첫째"는 "첫째가 되었다"처럼 조사가 붙는 수사로 순서를 나타냅니다. "첫"(첫 만남)과 "한"은 체언을 꾸미는 관형사이고, "셋"은 수량을 나타내는 수사입니다.',
+    edge: true, src: '기준표 2-2' },
+  // ── 기능·의미로 분류하기 ──
+  { id: 315, cat: 'group', stage: 3, ask: '기능에 따라 나누면 어디에 속하나요?', text: '아차, 여보세요, 응', answer: '독립언',
+    options: ['독립언', '관계언', '수식언', '체언'],
+    hint: '이 말들은 다른 말과 관계를 맺나요?',
+    detail: '놀람(아차), 부름(여보세요), 대답(응)을 나타내는 감탄사로, 다른 단어와 관계를 맺지 않고 독립적으로 쓰이는 독립언입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 316, cat: 'group', stage: 3, ask: '기능에 따라 나누면 어디에 속하나요?', text: '마저, 조차, 까지', answer: '관계언',
+    options: ['관계언', '수식언' /* 뜻을 더해서 */, '독립언', '체언'],
+    hint: '"너마저", "나조차"처럼 이 말들은 어디에 붙어 쓰이나요?',
+    detail: '"마저, 조차, 까지"는 앞말에 붙어 특별한 뜻을 더하는 조사이므로 관계언입니다. 뜻을 더한다고 해서 꾸미는 말(수식언)이 되지는 않습니다.',
+    edge: false, src: '교사 제공' },
+  { id: 317, cat: 'group', stage: 3, ask: '기능에 따라 나누면 어디에 속하나요?', text: '이번, 온, 무슨', answer: '수식언',
+    options: ['수식언', '체언' /* '이번'을 명사로 */, '용언', '관계언'],
+    hint: '"이번 시험", "온 세상", "무슨 일"에서 이 말들은 무슨 일을 하나요?',
+    detail: '"이번, 온, 무슨"은 뒤의 체언을 꾸미는 관형사이므로 수식언입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 318, cat: 'adv', stage: 3, ask: '의미에 따라 나누면 어떤 품사인가요?', text: '폴짝, 몹시, 설마', answer: '부사',
+    options: ['부사', '관형사', '감탄사' /* '설마'를 느낌으로 */, '형용사'],
+    hint: '"폴짝 뛰다", "몹시 춥다", "설마 그럴까"에서 이 말들이 꾸미는 것은 체언인가요?',
+    detail: '"폴짝"과 "몹시"는 용언을, "설마"는 문장 전체를 꾸미는 부사입니다. "설마"는 느낌을 나타내는 듯하지만 문장을 꾸미므로 감탄사가 아닙니다.',
+    edge: true, src: '기준표 2-2' },
+  // ── 한 문장에서 찾기 (객관식) ──
+  { id: 319, cat: 'adj', stage: 3, ask: '이 문장에서 대상의 상태를 나타내는 말은?', text: '나는 아주 빨간 사과 하나를 받았다.', answer: '빨간',
+    options: ['빨간', '아주', '사과', '하나'],
+    hint: '기본형으로 바꿀 수 있는 말 가운데 움직임이 아닌 것은?',
+    detail: '"빨간"은 "빨갛다"가 활용한 형용사로 사과의 상태를 나타냅니다. "아주"는 "빨간"을 꾸미는 부사, "사과"는 명사, "하나"는 수사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 320, cat: 'det', stage: 3, ask: '이 문장에서 체언을 꾸미는 관형사는?', text: '우와, 저 하얀 강아지가 빨리 달린다.', answer: '저',
+    options: ['저', '하얀', '빨리', '우와'],
+    hint: '"강아지"를 꾸미는 말은 둘이에요. 그중 기본형이 없는 것은?',
+    detail: '"저"는 모양이 바뀌지 않고 "강아지"를 꾸미는 관형사입니다. "하얀"도 강아지를 꾸미지만 "하얗다"가 활용한 형용사입니다. "빨리"는 부사, "우와"는 감탄사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 321, cat: 'interj', stage: 3, ask: '이 문장에서 독립언은?', text: '우와, 저 하얀 강아지가 빨리 달린다.', answer: '우와',
+    options: ['우와', '저', '빨리', '강아지'],
+    hint: '빼도 나머지 문장이 그대로인 말은?',
+    detail: '"우와"는 다른 말과 관계를 맺지 않고 놀람을 나타내는 감탄사로, 독립언입니다. 빼도 "저 하얀 강아지가 빨리 달린다"가 그대로 성립합니다.',
+    edge: false, src: '교사 제공' },
+  { id: 322, cat: 'group', stage: 3, ask: '이 문장에서 형태가 변하지 않는 말은?', text: '동생은 어제 선물을 받고 크게 웃었다.', answer: '어제',
+    options: ['어제', '받고', '크게', '웃었다'],
+    hint: '기본형("-다")으로 바꿀 수 있는 말을 먼저 지워 보세요.',
+    detail: '"어제"는 모양이 바뀌지 않는 불변어입니다. "받고"(받다), "크게"(크다), "웃었다"(웃다)는 활용한 용언이라 가변어입니다. "크게"는 꾸미는 자리에 있어도 활용형입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 323, cat: 'noun', stage: 3, ask: '"한 마리"의 "마리"와 품사가 같은 것은?', text: '고양이 한 {마리}가 지나갔다.', answer: '학교',
+    options: ['학교', '한', '하나', '몹시'],
+    hint: '"마리" 뒤에는 조사가 붙었어요. 단위의 이름을 나타내는 이 말은 무슨 품사일까요?',
+    detail: '"마리"는 단위를 나타내는 명사입니다. 보기 가운데 명사는 "학교"입니다. "한"은 관형사, "하나"는 수사, "몹시"는 부사입니다.',
+    edge: true, src: '기준표 2-2' },
+  // ── 단답형: 기본형 쓰기 ──
+  { id: 324, cat: 'adj', stage: 3, type: 'short', ask: '밑줄 친 말의 기본형을 쓰세요.', text: '{따스한} 봄바람이 불었다.', answer: '따스하다', accept: ['따스하다'],
+    hint: '바뀌지 않는 앞부분에 "-다"를 붙이면 됩니다. "따스-"까지가 그대로인가요, "따스하-"까지인가요?',
+    detail: '"따스한"은 어간 "따스하-"에 "-ㄴ"이 붙은 꼴이므로 기본형은 "따스하다"입니다. 상태를 나타내는 형용사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 325, cat: 'adj', stage: 3, type: 'short', ask: '밑줄 친 말의 기본형을 쓰세요.', text: '눈처럼 {하얀} 강아지가 있다.', answer: '하얗다', accept: ['하얗다'],
+    hint: '"하얀, 하얗고, 하얘서"를 소리 내 보세요. 어간은 무엇일까요?',
+    detail: '"하얀"의 기본형은 "하얗다"입니다. "하얗고"처럼 받침 ㅎ이 살아 있는 꼴을 보면 어간이 "하얗-"임을 알 수 있습니다.',
+    edge: false, src: '교사 제공' },
+  { id: 326, cat: 'verb', stage: 3, type: 'short', ask: '밑줄 친 말의 기본형을 쓰세요.', text: '그는 대답을 {머뭇거리지} 않았다.', answer: '머뭇거리다', accept: ['머뭇거리다'],
+    hint: '"-지"를 떼고 "-다"를 붙여 보세요.',
+    detail: '"머뭇거리지"는 어간 "머뭇거리-"에 "-지"가 붙은 꼴이므로 기본형은 "머뭇거리다"입니다. 움직임을 나타내는 동사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 327, cat: 'verb', stage: 3, type: 'short', ask: '밑줄 친 말의 기본형을 쓰세요.', text: '강물이 조용히 {흘렀다}.', answer: '흐르다', accept: ['흐르다'],
+    hint: '"흐르고, 흘러서, 흘렀다"를 나란히 놓고 바뀌지 않는 부분을 찾아보세요.',
+    detail: '"흘렀다"는 "흐르다"가 "-었-"과 만나 "흘러-"로 바뀐 꼴입니다. "흐르고"를 보면 어간이 "흐르-"이므로 기본형은 "흐르다"입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 328, cat: 'adj', stage: 3, type: 'short', ask: '밑줄 친 말의 기본형을 쓰세요.', text: '꽃이 참 {고와서} 한참 보았다.', answer: '곱다', accept: ['곱다'],
+    hint: '"곱고, 고와서, 고운"을 나란히 놓아 보세요.',
+    detail: '"고와서"는 "곱다"가 "-아서"와 만나 "고와-"로 바뀐 꼴입니다. "곱고"를 보면 어간이 "곱-"이므로 기본형은 "곱다"입니다.',
+    edge: false, src: '교사 제공' },
+  // ── 단답형: 문장에서 찾아 쓰기 (활용형·기본형 둘 다 정답) ──
+  { id: 329, cat: 'verb', stage: 3, type: 'short', ask: '문장에서 대상의 움직임을 나타내는 말을 찾아 쓰세요.', text: '나는 아주 빨간 사과 하나를 받았다.', answer: '받았다', accept: ['받았다', '받다'],
+    hint: '"-는다"를 붙일 수 있는 말을 찾아보세요.',
+    detail: '"받았다"(기본형 받다)는 움직임을 나타내는 동사입니다. "받는다"가 자연스럽습니다.',
+    edge: false, src: '교사 제공' },
+  { id: 330, cat: 'num', stage: 3, type: 'short', ask: '문장에서 수량을 나타내는 말을 찾아 쓰세요.', text: '나는 아주 빨간 사과 하나를 받았다.', answer: '하나', accept: ['하나'],
+    hint: '"몇 개"인지를 말해 주는 단어는? 조사는 빼고 쓰세요.',
+    detail: '"하나"는 수량을 나타내는 수사이고, 뒤의 "를"은 조사입니다. 조사는 따로 된 단어이므로 빼고 씁니다.',
+    edge: false, src: '교사 제공' },
+  { id: 331, cat: 'pron', stage: 3, type: 'short', ask: '문장에서 대상의 이름을 대신하는 말을 찾아 쓰세요.', text: '나는 아주 빨간 사과 하나를 받았다.', answer: '나', accept: ['나'],
+    hint: '말하는 사람의 이름 대신 쓴 말은? 조사는 빼고 쓰세요.',
+    detail: '"나"는 말하는 사람의 이름을 대신하는 인칭 대명사이고, 뒤의 "는"은 조사입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 332, cat: 'adv', stage: 3, type: 'short', ask: '문장에서 용언을 꾸미는 말을 찾아 쓰세요.', text: '나는 아주 빨간 사과 하나를 받았다.', answer: '아주', accept: ['아주'],
+    hint: '이 문장의 용언은 "빨간"과 "받았다"예요. 그 앞에서 꾸미는 말은?',
+    detail: '"아주"는 형용사 "빨간"을 꾸미는 부사입니다. 모양이 바뀌지 않는 불변어입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 333, cat: 'adj', stage: 3, type: 'short', ask: '문장에서 대상의 상태를 나타내는 말을 찾아 쓰세요.', text: '우와, 저 하얀 강아지가 빨리 달린다.', answer: '하얀', accept: ['하얀', '하얗다'],
+    hint: '강아지를 꾸미는 두 말 가운데 기본형이 있는 것은?',
+    detail: '"하얀"(기본형 하얗다)은 강아지의 상태를 나타내는 형용사입니다. 같은 자리의 "저"는 기본형이 없는 관형사입니다.',
+    edge: true, src: '기준표 2-2' },
+  // ── 단답형: 빈칸에 용어 쓰기 ──
+  { id: 334, cat: 'group', stage: 3, type: 'short', ask: '빈칸에 알맞은 말을 쓰세요.', text: '단어를 형태에 따라 나누면 불변어와 (    )(으)로 나뉜다.', answer: '가변어', accept: ['가변어'],
+    hint: '형태가 "변하는" 단어를 부르는 말은?',
+    detail: '형태가 변하지 않는 불변어와, 문장에서 쓰일 때 형태가 변하는 가변어로 나뉩니다.',
+    edge: false, src: '교사 제공' },
+  { id: 335, cat: 'group', stage: 3, type: 'short', ask: '빈칸에 알맞은 말을 쓰세요.', text: '명사, 대명사, 수사를 기능에 따라 묶어 (    )(이)라고 한다.', answer: '체언', accept: ['체언'],
+    hint: '문장에서 주로 주어나 목적어로 쓰이는 단어들의 이름은?',
+    detail: '명사·대명사·수사는 문장에서 주로 주어나 목적어 등으로 쓰이는 체언입니다.',
+    edge: false, src: '교사 제공' },
+  { id: 336, cat: 'group', stage: 3, type: 'short', ask: '빈칸에 알맞은 말을 쓰세요.', text: '활용하는 단어는 국어사전에 (    )(으)로 실린다.', answer: '기본형', accept: ['기본형'],
+    hint: '어간에 "-다"를 붙인 꼴을 부르는 말은?',
+    detail: '활용하는 단어는 어간에 "-다"를 붙인 기본형으로 사전에 실립니다. "하얀"은 "하얗다"로 찾습니다.',
+    edge: false, src: '교사 제공' },
+  // ── 부름·꾸밈 경계 ──
+  // 337("얘")은 뜻이 갈려 뺌 (교사 결정 2026.12.22)
+  { id: 338, cat: 'noun', stage: 3, ask: '밑줄 친 말의 품사는?', text: '{영희}야, 이리 와.', answer: '명사',
+    options: ['명사', '감탄사' /* 부르는 자리라서 */, '대명사', '조사'],
+    hint: '"야"를 떼면 "영희"는 무엇인가요? 사람의 이름 자체인가요?',
+    detail: '부르는 자리에 있어도 "영희"는 사람의 이름인 명사이고, 뒤의 "야"는 부르는 뜻의 조사입니다. 이름 자체는 감탄사가 아닙니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 339, cat: 'pron', stage: 3, ask: '밑줄 친 말과 품사가 같은 것은?', text: '{그}가 우리 집에 왔다.', answer: '너',
+    options: ['너', '헌', '온갖', '무슨'],
+    hint: '"그" 뒤에 조사 "가"가 붙었어요. 이 "그"는 사람을 가리키나요, 뒤의 말을 꾸미나요?',
+    detail: '"그가"의 "그"는 조사가 붙어 사람을 가리키는 인칭 대명사입니다. 보기 가운데 대명사는 "너"이고, "헌, 온갖, 무슨"은 체언을 꾸미는 관형사입니다.',
+    edge: true, src: '기준표 2-2' },
+  { id: 340, cat: 'adv', stage: 3, ask: '"아주"가 꾸미는 말의 품사는?', text: '어젯밤에 눈이 아주 {많이} 왔다.', answer: '부사',
+    options: ['부사', '형용사' /* '많다'에서 왔다고 */, '동사', '명사'],
+    hint: '"많이"를 "많이고, 많이어"처럼 바꿀 수 있나요? "많이"가 꾸미는 말은?',
+    detail: '"많이"는 동사 "왔다"를 꾸미는 부사이고 모양이 바뀌지 않습니다. 그래서 "아주 많이"는 부사가 다른 부사를 꾸민 것입니다.',
+    edge: true, src: '기준표 2-2' },
+];
+
+// ═══════════ 4. 상태와 계산 ═══════════
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qHtml = t => esc(t).replace(/\{([^}]+)\}/g, '<u>$1</u>').replace(/\(\s+\)/g, '<span class="blank">(　　　　)</span>');
+const qPlain = t => t.replace(/[{}]/g, '');
+function comboBonus(n){ return n >= 5 ? 10 : n >= 3 ? 5 : 0; }
+function maxScoreOf(st){
+  const m = st.gates + st.items; let s = st.gates * BASE + st.items * BASE * ITEM_MUL;
+  for (let k = 1; k <= m; k++) s += comboBonus(k); return s;
+}
+const MAX_SCORE = STAGES.map(maxScoreOf);   // 단계별 만점 (게임 시작 때 한 번 계산)
+const BATTLE_MAX = MAX_SCORE.reduce((a, b) => a + b, 0) + STAGE_BONUS * STAGES.length;   // 대결 총점 만점
+const ALL_GATES = STAGES.reduce((a, s) => a + s.gates, 0);
+
+function seededRng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}let a=h>>>0;
+  return function(){a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296;};}
+function shuffle(a, rng){ a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function balancedPositions(n, rng){ const base = shuffle([0, 1, 2, 3], rng), a = []; for (let i = 0; i < n; i++) a.push(base[i % 4]); return shuffle(a, rng); }
+function buildOptions(q, pos, rng){ if (q.type === 'short') return null; const others = shuffle(q.options.filter(o => o !== q.answer), rng); others.splice(pos, 0, q.answer); return others; }
+const isShort = q => q.type === 'short';
+const maxTries = plan => (isShort(plan.q) || plan.opts.length >= 3) ? 2 : 1;   // 보기 2개 문항은 재시도 없음 (지침 3-6)
+const normAns = s => String(s).replace(/[\s'"“”‘’.,·()]/g, '');
+function checkShort(q, v){ if (/\?\s*$/.test(v)) return false; const n = normAns(v); return !!n && (q.accept || [q.answer]).some(a => normAns(a) === n); }
+// 정답 위치: 한 판의 객관식 전체(2·3·4지)를 함께 세어 1~4번에 고르게 나눈다 (지침 3-2: 한 번호 35% 이하)
+function positionPlanner(qs, rng){
+  const cnt = [0, 0, 0, 0], plan = new Map();
+  shuffle(qs.filter(q => !isShort(q)), rng).sort((a, b) => a.options.length - b.options.length).forEach(q => {
+    const k = q.options.length, lo = Math.min(...cnt.slice(0, k)), cand = [...Array(k).keys()].filter(i => cnt[i] === lo), pos = cand[Math.floor(rng() * cand.length)];
+    cnt[pos]++; plan.set(q, pos); });
+  return q => isShort(q) ? 0 : plan.get(q);
+}
+function pickPlan(st, rng){
+  const pool = QUESTIONS.filter(q => q.stage === st.no), n = st.gates + st.items, ids = pool.map(q => q.id);
+  let order;
+  if (BATTLE) order = shuffle(ids, rng);
+  else {
+    const key = 'g107bag' + st.no; let bag = [];
+    try { bag = JSON.parse(localStorage.getItem(key) || '[]').filter(id => ids.includes(id)); } catch (e) {}
+    if (bag.length < n) bag = bag.concat(shuffle(ids.filter(id => !bag.includes(id)), rng));
+    order = bag.concat(shuffle(ids.filter(id => !bag.includes(id)), rng));
+    try { localStorage.setItem(key, JSON.stringify(bag.slice(n))); } catch (e) {}
+  }
+  const byId = id => pool.find(q => q.id === id);
+  let chosen = order.slice(0, n).map(byId), rest = order.slice(n).map(byId);
+  const needEdge = Math.ceil(n * 0.2);
+  while (chosen.filter(q => q.edge).length < needEdge){
+    const ri = rest.findIndex(q => q.edge), ci = chosen.findIndex(q => !q.edge);
+    if (ri < 0 || ci < 0) break;
+    const t = chosen[ci]; chosen[ci] = rest[ri]; rest[ri] = t;
+  }
+  // 3단계: 쓰는 문제(단답형)를 한 판에 4~7개 섞는다
+  if (pool.some(isShort)){
+    const swap = (wantShort) => { const ci = chosen.findIndex(q => isShort(q) !== wantShort), cand = rest.map((q, i) => [q, i]).filter(([q]) => isShort(q) === wantShort);
+      if (ci < 0 || !cand.length) return false; const same = cand.find(([q]) => q.edge === chosen[ci].edge) || cand[0]; const tmp = chosen[ci]; chosen[ci] = same[0]; rest[same[1]] = tmp; return true; };
+    while (chosen.filter(isShort).length < 4 && swap(true));
+    while (chosen.filter(isShort).length > 7 && swap(false));
+  }
+  // 순서 섞기: 쓰는 문제가 셋 넘게 이어지지 않게
+  for (let k = 0; k < 60; k++){ chosen = shuffle(chosen, rng); let run = 0, bad = false; for (const q of chosen){ run = isShort(q) ? run + 1 : 0; if (run >= 3) bad = true; } if (!bad) break; }
+  const posOf = positionPlanner(chosen, rng);
+  const plan = chosen.map(q => ({ q, opts: buildOptions(q, posOf(q), rng) }));
+  // 두 배 별은 단계 안에서 고르게 흩어 둔다
+  const itemSegs = new Set(); const step = st.gates / st.items;
+  for (let k = 0; k < st.items; k++) itemSegs.add(Math.min(st.gates - 1, Math.floor(step * k + rng() * step)));
+  while (itemSegs.size < st.items) itemSegs.add(Math.floor(rng() * st.gates));
+  return { gates: plan.slice(0, st.gates), items: plan.slice(st.gates), reserve: shuffle(rest, rng), itemSegs };
+}
+
+let S = null;   // 한 판의 상태
+// ★ 결과 계산은 여기 한 곳 (결과 화면·오늘 나온 문제·대결 전송이 모두 이것을 쓴다)
+function calcResult(){
+  const st = STAGES[S.stage - 1], log = S.log;
+  const first = log.filter(e => e.result === 'first').length, retry = log.filter(e => e.result === 'retry').length, fail = log.filter(e => e.result === 'fail').length;
+  const judged = log.length, acc = judged ? Math.round(first / judged * 100) : 0;
+  const unanswered = st.gates - S.gatesDone;
+  const byCat = {};
+  log.forEach(e => { const c = e.q.cat; byCat[c] = byCat[c] || { n:0, ok:0 }; byCat[c].n++; if (e.result === 'first') byCat[c].ok++; });
+  return { stage:S.stage, progress:S.gatesDone, log:S.log.slice(), score:S.score, max:MAX_SCORE[S.stage - 1], first, retry, fail, judged, acc, unanswered, byCat, maxCombo:S.maxCombo,
+           sec:Math.round(((S.endAt || Date.now()) - S.startAt) / 100) / 10, cleared:S.cleared, rescues:S.rescues,
+           wrongIds:log.filter(e => e.result !== 'first').map(e => e.q.id) };
+}
+
+// ★ 대결 총점 계산도 한 곳에서 — 끝낸 단계 + 지금 하는 단계 + 완주 가산점
+function calcBattle(){
+  const done = BATTLE.stages.slice(), cur = (S && !S.finished && S.battle) ? calcResult() : null, all = cur ? done.concat(cur) : done;
+  const sum = k => all.reduce((a, x) => a + (x[k] || 0), 0);
+  const cleared = done.filter(x => x.cleared).length, stageScore = sum('score'), bonus = cleared * STAGE_BONUS, first = sum('first'), judged = sum('judged');
+  const byCat = {}; all.forEach(x => Object.entries(x.byCat).forEach(([c, v]) => { byCat[c] = byCat[c] || { n:0, ok:0 }; byCat[c].n += v.n; byCat[c].ok += v.ok; }));
+  return { total:stageScore + bonus, stageScore, bonus, cleared, first, judged, acc:judged ? Math.round(first / judged * 100) : 0,
+           retry:sum('retry'), fail:sum('fail'), maxCombo:Math.max(0, ...all.map(x => x.maxCombo || 0)), progress:sum('progress'), stage:all.length ? all[all.length - 1].stage : 1,
+           unanswered:ALL_GATES - sum('progress'), sec:Math.round(((BATTLE.endAt || Date.now()) - BATTLE.startAt) / 100) / 10, byCat,
+           per:all.map(x => ({ stage:x.stage, score:x.score, cleared:!!x.cleared && done.includes(x) })), log:all.reduce((a, x) => a.concat(x.log), []),
+           wrongIds:all.reduce((a, x) => a.concat(x.wrongIds), []) };
+}
+
+// ═══════════ 5. 화면 로직 ═══════════
+// ── 소리 (WebAudio) ──
+let AC = null;
+function tone(f, d, type, v, f2){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type || 'square'; o.frequency.setValueAtTime(f, AC.currentTime); if (f2) o.frequency.exponentialRampToValueAtTime(f2, AC.currentTime + d);
+  g.gain.setValueAtTime(v || 0.05, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); }catch(e){} }
+const SFX = { jump:() => tone(420, .14, 'square', .03, 720), coin:() => { tone(990, .07, 'square', .03); setTimeout(() => tone(1320, .1, 'square', .03), 60); },
+  ok:() => { tone(660, .1, 'triangle', .07); setTimeout(() => tone(990, .16, 'triangle', .07), 90); }, ng:() => tone(300, .3, 'sawtooth', .05, 120),
+  stomp:() => tone(200, .12, 'square', .05, 90), combo:() => [660, 880, 1100].forEach((f, i) => setTimeout(() => tone(f, .1, 'triangle', .07), i * 70)),
+  hurt:() => tone(220, .35, 'sawtooth', .06, 80), open:() => tone(300, .4, 'triangle', .05, 600), life:() => [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => tone(f, .1, 'square', .04), i * 80)) };
+
+// ── 정답 카드 ──
+let cbT = null;
+function cbShow(big, small, kind){ const c = $('cbn'); c.className = kind || 'ok'; c.querySelector('b').textContent = big; c.querySelector('span').textContent = small || '';
+  void c.offsetWidth; c.classList.add('show'); clearTimeout(cbT); cbT = setTimeout(cbHide, 1300); }
+function cbHide(){ $('cbn').classList.remove('show'); }
+
+// ── 시작 화면 ──
+$('catList').innerHTML = Object.entries(CATEGORIES).filter(([k]) => k !== 'group')
+  .map(([k, c]) => `<div class="cat"><b>${c.emoji} ${c.label}</b><div>${esc(c.desc)}</div></div>`).join('');
+$('stageBtns').innerHTML = STAGES.map(st => `<button class="stbtn battle-hide" data-st="${st.no}">▶️ ${st.no}단계 · ${st.title}<small>문 ${st.gates}개 · 두 배 별 ${st.items}개 · 만점 ${MAX_SCORE[st.no - 1]}점</small></button>`).join('');
+document.querySelectorAll('.stbtn').forEach(b => b.addEventListener('click', () => startStage(+b.dataset.st)));
+const PRIV_OFF = '🔒 <b>개인정보 보호 안내</b><br>본 게임은 별도의 서버로 데이터를 전송하거나 저장하지 않습니다. 게임 중 입력하는 이름, 활동 소감 등의 정보는 오직 사용자 기기 내부에서 리포트 이미지를 다운로드하는 용도로만 안전하게 처리됩니다.';
+const PRIV_BATTLE = '🔒 <b>개인정보 보호 안내</b><br>대결 모드에서는 반·번호·이름과 대결 기록(점수, 정답률, 걸린 시간, 틀린 문항 번호)이 담당 선생님의 스프레드시트에 전송·저장됩니다. 수집된 정보는 학습 지도 목적으로만 사용되며, 제3자에게 제공되지 않습니다.';
+function narrow(){ return window.innerWidth < 600; }
+function checkMobile(){ const n = narrow(); $('mblock').style.display = n ? 'block' : 'none'; document.querySelectorAll('.stbtn').forEach(b => b.disabled = n); }
+window.addEventListener('resize', () => { checkMobile(); fitCanvas(); });
+
+function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo(0, 0); }
+
+// ── 코스 상수 ──
+const T = 40, VW = 1280, VH = 480, ROWS = 12, GROUND_ROW = 10, BLOCK_ROW = 7;
+const GRAV = 2300, JUMP_V = 860, MAX_FALL = 950, RUN = 270, ACC = 2400, FRICTION = 2800;
+const PW = 28, PH = 46;
+const cv = $('cv'), cx = cv.getContext('2d');
+// ── 주인공: 보라라샘 (서 있는 모습, 코드로 그림) ──
+// (fx, fy) = 발바닥 가운데. pose: 'stand' | 'run' | 'jump', ph = 걸음 위상
+function drawHero(g, fx, fy, face, pose, ph){
+  g.save(); g.translate(fx, fy); g.scale(face < 0 ? -0.9 : 0.9, 0.9);
+  const sw = pose === 'run' ? Math.sin(ph) : 0, bob = pose === 'run' ? Math.abs(Math.sin(ph)) * 1.5 : 0;
+  g.translate(0, -bob);
+  const skin = '#f6d2b0', hair = '#4a3022', blue = '#9cbde6', blueDk = '#6f95c9', shoe = '#7a4a2a';
+  // 뒷머리 (어깨 아래까지)
+  g.fillStyle = hair; g.beginPath(); g.ellipse(-1, -40, 14, 17, 0, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.moveTo(-14, -42); g.quadraticCurveTo(-17, -24, -12, -20); g.lineTo(10, -20); g.quadraticCurveTo(15, -24, 12, -42); g.closePath(); g.fill();
+  // 다리 · 신발
+  const leg = (ox, a) => { g.save(); g.translate(ox, -14); g.rotate(a); g.fillStyle = skin; g.fillRect(-2.5, 0, 5, 10); g.fillStyle = '#fff'; g.fillRect(-2.5, 7, 5, 4);
+    g.fillStyle = shoe; g.beginPath(); g.ellipse(1.5, 12.5, 4.5, 2.6, 0, 0, Math.PI * 2); g.fill(); g.restore(); };
+  if (pose === 'jump'){ leg(-4, 0.35); leg(4, -0.15); } else { leg(-4, sw * 0.5); leg(4, -sw * 0.5); }
+  // 원피스 (파란 체크)
+  g.fillStyle = blue; g.beginPath(); g.moveTo(-8, -31); g.lineTo(8, -31); g.lineTo(13, -13); g.lineTo(-13, -13); g.closePath(); g.fill();
+  g.save(); g.clip(); g.strokeStyle = blueDk; g.globalAlpha = .45; g.lineWidth = 1.2;
+  for (let x = -14; x <= 14; x += 4){ g.beginPath(); g.moveTo(x, -32); g.lineTo(x, -12); g.stroke(); }
+  for (let y = -30; y <= -12; y += 4){ g.beginPath(); g.moveTo(-14, y); g.lineTo(14, y); g.stroke(); }
+  g.restore();
+  // 블라우스 소매 · 팔 · 국어책
+  g.fillStyle = '#fbf8f2'; g.beginPath(); g.arc(-9, -29, 4, 0, Math.PI * 2); g.arc(9, -29, 4, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = skin; g.lineWidth = 3.4; g.lineCap = 'round';
+  const arm = pose === 'jump' ? -0.9 : pose === 'run' ? -sw * 0.6 : 0.15;
+  g.beginPath(); g.moveTo(-10, -27); g.lineTo(-11 + Math.sin(arm) * 8, -27 + Math.cos(arm) * 8); g.stroke();
+  g.beginPath(); g.moveTo(10, -27); g.lineTo(9, -21); g.stroke();
+  g.fillStyle = '#e8873a'; g.fillRect(5, -26, 9, 11); g.fillStyle = '#c96a24'; g.fillRect(5, -26, 2, 11);
+  g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(8.5, -22, 4, 1.4);
+  // 흰 동그란 깃
+  g.fillStyle = '#fbf8f2'; g.beginPath(); g.ellipse(-3.5, -31, 4.5, 2.6, 0.2, 0, Math.PI * 2); g.ellipse(3.5, -31, 4.5, 2.6, -0.2, 0, Math.PI * 2); g.fill();
+  // 얼굴
+  g.fillStyle = skin; g.beginPath(); g.ellipse(1, -41, 9.5, 10.5, 0, 0, Math.PI * 2); g.fill();
+  // 앞머리
+  g.fillStyle = hair; g.beginPath(); g.moveTo(-9, -42); g.quadraticCurveTo(-8, -54, 3, -53); g.quadraticCurveTo(12, -52, 11, -42);
+  g.quadraticCurveTo(7, -48, 1, -47); g.quadraticCurveTo(-4, -46, -9, -42); g.closePath(); g.fill();
+  // 눈 · 볼 · 입
+  g.fillStyle = '#3a2418'; g.beginPath(); g.ellipse(-1.5, -40.5, 1.4, 1.9, 0, 0, Math.PI * 2); g.ellipse(5.5, -40.5, 1.4, 1.9, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = 'rgba(240,140,120,.55)'; g.beginPath(); g.arc(-4, -36.5, 2, 0, Math.PI * 2); g.arc(8, -36.5, 2, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = '#b5543c'; g.lineWidth = 1; g.beginPath(); g.arc(2, -36.5, 2, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+  g.restore();
+}
+
+
+const THEMES = [
+  { name:'아침 들판', sky:['#e9e2fb', '#fbfaff'], hill:'rgba(124,92,191,.13)', grass:'#6fbf73', grass2:'#5aa45e', soil:['#c99a6b', '#b5845a'], night:false },
+  { name:'노을 언덕', sky:['#ffcfb8', '#fff4ea'], hill:'rgba(214,110,90,.18)', grass:'#8cc265', grass2:'#74a84f', soil:['#c98e62', '#ad7650'], night:false },
+  { name:'초록 숲', sky:['#cdeedd', '#f5fffa'], hill:'rgba(46,155,121,.20)', grass:'#4caf50', grass2:'#3d8f40', soil:['#a9825e', '#8f6c4c'], night:false },
+  { name:'별밤', sky:['#262a5c', '#575aa3'], hill:'rgba(255,255,255,.08)', grass:'#5c9e6e', grass2:'#4a805a', soil:['#7d6a8f', '#655576'], night:true },
+];
+function buildLevel(st, plan, rng){
+  const cols = [];
+  const add = (ground = true) => { const c = new Uint8Array(ROWS); if (ground){ c[GROUND_ROW] = 1; c[GROUND_ROW + 1] = 1; } cols.push(c); return cols.length - 1; };
+  const L = { cols, blockAt:{}, gates:[], enemies:[], coins:[], items:[], flagX:0 };
+  for (let i = 0; i < 12; i++) add();
+  // 구간 모양 7가지를 셔플백으로 섞어 쓴다 (첫 구간은 쉬운 길)
+  const flat = n => { const s = cols.length; for (let k = 0; k < n; k++) add(); return s; };
+  const gap = n => { const s = cols.length; for (let k = 0; k < n; k++) add(false); return s; };
+  const coin = (c, r) => L.coins.push({ x:c * T + T / 2, y:r * T + T / 2, got:false });
+  const brickRow = (c0, n, r, withCoins) => { for (let c = c0; c < c0 + n; c++){ cols[c][r] = 2; if (withCoins) coin(c, r - 1); } };
+  const bug = (cA, cB, top) => { const c = cA + Math.floor(rng() * Math.max(1, cB - cA - 1));
+    L.enemies.push({ x:c * T + 3, y:top * T - 30, w:34, h:30, vx:(rng() < .5 ? -1 : 1) * (55 + rng() * 25), minX:cA * T, maxX:(cB + 1) * T, dead:0, gone:false }); };
+  const pipe = (c0, h) => { for (let c = c0; c < c0 + 2; c++) for (let r = GROUND_ROW - h; r < GROUND_ROW; r++) cols[c][r] = 4; coin(c0, GROUND_ROW - h - 1); coin(c0 + 1, GROUND_ROW - h - 1); };
+  let spot = null;
+  const PAT = {
+    plain(gi){ flat(4); const n = 3 + Math.floor(rng() * 2), p = flat(n + 4); brickRow(p, n, 7, true);   /* 발판 뒤 4칸은 비워 둔다 — 구덩이 앞 머리 위가 막히면 점프가 끊긴다 */ spot = [(p + n / 2) * T, 4.4 * T];
+      for (let c = p; c < p + 3; c++) coin(c, GROUND_ROW - 1);
+      if (gi > 0) gap(2); const b = flat(7); bug(b + 3, b + 6, GROUND_ROW); },
+    stairs(){ flat(3); const s = flat(13), hs = [1, 1, 2, 2, 3, 3, 3, 2, 2, 1, 1];
+      hs.forEach((h, i) => { for (let r = GROUND_ROW - h; r < GROUND_ROW; r++) cols[s + 1 + i][r] = 2; if (h === 3) coin(s + 1 + i, GROUND_ROW - 4); });
+      spot = [(s + 6.5) * T, 4.2 * T]; const b = flat(6); bug(b + 1, b + 5, GROUND_ROW); },
+    stepping(){ flat(4); gap(2); const i = gap(2); brickRow(i, 2, 8, true); gap(2); const j = gap(2); brickRow(j, 2, 7, true); gap(2);
+      spot = [(i + 1) * T, 5 * T]; const b = flat(7); bug(b + 3, b + 6, GROUND_ROW); },
+    bugs(gi){ const s = flat(16); const n = 4 + Math.floor(rng() * 2); brickRow(s + 6, n, 7, true); spot = [(s + 6 + n / 2) * T, 4.4 * T];
+      bug(s + 1, s + 15, GROUND_ROW); bug(s + 1, s + 15, GROUND_ROW); if (gi > 1) bug(s + 1, s + 15, GROUND_ROW); },
+    pipes(gi){ flat(3); const p1 = flat(2); pipe(p1, 2); const m1 = flat(4); const p2 = flat(2); pipe(p2, 3); const m2 = flat(4); const p3 = flat(2); pipe(p3, 2); flat(3);
+      spot = [(p2 + 1) * T, 4.2 * T]; bug(m1, m1 + 3, GROUND_ROW); if (gi > 0) bug(m2, m2 + 3, GROUND_ROW); },
+    bridge(gi){ flat(3); const b = gap(8); brickRow(b, 8, 8, true); /* 다리 */ spot = [(b + 4) * T, 5 * T]; if (gi > 0) bug(b, b + 7, 8); flat(4); },
+    hops(){ flat(3); for (let k = 0; k < 3; k++){ const g0 = gap(2); coin(g0, 7); coin(g0 + 1, 7); flat(2 + Math.floor(rng() * 2)); }
+      const b = flat(7); brickRow(b + 2, 3, 7, true); spot = [(b + 3.5) * T, 4.4 * T]; bug(b + 3, b + 6, GROUND_ROW); },
+  };
+  const names = Object.keys(PAT); let bag = [];
+  L.segKinds = [];
+  plan.gates.forEach((g, gi) => {
+    let kind = 'plain';
+    if (gi > 0){ if (!bag.length) bag = shuffle(names, rng); kind = bag.pop(); }
+    L.segKinds.push(kind); spot = null; PAT[kind](gi);
+    if (plan.itemSegs.has(gi) && spot){ const it = plan.items[L.items.length]; if (it) L.items.push({ x:spot[0], y:spot[1], got:false, plan:it }); }
+    // 문 구역: 길 3칸 · 블록 4개(2칸씩, 사이 1칸) · 길 2칸 · 문 · 길 2칸
+    const z0 = cols.length; for (let k = 0, n = 3 + Math.floor(rng() * 3); k < n; k++) add();
+    const gate = { idx:gi, plan:g, blocks:[], zoneX:(z0 - 2) * T, col:0, open:false, openT:0, active:false, resolved:false, tries:0 };
+    if (g.opts){
+      const k = g.opts.length;
+      for (let b = 0; b < k; b++){
+        const c = add(); add(); cols[c][BLOCK_ROW] = 3; cols[c + 1][BLOCK_ROW] = 3;
+        const blk = { col:c, label:g.opts[b], state:'idle', bump:0, gate };
+        gate.blocks.push(blk); L.blockAt[c] = blk; L.blockAt[c + 1] = blk;
+        if (b < k - 1) add();
+      }
+      for (let b = k; b < 4; b++){ add(); if (b < 3) add(); add(); }   // 블록이 적어도 문까지 거리는 같게
+    } else { gate.short = true; gate.signX = (cols.length + 4) * T; for (let k = 0; k < 11; k++) add(); }
+    add(); add(); gate.col = add(); for (let r = 0; r < GROUND_ROW; r++) cols[gate.col][r] = 5;
+    add(); add(); gate.checkX = (gate.col + 2) * T;
+    L.gates.push(gate);
+  });
+  for (let k = 0; k < 8; k++) add();
+  L.flagX = cols.length * T; for (let k = 0; k < 8; k++) add();
+  L.W = cols.length * T;
+  L.theme = THEMES[Math.floor(rng() * THEMES.length)];
+  return L;
+}
+function tileAt(c, r){ if (c < 0) return 1; if (!S || c >= S.L.cols.length || r < 0 || r >= ROWS) return 0; return S.L.cols[c][r]; }
+const solid = v => v === 1 || v === 2 || v === 3 || v === 4 || v === 5;
+
+function startStage(no){
+  if (narrow()) { checkMobile(); return; }
+  const st = STAGES[no - 1];
+  const rng = BATTLE ? seededRng('G107|' + BATTLE.code + '|' + no) : Math.random;
+  const plan = pickPlan(st, rng);
+  S = { stage:no, plan, L:null, score:0, combo:0, maxCombo:0, lives:START_LIVES, coins:0, coinLeft:0, rescues:0, log:[], gatesDone:0, starsDone:0,
+        P:{ x:3 * T, y:GROUND_ROW * T - PH, vx:0, vy:0, onGround:true, face:1, inv:0, coyote:0, buf:0 }, cam:0, checkX:3 * T,
+        modal:null, paused:false, startAt:Date.now(), endAt:0, cleared:false, finished:false, reserveIdx:0, hitPos:{}, panel:{}, flash:[] };
+  S.battle = !!BATTLE;
+  S.L = buildLevel(st, plan, rng);
+  S.hitRng = rng;
+  $('pGoal').textContent = `문법 · ${no}단계 · ${st.goal}`;
+  setPanelIdle(); updateHud(); show('play'); fitCanvas();
+  lastT = performance.now(); acc = 0;
+  if (!loopOn){ loopOn = true; requestAnimationFrame(loop); }
+}
+
+// ── 문제 영역 ──
+function stageOf(){ return STAGES[S.stage - 1]; }
+function askOf(q){ return q.ask || STAGES[q.stage - 1].prompt || ''; }
+function qBlock(q){ const a = askOf(q); return (a ? `<div class="qsub">${esc(a)}</div>` : '') + `<div class="qtext">${qHtml(q.text).replace(/ \/ /g, '<span class="sep"> │ </span>')}</div>`; }
+function gateQText(g){ return qBlock(g.plan.q); }
+function setPanelIdle(msg){
+  const left = stageOf().gates - S.gatesDone;
+  S.panel = { html:`<div class="qtop"><span class="qnum">➡️ 앞으로 가요</span></div><div class="qsub">${left ? `🔒 문이 나오면 문제가 떠요 · 남은 문 ${left}개` : '🏁 깃발까지 가면 이 단계가 끝나요'}</div>` + (msg || '') };
+  renderPanel();
+}
+function setPanelGate(g, fb){
+  const how = g.short ? '✏️ 답을 쓰고 Enter를 누르면 문이 열려요' : g.plan.opts.length === 2 ? '정답 블록을 머리로 쳐요 · 기회는 한 번' : '정답이 적힌 블록을 머리로 쳐요';
+  const box = g.short && !g.resolved ? `<div class="sa"><input id="gIn" type="text" autocomplete="off" maxlength="20" placeholder="답을 쓰세요"><button id="gGo" class="sabtn">확인</button></div>` : '';
+  S.panel = { html:`<div class="qtop"><span class="qnum">❓ 문제 ${g.idx + 1} / ${stageOf().gates}</span><span class="qsub">${how}</span></div>${gateQText(g)}${fb || ''}${box}` };
+  renderPanel();
+  if (box){ const inp = $('gIn'); inp.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); submitGateShort(g); } });
+    $('gGo').addEventListener('click', () => submitGateShort(g)); keys.clear(); inp.focus(); }
+}
+function submitGateShort(g){
+  const inp = $('gIn'); if (!inp || g.resolved || S.modal || S.finished) return;
+  const v = inp.value.trim(); if (!v){ inp.focus(); return; }
+  const q = g.plan.q; g.tries++; g.picks = (g.picks || []).concat(v);
+  if (checkShort(q, v)){
+    const res = g.tries === 1 ? 'first' : 'retry'; award('gate', res); logResult('gate', g.plan, res, g.picks);
+    openGate(g); setPanelGate(g, `<div class="fb ok">✅ 정답! <b>${esc(q.answer)}</b> <span class="det">${esc(q.detail)}</span></div>`); inp.blur();
+  } else {
+    SFX.ng(); hurt('block');
+    if (g.tries >= 2){ award('gate', 'fail'); logResult('gate', g.plan, 'fail', g.picks); openGate(g);
+      setPanelGate(g, `<div class="fb ng">❌ 정답은 <b>${esc(q.answer)}</b> <span class="det">${esc(q.detail)}</span></div>`); document.activeElement && document.activeElement.blur(); }
+    else setPanelGate(g, `<div class="fb ng">❌ "${esc(v)}"은(는) 아니에요. 한 번 더 써 보세요. <span class="hintbox">💡 ${esc(q.hint)}</span></div>`);
+  }
+}
+function renderPanel(){ $('qpanel').innerHTML = S.panel.html; }
+function updateHud(){
+  const st = stageOf();
+  $('hLife').textContent = S.lives; $('hCoin').textContent = S.coinLeft + ' / ' + COIN_LIFE; $('hCombo').textContent = S.combo; $('hStar').textContent = S.starsDone + '/' + st.items;
+  $('pRight').textContent = S.battle ? `⚔️ 문 ${S.gatesDone} / ${st.gates} · 총점 ${calcBattle().total}점` : `문 ${S.gatesDone} / ${st.gates} · ${S.score}점`;
+}
+function pulseCombo(){ const b = $('hComboBox'); b.classList.remove('pulse'); void b.offsetWidth; b.classList.add('pulse'); }
+
+// 점수 주기 — kind: gate | item | hit, result: first | retry | fail
+function award(kind, result){
+  let pts = 0;
+  if (kind === 'hit'){ S.combo = 0; }
+  else if (result === 'first'){ S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); pts = (kind === 'item' ? BASE * ITEM_MUL : BASE) + comboBonus(S.combo); }
+  else { S.combo = 0; if (result === 'retry') pts = RETRY_PT; }
+  S.score += pts;
+  if (result === 'first' && kind !== 'hit'){
+    if (S.combo >= 3 && (S.combo === 3 || S.combo % 5 === 0)){ cbShow(S.combo + '연속 정답!', '+' + pts, 'combo'); SFX.combo(); }
+    else { cbShow('정답!', '+' + pts, 'ok'); SFX.ok(); }
+    pulseCombo();
+  } else if (result === 'retry'){ cbShow('다시 풀어 맞힘', pts ? '+' + pts : '생명을 지켰어요', 'retry'); SFX.ok(); }
+  else if (result === 'first'){ cbShow('정답!', '생명을 지켰어요', 'ok'); SFX.ok(); }
+  updateHud(); battleLive();
+  return pts;
+}
+function logResult(kind, plan, result, picks){ S.log.push({ kind, q:plan.q, opts:plan.opts, result, picks }); }
+
+function onBlockHit(blk){
+  blk.bump = 0.15;
+  const g = blk.gate;
+  if (!g.active || g.resolved || blk.state !== 'idle') return;
+  g.tries++;
+  const q = g.plan.q, right = blk.label === q.answer;
+  g.picks = (g.picks || []).concat(blk.label);
+  if (right){
+    blk.state = 'right';
+    const res = g.tries === 1 ? 'first' : 'retry';
+    award('gate', res); logResult('gate', g.plan, res, g.picks);
+    setPanelGate(g, `<div class="fb ok">✅ 정답! <b>${esc(q.answer)}</b> <span class="det">${esc(q.detail)}</span></div>`);
+    openGate(g);
+  } else {
+    blk.state = 'wrong'; SFX.ng(); hurt('block');
+    if (g.tries >= maxTries(g.plan)){
+      g.blocks.forEach(b => { if (b.label === q.answer) b.state = 'reveal'; });
+      award('gate', 'fail'); logResult('gate', g.plan, 'fail', g.picks);
+      setPanelGate(g, `<div class="fb ng">❌ 정답은 <b>${esc(q.answer)}</b> <span class="det">${esc(q.detail)}</span></div>`);
+      openGate(g);
+    } else {
+      setPanelGate(g, `<div class="fb ng">❌ 틀렸어요. 다른 블록을 쳐 보세요. <span class="hintbox">💡 ${esc(q.hint)}</span></div>`);
+    }
+  }
+}
+function openGate(g){
+  g.resolved = true; g.open = true; S.gatesDone++; S.checkX = g.checkX;
+  for (let r = 0; r < GROUND_ROW; r++) S.L.cols[g.col][r] = 0;
+  setTimeout(SFX.open, 250); updateHud();
+}
+
+// 생명
+function hurt(reason){
+  if (S.P.inv > 0 && reason === 'enemy') return;
+  S.lives--; SFX.hurt(); S.P.inv = 1.4;
+  if (S.lives <= 0){ S.rescues++; S.lives = RESCUE_LIVES; cbShow('생명을 모두 잃었어요', '생명 ' + RESCUE_LIVES + '개로 다시 일어나요', 'info'); respawn(); }
+  updateHud(); battleLive();
+}
+function respawn(){ const P = S.P; P.x = S.checkX; P.y = GROUND_ROW * T - PH - 2; P.vx = 0; P.vy = 0; P.inv = 1.4; }
+
+// ── 문제 창 (부딪힘 · 두 배 별) ──
+function nextReserve(){
+  const r = S.plan.reserve[S.reserveIdx++]; if (!r) return null;
+  if (isShort(r)) return { q:r, opts:null };
+  const k = r.options.length; S.hitPos[k] = (S.hitPos[k] && S.hitPos[k].length) ? S.hitPos[k] : shuffle([...Array(k).keys()], S.hitRng);
+  return { q:r, opts:buildOptions(r, S.hitPos[k].pop(), S.hitRng) };
+}
+function openModal(kind, plan, onClose){
+  S.modal = { kind, plan, tries:0, done:false, picks:[], onClose };
+  const st = stageOf(), q = plan.q;
+  $('qm').innerHTML = `<div class="kind ${kind}">${kind === 'hit' ? '🐛 오답 벌레에 부딪혔어요! 맞히면 생명을 지켜요' : '⭐ 두 배 별! 첫 시도에 맞히면 점수가 두 배예요'}</div>
+    ${qBlock(q)}
+    ${plan.opts ? `<div class="opts" style="grid-template-columns:repeat(${plan.opts.length},1fr)">${plan.opts.map((o, i) => `<button class="opt" data-i="${i}"><span class="n">${i + 1}</span>${esc(o)}</button>`).join('')}</div>`
+      : `<div class="sa"><input id="mIn" type="text" autocomplete="off" maxlength="20" placeholder="답을 쓰고 Enter"><button id="mOk" class="sabtn">확인</button></div>`}
+    <div class="fb" id="mFb"></div><button class="go" id="mGo">계속하기 ▶ (Enter)</button>`;
+  $('qm').querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => modalPick(+b.dataset.i)));
+  if (!plan.opts){ $('mIn').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); modalShort(); } }); $('mOk').addEventListener('click', modalShort); }
+  $('mGo').addEventListener('click', closeModal);
+  $('qmodal').classList.add('on'); keys.clear();
+  if (!plan.opts) setTimeout(() => $('mIn') && $('mIn').focus(), 30);
+}
+function modalPick(i){
+  const M = S.modal; if (!M || M.done) return;
+  const btn = $('qm').querySelectorAll('.opt')[i]; if (!btn || btn.disabled) return;
+  const q = M.plan.q, label = M.plan.opts[i]; M.tries++; M.picks.push(label);
+  if (label === q.answer){
+    btn.classList.add('right'); M.done = true; M.result = M.tries === 1 ? 'first' : 'retry';
+    const pts = award(M.kind, M.result);
+    $('mFb').className = 'fb ok'; $('mFb').innerHTML = `✅ 정답!${pts ? ' +' + pts + '점' : ''} <span class="det">${esc(q.detail)}</span>`;
+  } else {
+    btn.classList.add('wrong', 'shake'); btn.disabled = true; SFX.ng();
+    if (M.tries >= maxTries(M.plan)){
+      M.done = true; M.result = 'fail';
+      $('qm').querySelectorAll('.opt').forEach((b, k) => { if (M.plan.opts[k] === q.answer) b.classList.add('right'); });
+      award(M.kind, 'fail');
+      $('mFb').className = 'fb ng'; $('mFb').innerHTML = `❌ 정답은 <b>${esc(q.answer)}</b>${M.kind === 'hit' ? ' · 생명이 1개 줄어요' : ''} <span class="det">${esc(q.detail)}</span>`;
+    } else {
+      $('mFb').className = 'fb ng'; $('mFb').innerHTML = `❌ 한 번 더 골라 보세요. <div class="hintbox">💡 ${esc(q.hint)}</div>`;
+    }
+  }
+  if (M.done){ $('qm').querySelectorAll('.opt').forEach(b => b.disabled = true); $('mGo').style.display = 'block'; $('mGo').focus(); logResult(M.kind, M.plan, M.result, M.picks); }
+}
+function modalShort(){
+  const M = S.modal; if (!M || M.done) return; const inp = $('mIn'), v = inp.value.trim(); if (!v){ inp.focus(); return; }
+  const q = M.plan.q; M.tries++; M.picks.push(v);
+  if (checkShort(q, v)){ M.done = true; M.result = M.tries === 1 ? 'first' : 'retry'; const pts = award(M.kind, M.result);
+    $('mFb').className = 'fb ok'; $('mFb').innerHTML = `✅ 정답! <b>${esc(q.answer)}</b>${pts ? ' +' + pts + '점' : ''} <span class="det">${esc(q.detail)}</span>`; }
+  else { SFX.ng(); inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400);
+    if (M.tries >= 2){ M.done = true; M.result = 'fail'; award(M.kind, 'fail');
+      $('mFb').className = 'fb ng'; $('mFb').innerHTML = `❌ 정답은 <b>${esc(q.answer)}</b>${M.kind === 'hit' ? ' · 생명이 1개 줄어요' : ''} <span class="det">${esc(q.detail)}</span>`; }
+    else { $('mFb').className = 'fb ng'; $('mFb').innerHTML = `❌ 한 번 더 써 보세요. <div class="hintbox">💡 ${esc(q.hint)}</div>`; inp.select(); } }
+  if (M.done){ inp.disabled = true; $('mOk').disabled = true; $('mGo').style.display = 'block'; $('mGo').focus(); logResult(M.kind, M.plan, M.result, M.picks); }
+}
+function closeModal(){
+  const M = S.modal; if (!M || !M.done) return;
+  $('qmodal').classList.remove('on'); S.modal = null; keys.clear(); lastT = performance.now();
+  if (M.onClose) M.onClose(M.result);
+}
+
+// ── 입력 ──
+const keys = new Set(); let jumpEdge = false;
+const GAME_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' ', 'a', 'd', 'w', 'A', 'D', 'W'];
+document.addEventListener('keydown', e => {
+  const tag = (e.target && e.target.tagName) || '';
+  if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+  if ($('stageBreak').classList.contains('on')){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); goNextStage(); } return; }
+  if (!$('play').classList.contains('on') || !S || S.finished) return;
+  if (S.modal){
+    if (!S.modal.done && /^[1-4]$/.test(e.key)){ modalPick(+e.key - 1); e.preventDefault(); return; }
+    if (S.modal.done && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight')){ closeModal(); e.preventDefault(); }
+    else if (GAME_KEYS.includes(e.key) || e.key === 'Enter') e.preventDefault();
+    return;
+  }
+  if (e.key === 'p' || e.key === 'P' || e.key === 'Escape'){ togglePause(); return; }
+  if (GAME_KEYS.includes(e.key)){ e.preventDefault(); if (!keys.has(e.key) && (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W')) jumpEdge = true; keys.add(e.key); }
+});
+document.addEventListener('keyup', e => keys.delete(e.key));
+window.addEventListener('blur', () => keys.clear());
+const held = (...k) => k.some(x => keys.has(x));
+$('bPause').addEventListener('click', e => { e.currentTarget.blur(); togglePause(); });
+function togglePause(){ if (!S || S.modal) return; S.paused = !S.paused; $('bPause').textContent = S.paused ? '▶ 이어 하기' : '⏸ 잠깐 멈춤'; keys.clear(); lastT = performance.now(); }
+$('bEnd').addEventListener('click', e => { e.currentTarget.blur(); if (!S || S.finished) return; const was = S.paused; S.paused = true;
+  if (confirm(BATTLE ? '대결을 끝낼까요? 지금까지의 총점이 기록으로 보내지고, 다시 이어 할 수 없어요.' : '게임을 끝낼까요? 지금까지 푼 문제로 결과가 나와요.')) finish(false); else { S.paused = was; lastT = performance.now(); } });
+
+// ── 물리 ──
+function step(dt){
+  const P = S.P, L = S.L;
+  const dir = (held('ArrowRight', 'd', 'D') ? 1 : 0) - (held('ArrowLeft', 'a', 'A') ? 1 : 0);
+  if (dir){ P.vx += dir * ACC * dt; P.face = dir; } else { const f = FRICTION * dt; P.vx = Math.abs(P.vx) <= f ? 0 : P.vx - Math.sign(P.vx) * f; }
+  P.vx = Math.max(-RUN, Math.min(RUN, P.vx));
+  if (jumpEdge){ P.buf = 0.12; jumpEdge = false; }
+  P.buf -= dt; P.coyote -= dt; P.inv -= dt;
+  if (P.buf > 0 && (P.onGround || P.coyote > 0)){ P.vy = -JUMP_V; P.onGround = false; P.coyote = 0; P.buf = 0; SFX.jump(); }
+  const jumpHeld = held(' ', 'ArrowUp', 'w', 'W');
+  P.vy += GRAV * dt * (P.vy < 0 && !jumpHeld ? 1.8 : 1); P.vy = Math.min(P.vy, MAX_FALL);
+  // 가로
+  P.x += P.vx * dt;
+  { const r0 = Math.floor((P.y + 1) / T), r1 = Math.floor((P.y + PH - 1) / T);
+    if (P.vx > 0){ const c = Math.floor((P.x + PW) / T); for (let r = r0; r <= r1; r++) if (solid(tileAt(c, r))){ P.x = c * T - PW - 0.01; P.vx = 0; break; } }
+    else if (P.vx < 0){ const c = Math.floor(P.x / T); for (let r = r0; r <= r1; r++) if (solid(tileAt(c, r))){ P.x = (c + 1) * T + 0.01; P.vx = 0; break; } } }
+  if (P.x < 0) P.x = 0;
+  // 세로
+  const wasGround = P.onGround; P.onGround = false;
+  P.pb = P.y + PH;   // 움직이기 전 발 위치 (밟기 판정용)
+  P.y += P.vy * dt;
+  { const c0 = Math.floor((P.x + 1) / T), c1 = Math.floor((P.x + PW - 1) / T);
+    if (P.vy > 0){ const r = Math.floor((P.y + PH) / T); for (let c = c0; c <= c1; c++) if (solid(tileAt(c, r))){ P.y = r * T - PH; P.vy = 0; P.onGround = true; break; } }
+    else if (P.vy < 0){ const r = Math.floor(P.y / T); const hit = []; for (let c = c0; c <= c1; c++) if (solid(tileAt(c, r))) hit.push(c);
+      if (hit.length){ P.y = (r + 1) * T + 0.01; P.vy = 0;
+        const cc = Math.floor((P.x + PW / 2) / T), pickC = hit.includes(cc) && tileAt(cc, r) === 3 ? cc : hit.find(c => tileAt(c, r) === 3);
+        if (pickC !== undefined && tileAt(pickC, r) === 3) onBlockHit(L.blockAt[pickC]); } } }
+  if (wasGround && !P.onGround && P.vy >= 0) P.coyote = 0.08;
+  // 문 구역에 들어오면 문제를 띄운다
+  const g = L.gates[S.gatesDone];
+  if (g && !g.active && P.x + PW > g.zoneX){ g.active = true; setPanelGate(g); }
+  if (!g && !S.idleShown){ S.idleShown = true; }
+  if (S.gatesDone && L.gates[S.gatesDone - 1].resolved && g && !g.active && S.lastPanelGate !== S.gatesDone){ S.lastPanelGate = S.gatesDone; }
+  // 동전
+  L.coins.forEach(k => { if (!k.got && Math.abs(P.x + PW / 2 - k.x) < 24 && Math.abs(P.y + PH / 2 - k.y) < 34){ k.got = true; S.coins++; S.coinLeft++; SFX.coin();
+    if (S.coinLeft >= COIN_LIFE){ S.coinLeft = 0; if (S.lives < MAX_LIVES){ S.lives++; SFX.life(); cbShow('생명 +1', '동전 ' + COIN_LIFE + '개를 모았어요', 'info'); } } updateHud(); } });
+  // 두 배 별
+  L.items.forEach(it => { if (!it.got && Math.abs(P.x + PW / 2 - it.x) < 30 && Math.abs(P.y + PH / 2 - it.y) < 40){ it.got = true; S.starsDone++; updateHud();
+    openModal('item', it.plan, () => {}); } });
+  if (S.modal) return;
+  // 오답 벌레
+  L.enemies.forEach(e => {
+    if (e.gone) return;
+    if (e.dead){ e.dead -= dt; if (e.dead <= 0) e.gone = true; return; }
+    e.x += e.vx * dt; if (e.x < e.minX){ e.x = e.minX; e.vx = Math.abs(e.vx); } if (e.x + e.w > e.maxX){ e.x = e.maxX - e.w; e.vx = -Math.abs(e.vx); }
+    if (P.x + PW > e.x && P.x < e.x + e.w && P.y + PH > e.y && P.y < e.y + e.h){
+      if (P.vy >= 0 && (P.pb <= e.y + 8 || P.y + PH - e.y < 20)){ e.dead = 0.4; P.vy = -520; SFX.stomp(); }
+      else if (P.inv <= 0){
+        e.gone = true; P.vx = -P.face * 180;
+        const pl = nextReserve();
+        if (pl){ S.combo = 0; updateHud(); openModal('hit', pl, res => { if (res === 'fail') hurt('enemy'); else S.P.inv = 1.2; }); }
+        else { S.combo = 0; hurt('enemy'); }
+      }
+    }
+  });
+  // 구덩이
+  if (P.y > VH + 80){ hurt('fall'); if (S.lives > 0) respawn(); }
+  // 깃발
+  if (P.x > L.flagX && S.gatesDone >= L.gates.length) finish(true);
+  // 카메라
+  S.cam = Math.max(0, Math.min(L.W - VW, P.x - 420));
+  L.blocksAnim = true;
+}
+
+// ── 그리기 ──
+function roundBox(x, y, w, h, r){ cx.beginPath(); cx.moveTo(x + r, y); cx.lineTo(x + w - r, y); cx.quadraticCurveTo(x + w, y, x + w, y + r); cx.lineTo(x + w, y + h - r);
+  cx.quadraticCurveTo(x + w, y + h, x + w - r, y + h); cx.lineTo(x + r, y + h); cx.quadraticCurveTo(x, y + h, x, y + h - r); cx.lineTo(x, y + r); cx.quadraticCurveTo(x, y, x + r, y); cx.closePath(); }
+const FONT = "'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo',sans-serif";
+let tNow = 0;
+function draw(){
+  const L = S.L, cam = S.cam, P = S.P;
+  const TH = L.theme;
+  const sky = cx.createLinearGradient(0, 0, 0, VH); sky.addColorStop(0, TH.sky[0]); sky.addColorStop(1, TH.sky[1]); cx.fillStyle = sky; cx.fillRect(0, 0, VW, VH);
+  // 먼 언덕 (느리게)
+  cx.fillStyle = TH.hill;
+  for (let i = -1; i < 6; i++){ const x = i * 360 - (cam * 0.25) % 360; cx.beginPath(); cx.ellipse(x + 180, 410, 240, 120, 0, Math.PI, 0); cx.fill(); }
+  if (TH.night){ cx.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 60; i++){ const x = ((i * 211.3) - cam * 0.08) % VW, y = (i * 97.7) % 260; cx.fillRect((x + VW) % VW, y, i % 5 ? 2 : 3, i % 5 ? 2 : 3); }
+    cx.fillStyle = '#fff6c9'; cx.beginPath(); cx.arc(1050, 80, 30, 0, 7); cx.fill(); cx.fillStyle = TH.sky[0]; cx.beginPath(); cx.arc(1064, 70, 26, 0, 7); cx.fill(); }
+  cx.fillStyle = TH.night ? 'rgba(255,255,255,0)' : 'rgba(255,255,255,.9)';
+  for (let i = -1; i < 5; i++){ const x = i * 420 - (cam * 0.12) % 420 + 60, y = 60 + (i % 2) * 40; cx.beginPath(); cx.ellipse(x, y, 46, 18, 0, 0, Math.PI * 2); cx.ellipse(x + 34, y - 8, 32, 16, 0, 0, Math.PI * 2); cx.fill(); }
+  cx.save(); cx.translate(-Math.round(cam), 0);
+  const c0 = Math.max(0, Math.floor(cam / T) - 1), c1 = Math.min(L.cols.length - 1, Math.ceil((cam + VW) / T) + 1);
+  for (let c = c0; c <= c1; c++){
+    if (!L.cols[c][GROUND_ROW]){ cx.fillStyle = TH.night ? 'rgba(10,8,30,.55)' : 'rgba(60,40,100,.22)'; cx.fillRect(c * T, GROUND_ROW * T + 14, T, VH); }
+    for (let r = 0; r < ROWS; r++){
+      const v = L.cols[c][r], x = c * T, y = r * T;
+      if (v === 1){ cx.fillStyle = r === GROUND_ROW ? TH.soil[0] : TH.soil[1]; cx.fillRect(x, y, T, T); if (r === GROUND_ROW){ cx.fillStyle = TH.grass; cx.fillRect(x, y, T, 9); cx.fillStyle = TH.grass2; cx.fillRect(x, y + 9, T, 3); } }
+      else if (v === 4){ const top = r === 0 || L.cols[c][r - 1] !== 4, left = c === 0 || L.cols[c - 1][r] !== 4;
+        cx.fillStyle = '#3fae5a'; cx.fillRect(x, y, T, T); cx.fillStyle = '#7bd389'; cx.fillRect(x + (left ? 6 : 0), y, 6, T);
+        if (top){ cx.fillStyle = '#2f9446'; cx.fillRect(x - (left ? 4 : 0), y, T + 4, 12); cx.fillStyle = '#7bd389'; cx.fillRect(x + (left ? 2 : 0), y + 2, 6, 8); } }
+      else if (v === 2){ cx.fillStyle = '#c9744a'; cx.fillRect(x, y, T, T); cx.strokeStyle = '#8f4a2a'; cx.lineWidth = 2; cx.strokeRect(x + 1, y + 1, T - 2, T - 2); cx.beginPath(); cx.moveTo(x, y + T / 2); cx.lineTo(x + T, y + T / 2); cx.moveTo(x + T / 2, y); cx.lineTo(x + T / 2, y + T / 2); cx.stroke(); }
+    }
+  }
+  // 문
+  L.gates.forEach(g => {
+    const x = g.col * T; if (x < cam - 80 || x > cam + VW + 80) return;
+    if (g.open){ g.openT = Math.min(1, g.openT + 0.02); }
+    const off = g.openT * GROUND_ROW * T; if (g.openT >= 1) return;
+    cx.save(); cx.beginPath(); cx.rect(x - 10, 0, T + 20, GROUND_ROW * T); cx.clip();
+    cx.fillStyle = '#5b3fa8'; cx.fillRect(x, off, T, GROUND_ROW * T);
+    cx.fillStyle = '#7c5cbf'; for (let y = off; y < GROUND_ROW * T; y += 40) cx.fillRect(x + 6, y + 6, T - 12, 28);
+    cx.fillStyle = '#ffd43b'; cx.beginPath(); cx.arc(x + T / 2, off + 7 * T, 12, 0, Math.PI * 2); cx.fill();
+    cx.fillStyle = '#5b3fa8'; cx.fillRect(x + T / 2 - 3, off + 7 * T - 4, 6, 10);
+    cx.restore();
+  });
+  // 쓰는 문제 표지판
+  L.gates.forEach(g => { if (!g.short || g.signX < cam - 200 || g.signX > cam + VW + 200) return; const x = g.signX, y = BLOCK_ROW * T - 6;
+    cx.fillStyle = '#8a5a35'; cx.fillRect(x + 66, y + 30, 8, GROUND_ROW * T - y - 30);
+    roundBox(x, y - 10, 140, 44, 8); cx.fillStyle = g.resolved ? '#d3f9d8' : '#fff3bf'; cx.fill(); cx.lineWidth = 3; cx.strokeStyle = g.resolved ? '#2b8a3e' : '#c99a06'; cx.stroke();
+    cx.fillStyle = '#3a2a00'; cx.font = `bold 18px ${FONT}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(g.resolved ? '✔ 열렸어요' : '✏️ 답 쓰기', x + 70, y + 12); });
+  // 문제 블록
+  const seen = new Set();
+  Object.values(L.blockAt).forEach(b => {
+    if (seen.has(b)) return; seen.add(b);
+    const x = b.col * T; if (x < cam - 100 || x > cam + VW + 20) return;
+    if (b.bump > 0) b.bump -= 1 / 60;
+    const y = BLOCK_ROW * T - (b.bump > 0 ? Math.sin(b.bump / 0.15 * Math.PI) * 10 : 0), w = 2 * T, h = T;
+    const g = b.gate, live = g.active && !g.resolved;
+    let fill = '#f4c542', edge = '#b8860b', txt = '#3a2a00';
+    if (b.state === 'wrong'){ fill = '#c7c7c7'; edge = '#8d8d8d'; txt = '#777'; }
+    else if (b.state === 'right'){ fill = '#51cf66'; edge = '#2b8a3e'; txt = '#fff'; }
+    else if (b.state === 'reveal'){ fill = '#d3f9d8'; edge = '#2b8a3e'; txt = '#1d6b30'; }
+    else if (g.resolved){ fill = '#e8dcb5'; edge = '#c2ae74'; txt = '#8a7a4a'; }
+    if (live && b.state === 'idle'){ cx.shadowColor = 'rgba(244,197,66,.8)'; cx.shadowBlur = 10 + 6 * Math.sin(tNow * 5); }
+    roundBox(x + 2, y + 1, w - 4, h - 2, 7); cx.fillStyle = fill; cx.fill(); cx.shadowBlur = 0; cx.lineWidth = 3; cx.strokeStyle = edge; cx.stroke();
+    cx.fillStyle = txt; cx.font = `bold 19px ${FONT}`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(b.label, x + w / 2, y + h / 2 + 1);
+    if (b.state === 'wrong'){ cx.strokeStyle = '#d63c3c'; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(x + 12, y + 8); cx.lineTo(x + w - 12, y + h - 8); cx.moveTo(x + w - 12, y + 8); cx.lineTo(x + 12, y + h - 8); cx.stroke(); }
+  });
+  // 동전
+  L.coins.forEach(k => { if (k.got || k.x < cam - 20 || k.x > cam + VW + 20) return; const s = Math.abs(Math.cos(tNow * 3 + k.x)); cx.fillStyle = '#f6c90e'; cx.beginPath(); cx.ellipse(k.x, k.y, 4 + 7 * s, 11, 0, 0, Math.PI * 2); cx.fill(); cx.strokeStyle = '#c99a06'; cx.lineWidth = 2; cx.stroke(); });
+  // 두 배 별
+  L.items.forEach(it => { if (it.got) return; const y = it.y + Math.sin(tNow * 3) * 5; star(it.x, y, 18, 8); cx.fillStyle = L.theme.night ? '#fff6c9' : '#3C3489'; cx.font = `bold 15px ${FONT}`; cx.textAlign = 'center'; cx.fillText('×2', it.x, y + 32); });
+  // 오답 벌레
+  L.enemies.forEach(e => { if (e.gone) return; const sq = e.dead ? 0.35 : 1, h = e.h * sq, y = e.y + e.h - h;
+    cx.fillStyle = '#e8590c'; roundBox(e.x, y, e.w, h, 12); cx.fill(); cx.fillStyle = '#ffe8cc'; roundBox(e.x + 5, y + h - 9, e.w - 10, 6, 3); cx.fill();
+    if (!e.dead){ const ex = e.vx > 0 ? 6 : -2; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(e.x + 11 + ex, y + 11, 5, 0, 7); cx.arc(e.x + 23 + ex, y + 11, 5, 0, 7); cx.fill();
+      cx.fillStyle = '#222'; cx.beginPath(); cx.arc(e.x + 12 + ex, y + 12, 2.4, 0, 7); cx.arc(e.x + 24 + ex, y + 12, 2.4, 0, 7); cx.fill(); } });
+  // 깃발
+  { const x = L.flagX; cx.fillStyle = '#888'; cx.fillRect(x, 2 * T, 6, 8 * T); cx.fillStyle = '#7C5CBF'; cx.beginPath(); cx.moveTo(x + 6, 2 * T + 4); cx.lineTo(x + 70, 2 * T + 30); cx.lineTo(x + 6, 2 * T + 56); cx.fill();
+    cx.fillStyle = '#ffd43b'; cx.beginPath(); cx.arc(x + 3, 2 * T, 9, 0, 7); cx.fill(); }
+  // 주인공
+  if (!(P.inv > 0 && Math.floor(tNow * 12) % 2)){
+    const pose = !P.onGround ? 'jump' : Math.abs(P.vx) > 20 ? 'run' : 'stand';
+    drawHero(cx, P.x + PW / 2, P.y + PH, P.face, pose, P.x / 9);
+  }
+  cx.restore();
+  if (S.paused){ cx.fillStyle = 'rgba(40,30,80,.35)'; cx.fillRect(0, 0, VW, VH); cx.fillStyle = '#fff'; cx.font = `bold 40px ${FONT}`; cx.textAlign = 'center'; cx.fillText('⏸ 잠깐 멈춤 · P 또는 버튼으로 이어 하기', VW / 2, VH / 2); }
+}
+function star(x, y, R, r){ cx.beginPath(); for (let i = 0; i < 10; i++){ const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; cx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  cx.closePath(); cx.fillStyle = '#ffd43b'; cx.fill(); cx.strokeStyle = '#e0a800'; cx.lineWidth = 2; cx.stroke(); }
+
+let lastT = 0, acc = 0, loopOn = false;
+function loop(now){
+  if (!$('play').classList.contains('on') || !S || S.finished){ loopOn = false; return; }
+  const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; tNow = now / 1000;
+  if (!S.paused && !S.modal && !document.hidden){ acc += dt; while (acc >= 1 / 120){ step(1 / 120); acc -= 1 / 120; if (S.modal || S.finished) { acc = 0; break; } } }
+  if (S && !S.finished) draw();
+  requestAnimationFrame(loop);
+}
+function fitCanvas(){
+  if (!$('play').classList.contains('on')) return;
+  const box = $('stageBox'), top = box.getBoundingClientRect().top + window.scrollY;
+  const availH = window.innerHeight - (top - window.scrollY) - 16;
+  const w = Math.min(box.parentElement.clientWidth, Math.max(480, availH) * VW / VH);
+  cv.style.width = w + 'px';
+}
+
+// ── 끝 ──
+function finish(cleared){
+  if (S.finished) return;
+  S.finished = true; S.cleared = cleared; S.endAt = Date.now(); cbHide(); keys.clear();
+  $('qmodal').classList.remove('on');
+  if (BATTLE){
+    BATTLE.stages.push(calcResult());
+    if (cleared && S.stage < STAGES.length){ stageBreak(); return; }
+    BATTLE.endAt = Date.now();
+  }
+  renderResult();
+  show('done');
+  if (BATTLE) sendBattle();
+}
+// 대결: 단계 사이 쉬는 화면 (완주 가산점 안내 → 다음 단계)
+let breakT = null;
+function stageBreak(){
+  const B = calcBattle(), just = BATTLE.stages[BATTLE.stages.length - 1], next = just.stage + 1;
+  SFX.life();
+  $('sbTitle').textContent = `🏁 ${just.stage}단계 완주!`;
+  $('sbBody').innerHTML = `단계 점수 <b>${just.score}점</b> + 완주 가산점 <b>${STAGE_BONUS}점</b><br>지금 총점 <b class="big">${B.total}점</b>`;
+  $('sbNext').textContent = `▶ ${next}단계 · ${STAGES[next - 1].title} 시작 (Enter)`;
+  $('stageBreak').classList.add('on'); battleLiveNow();
+  clearTimeout(breakT); breakT = setTimeout(goNextStage, 8000);
+}
+function goNextStage(){
+  if (!$('stageBreak').classList.contains('on')) return;
+  clearTimeout(breakT); $('stageBreak').classList.remove('on');
+  startStage(BATTLE.stages[BATTLE.stages.length - 1].stage + 1); battleLiveNow();
+}
+function renderResult(){
+  const st = stageOf();
+  let R = calcResult();
+  if (BATTLE){ const B = calcBattle(); R = Object.assign({}, R, { score:B.total, max:BATTLE_MAX, first:B.first, retry:B.retry, fail:B.fail, judged:B.judged, acc:B.acc, unanswered:B.unanswered,
+    byCat:B.byCat, maxCombo:B.maxCombo, sec:B.sec, cleared:B.cleared === STAGES.length }); }
+  $('rTitle').textContent = BATTLE ? (R.cleared ? '🏁 모든 단계 완주!' : '여기까지 풀었어요') : (R.cleared ? `🏁 ${st.no}단계 완주!` : '여기까지 풀었어요');
+  $('rGrid').innerHTML = [['🏆 점수', `${R.score} / ${R.max}`], ['🎯 정답률', R.judged ? R.acc + '%' : '–'], ['🔥 최고 연속', R.maxCombo], ['⏱ 걸린 시간', fmtSec(R.sec)]]
+    .map(([a, b]) => `<div class="rc"><span>${a}</span><b>${b}</b></div>`).join('');
+  $('rBreak').textContent = R.judged ? `첫 시도 정답 ${R.first} · 다시 풀어 맞힘 ${R.retry} · 못 맞힘 ${R.fail} · 미응답 ${R.unanswered}` + (R.rescues ? ` · 다시 일어남 ${R.rescues}번` : '') : '';
+  $('rVerdict').textContent = verdict(R);
+  $('rCats').innerHTML = catReport(R);
+  const hasNext = S.stage < STAGES.length;
+  $('bNext').style.display = hasNext ? '' : 'none'; $('bAgain').className = hasNext ? 'btn sec battle-hide' : 'btn battle-hide';
+  $('privDone').innerHTML = BATTLE ? PRIV_BATTLE : PRIV_OFF;
+}
+function fmtSec(s){ const m = Math.floor(s / 60), r = Math.round(s - m * 60); return m + '분 ' + r + '초'; }
+function verdict(R){
+  if (!R.judged) return '풀어 본 문제가 없어요';
+  const pre = R.unanswered > 0 ? `끝까지 풀지 않았어요 (${R.unanswered}문항 남음) · ` : '';
+  if (!R.cleared) return pre + (R.acc >= 70 ? '잘하고 있어요! 남은 문제까지 풀며 좀 더 연습해 보면 어떨까요?' : '좀 더 연습해 보면 어떨까요? 남은 문제까지 풀어 보면 감이 잡혀요.');
+  return R.acc >= 95 ? '완벽해요!' : R.acc >= 85 ? '아주 잘했어요' : R.acc >= 70 ? '잘하고 있어요' : R.acc >= 50 ? '기본은 잡혔어요' : '다시 한 번 도전해요';
+}
+function catReport(R){
+  if (!R.judged) return '<h3>🗂️ 유형별 결과</h3>풀어 본 문제가 없어요';
+  const ents = Object.entries(R.byCat).filter(([, v]) => v.n >= 2);
+  const good = ents.filter(([, v]) => v.ok === v.n).map(([k, v]) => `${CATEGORIES[k].emoji} ${CATEGORIES[k].label} ${v.ok}/${v.n}`);
+  const weak = ents.filter(([, v]) => v.ok < v.n).sort((a, b) => (b[1].n - b[1].ok) - (a[1].n - a[1].ok) || a[1].ok / a[1].n - b[1].ok / b[1].n || b[1].n - a[1].n)[0];
+  let weakTxt;
+  if (ents.length >= 2 && ents.every(([, v]) => v.ok / v.n < 0.5)) weakTxt = '품사 구분 자체를 다시 익힐 단계예요. 시작 화면의 품사 설명을 먼저 읽어 보세요';
+  else if (weak) weakTxt = `${CATEGORIES[weak[0]].emoji} ${CATEGORIES[weak[0]].label} ${weak[1].ok}/${weak[1].n} — ${CATEGORIES[weak[0]].tip}`;
+  else if (R.first < R.judged) weakTxt = '뚜렷하게 약한 유형은 없어요. 틀린 문제는 "오늘 나온 문제"의 해설을 확인해 보세요';
+  else weakTxt = !R.cleared ? '남은 문제를 마저 풀어 보세요.' : (S.stage < STAGES.length ? '약점이 보이지 않아요. 다음 단계에 도전해 보세요' : '약점이 보이지 않아요. 다른 단계에도 도전해 보세요');
+  return `<h3>🗂️ 유형별 결과</h3><div><b>👍 잘하는 유형</b> ${good.length ? good.join(' · ') : '–'}</div><div style="margin-top:6px"><b>📌 보완이 필요한 유형</b> ${esc(weakTxt)}</div>`;
+}
+$('bReview').addEventListener('click', () => {
+  const mark = { first:'✅ 첫 시도 정답', retry:'🔁 다시 풀어 맞힘', fail:'❌ 못 맞힘' }, kind = { gate:'🔒 문', item:'⭐ 두 배 별', hit:'🐛 부딪힘' };
+  const LOG = BATTLE ? calcBattle().log : S.log;
+  $('reviewList').innerHTML = LOG.length ? LOG.map(e => `<div class="ritem"><div><b>${kind[e.kind]}</b> · ${CATEGORIES[e.q.cat].emoji} ${CATEGORIES[e.q.cat].label} · ${mark[e.result]}</div>
+    <div>${askOf(e.q) ? esc(askOf(e.q)) + ' ' : ''}${qHtml(e.q.text)}</div><div class="a">정답: ${esc(e.q.answer)}${e.result !== 'first' ? ` <span style="color:#c62828;font-weight:500">(${isShort(e.q) ? '쓴 답' : '고른 답'}: ${esc(e.picks.join(', '))})</span>` : ''}</div><div class="d">${esc(e.q.detail)}</div></div>`).join('')
+    : '<p>풀어 본 문제가 없어요</p>';
+  $('review').classList.add('on');
+});
+$('bNext').addEventListener('click', () => startStage(S.stage + 1));
+$('bAgain').addEventListener('click', () => startStage(S.stage));
+$('bHome').addEventListener('click', () => show('intro'));
+
+// ── 교사용 학습 데이터 목록 (크레딧의 '최종 수정' 글자) ──
+$('lastMod').style.cursor = 'default';
+$('lastMod').addEventListener('click', () => {
+  const rows = QUESTIONS.map(q => `<tr><td>${q.stage}</td><td>${q.id}</td><td>${CATEGORIES[q.cat].label}</td><td>${q.edge ? '경계' : ''}</td><td>${esc((q.ask ? q.ask + ' ' : '') + qPlain(q.text))}</td><td style="color:#d00;font-weight:bold">${esc(q.answer)}</td><td>${q.options ? esc(q.options.filter(o => o !== q.answer).join(', ')) : '단답형 · 인정: ' + esc((q.accept || [q.answer]).join(', '))}</td><td>${esc(q.detail)}</td><td>${esc(q.hint)}</td></tr>`).join('');
+  const cnt = {}; QUESTIONS.forEach(q => { const k = q.stage + '|' + CATEGORIES[q.cat].label; cnt[k] = (cnt[k] || 0) + 1; });
+  const sum = Object.entries(cnt).map(([k, n]) => `<tr><td>${k.split('|')[0]}</td><td>${k.split('|')[1]}</td><td>${n}</td></tr>`).join('');
+  const html = `<html><head><meta charset="UTF-8"></head><body><table border="1"><tr><th>단계</th><th>id</th><th>유형</th><th>경계</th><th>문제</th><th>정답</th><th>오답 보기</th><th>해설</th><th>힌트</th></tr>${rows}</table><br>
+    <table border="1"><tr><th>단계</th><th>유형</th><th>문항 수</th></tr>${sum}</table><br>
+    <table><tr><td>성취기준 [9국04-03](2022) 품사의 종류와 특성을 이해하고 국어 자료를 분석한다.</td></tr><tr><td>배점: 문 첫 시도 ${BASE}점 · 두 배 별 첫 시도 ${BASE * ITEM_MUL}점 · 다시 풀어 맞힘 ${RETRY_PT}점 · 연속 3~4번째 +5, 5번째부터 +10 · 만점 ${STAGES.map((s, i) => s.no + '단계 ' + MAX_SCORE[i] + '점').join(' / ')}</td></tr>
+    <tr><td>총문항 ${QUESTIONS.length}개 · 제작 보라라샘 · 전주서신중학교 교사 · siaawase@gmail.com</td></tr></table></body></html>`;
+  const d = new Date(), ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + html], { type:'application/vnd.ms-excel' })); a.download = `G107_품사점프_학습데이터목록_${ymd}.xls`; a.click();
+});
+
+// ═══════════ 6. 대결 모드 (공용 대결 기록 웹앱) ═══════════
+const BATTLE = (() => { const code = (params.get('battle') || '').trim(); if (!code || !/^[0-9A-Za-z가-힣_-]{1,20}$/.test(code)) return null;
+  return { code, stages:[], cls:'', no:'', name:'' }; })();
+function battlePost(body){ if (!BATTLE_URL) return Promise.resolve({ status:'nourl' });
+  return fetch(BATTLE_URL, { method:'POST', headers:{ 'Content-Type':'text/plain' }, body:JSON.stringify(Object.assign({ game:GAME_CONFIG.gameCode }, body)) }).then(r => r.json()).catch(() => ({ status:'error' })); }
+if (BATTLE){
+  document.body.classList.add('battle');
+  $('battleInfo').innerHTML = `대결 번호 <b>${esc(BATTLE.code)}</b> · <b>1단계 → 2단계 → 3단계</b>를 이어서 달려요<br>선생님이 시작하면 모두 <b>같은 코스, 같은 문제</b>를 풀어요.<br><b>기록 = 총점</b> (단계 점수 + 단계마다 완주 가산점 ${STAGE_BONUS}점 · 만점 ${BATTLE_MAX}점)<br>총점이 같으면 정답률 → 빨리 끝낸 순서예요`;
+  $('battleOverlay').style.display = 'flex';
+  ['bCls', 'bNo', 'bName'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') battleStart(); }));
+  $('bStart').addEventListener('click', battleStart); $('bEdit').addEventListener('click', battleEdit);
+}
+$('privIntro').innerHTML = BATTLE ? PRIV_BATTLE : PRIV_OFF;
+function battleStart(){
+  if ($('battleOverlay').style.display === 'none' || BATTLE.waiting) return;
+  const cls = $('bCls').value.trim(), no = $('bNo').value.trim(), name = $('bName').value.trim(), msg = $('bMsg');
+  if (!/^\d{1,2}$/.test(cls) || +cls < 1){ msg.textContent = '반을 숫자로 입력하세요.'; return; }
+  if (!/^\d{1,2}$/.test(no) || +no < 1){ msg.textContent = '번호를 숫자로 입력하세요.'; return; }
+  if (!name){ msg.textContent = '이름을 입력하세요.'; return; }
+  if (narrow()){ msg.textContent = '노트북에서 열어 주세요.'; return; }
+  BATTLE.cls = String(+cls); BATTLE.no = String(+no); BATTLE.name = name; msg.textContent = '';
+  if (!BATTLE_URL){ battleBegin(0); return; }
+  $('bForm').style.display = 'none'; $('bWait').style.display = 'block'; $('bWho').textContent = `${BATTLE.cls}반 ${BATTLE.no}번 ${BATTLE.name}`;
+  BATTLE.waiting = true; battlePoll();
+}
+function battlePoll(){
+  if (!BATTLE.waiting) return;
+  fetch(BATTLE_URL + '?action=state&game=' + GAME_CONFIG.gameCode + '&battle=' + encodeURIComponent(BATTLE.code) + '&t=' + Date.now()).then(r => r.json()).then(d => {
+    if (!BATTLE.waiting) return;
+    if (d.status === 'ok' && d.open && d.roundAt){ battleBegin(d.roundAt); return; }
+    $('bWaitMsg').textContent = '화면을 닫지 말고 기다려 주세요.'; BATTLE.pollT = setTimeout(battlePoll, 3000 + Math.random() * 1500);
+  }).catch(() => { if (!BATTLE.waiting) return; $('bWaitMsg').textContent = '연결을 확인하고 있어요…'; BATTLE.pollT = setTimeout(battlePoll, 4000); });
+}
+function battleEdit(){ BATTLE.waiting = false; clearTimeout(BATTLE.pollT); $('bWait').style.display = 'none'; $('bForm').style.display = 'block'; $('bName').focus(); }
+function battleBegin(round){
+  BATTLE.waiting = false; clearTimeout(BATTLE.pollT); BATTLE.round = round; BATTLE.res = null; BATTLE.sending = false;
+  BATTLE.stages = []; BATTLE.startAt = Date.now(); BATTLE.endAt = 0;
+  $('battleOverlay').style.display = 'none';
+  startStage(1);
+  battlePost({ action:'start', battle:BATTLE.code, round, stage:1, cls:BATTLE.cls, no:BATTLE.no, name:BATTLE.name, total:ALL_GATES, max:BATTLE_MAX });
+}
+let liveT = null, liveAt = 0;
+function livePayload(){ const B = calcBattle();
+  return { action:'live', battle:BATTLE.code, round:BATTLE.round, cls:BATTLE.cls, no:BATTLE.no, name:BATTLE.name, score:B.total, stage:B.stage, cleared:B.cleared,
+           progress:B.progress, total:ALL_GATES, max:BATTLE_MAX, first:B.first, judged:B.judged, combo:S ? S.combo : 0, sec:B.sec }; }
+function battleLive(){
+  if (!BATTLE || !BATTLE_URL || !BATTLE.name || BATTLE.endAt || liveT) return;
+  liveT = setTimeout(() => { liveT = null; if (BATTLE.endAt) return; liveAt = Date.now(); battlePost(livePayload()); }, Math.max(0, liveAt + 6000 - Date.now()));
+}
+function battleLiveNow(){ if (!BATTLE || !BATTLE_URL || !BATTLE.name || BATTLE.endAt) return; clearTimeout(liveT); liveT = null; liveAt = Date.now(); battlePost(livePayload()); }
+function sendBattle(){
+  const B = calcBattle(), box = $('battleBox'), allDone = B.cleared === STAGES.length;
+  const per = STAGES.map(st => { const x = B.per.find(p => p.stage === st.no); return !x ? `${st.no}단계 –` : `${st.no}단계 ${x.score}점${x.cleared ? ` + ${STAGE_BONUS}` : ' (중간 종료)'}`; }).join(' · ');
+  box.innerHTML = `<div class="battle-rec">⚔️ 대결 총점<br><b>${B.total}점</b> <span class="sub">/ ${BATTLE_MAX}점</span><br><span class="sub">${per}</span><br><span class="sub">정답률 ${B.judged ? B.acc + '%' : '–'} · 걸린 시간 ${fmtSec(B.sec)} · 최고 연속 ${B.maxCombo}${allDone ? '' : ' · 끝까지 가지 않았어요'}</span><div class="sub" id="bSt" style="margin-top:6px">${BATTLE_URL ? '기록 보내는 중…' : ''}</div></div>`;
+  if (!BATTLE_URL) return;
+  if (BATTLE.res){ showBattleStatus(BATTLE.res); return; }
+  if (BATTLE.sending) return; BATTLE.sending = true;
+  battlePost({ action:'result', battle:BATTLE.code, round:BATTLE.round, stage:B.stage, cleared:B.cleared, cls:BATTLE.cls, no:BATTLE.no, name:BATTLE.name,
+    score:B.total, max:BATTLE_MAX, acc:B.acc, first:B.first, retry:B.retry, fail:B.fail, judged:B.judged, unanswered:B.unanswered, maxCombo:B.maxCombo,
+    sec:B.sec, done:allDone, progress:B.progress, total:ALL_GATES, detail:per, wrongIds:B.wrongIds.join(',') }).then(res => {
+      BATTLE.sending = false; if (res.status === 'ok') BATTLE.res = res; showBattleStatus(res); });
+}
+function showBattleStatus(res){
+  const st = $('bSt'); if (!st) return;
+  if (res.status === 'ok'){ st.style.color = '#2e7d32'; st.innerHTML = (res.counted ? '✅ 기록이 선생님께 전송됐어요.' : '✅ 전송됐어요. 한 판에서는 처음 기록만 순위에 들어가요.') +
+    ` <a href="${DASH_PAGE}?battle=${encodeURIComponent(BATTLE.code)}" target="_blank" rel="noopener" style="margin-left:6px;color:#5a3fb0;font-weight:700">🏆 순위판 보기</a>`; }
+  else { st.style.color = '#c62828'; st.innerHTML = '❌ 전송 실패 <button id="bResend" style="margin-left:8px;padding:4px 12px;border:1px solid #c62828;border-radius:6px;background:#fff;color:#c62828;cursor:pointer;font-size:12px">다시 보내기</button>';
+    $('bResend').addEventListener('click', sendBattle); }
+}
+
+checkMobile();
+</script>
+</body>
+</html>
