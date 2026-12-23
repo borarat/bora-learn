@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 가변어·불변어 스네이크 대결 순위판 (2026.12.24 00:10)
+<!-- 가변어·불변어 스네이크 대결 순위판 (2026.12.24 00:25)
      주소: 가변어_불변어_스네이크_대결순위.html?battle=대결번호   (선택: &mask=1 이름 가운데 글자 가리기)
      [▶ 대결 시작]을 누르면 먹을 목표·속도·시간을 고르는 창이 뜬다. 고른 것은 '0반 0번' 참가자 자리에 적어 학생 화면에 전달한다
      공용 대결 기록 웹앱(game=G109)에서 5초마다 순위를 읽는다. 품사 두더지 대결 순위판을 바탕으로 만듦(청록 톤) -->
@@ -174,6 +174,7 @@ const TIMES = [60, 120, 180];
 
 let pickM = 'var', pickS = 2, pickT = 120, sentMode = null;   // sentMode = 이 창에서 연 판의 목표(전달이 안 됐으면 다시 보낸다)
 try { const a = (localStorage.getItem('snakeMode') || '').split('|'); if (MISSIONS.some(m => m.id === a[0]) && SPEEDS[a[1]-1] && TIMES.includes(+a[2])) { pickM = a[0]; pickS = +a[1]; pickT = +a[2]; } } catch (e) {}
+const isDq = o => !!o.dq || o.max < 0;   // 실격: 게임이 '만점' 칸에 -1을 적어 보낸다
 const isMode = o => String(o.cls) === '0' && String(o.no) === '0';
 function modeOf(d){ const p = d && (d.people || []).find(isMode); if (!p) return null; const a = String(p.name).split('|'), M = MISSIONS.find(m => m.id === a[0]); return M && SPEEDS[a[1]-1] ? { M, sp:SPEEDS[a[1]-1], sec:+a[2] } : null; }
 function drawPick(){
@@ -186,7 +187,7 @@ const params = new URLSearchParams(location.search);
 const CODE = (params.get('battle') || '').trim();
 let MASK = params.get('mask') === '1';
 let CLS = 'all';           // 반 고르기
-let data = null, seenDone = null, lastOk = 0, loading = false, toastT = null, clockOff = 0;
+let data = null, seenDq = null, seenDone = null, lastOk = 0, loading = false, toastT = null, clockOff = 0;
 let freshKeys = new Set(), prevW = {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -236,9 +237,9 @@ async function load(){
 
 // 순위 = 점수 → 정답률. 하는 중인 학생도 지금 점수로 바로 순위에 든다
 function ordered(list){
-  return list.slice().sort((a, b) => (b.score || 0) - (a.score || 0) || accOf(b) - accOf(a) || (a.startAt || 0) - (b.startAt || 0));
+  return list.slice().sort((a, b) => isDq(a) - isDq(b) || (b.score || 0) - (a.score || 0) || accOf(b) - accOf(a) || (a.startAt || 0) - (b.startAt || 0));
 }
-function stageTxt(o){ return o.state === 'done' ? '⏰ 끝까지 함' : o.state === 'gave' ? '🏳️ 중간에 끝냄' : '🐍 낱말 먹는 중'; }
+function stageTxt(o){ return isDq(o) ? '🚫 실격 (화면 이탈)' : o.state === 'done' ? '⏰ 끝까지 함' : o.state === 'gave' ? '🏳️ 중간에 끝냄' : '🐍 낱말 먹는 중'; }
 
 // 새로 완주한 사람 알림 (처음 불러올 때는 알리지 않음)
 function announce(d){
@@ -253,6 +254,9 @@ function announce(d){
       toast(`🐍 ${x.r.cls}반 ${shown(x.r.name)} 끝! ${x.r.score}점 · ${x.rank}위` + (news.length > 1 ? ` 외 ${news.length - 1}명` : ''));
     }
   }
+  const dqs = list.filter(isDq);
+  if (seenDq) { const nd = dqs.filter(o => !seenDq.has(keyOf(o))); if (nd.length) toast(`🚫 ${nd[0].cls}반 ${shown(nd[0].name)} 실격 · 화면 이탈` + (nd.length > 1 ? ` 외 ${nd.length - 1}명` : '')); }
+  seenDq = new Set(dqs.map(keyOf));
   seenDone = new Set(done.map(keyOf));
 }
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 4000); }
@@ -306,9 +310,9 @@ function render(){
   } else if (!list.length) {
     h += `<div class="empty-msg">🏁 판이 열렸어요<small>학생들이 참가하면 여기에 바로 나타나요</small></div>`;
   } else {
-    const medal = ['🥇', '🥈', '🥉'], order = [1, 0, 2];
+    const medal = ['🥇', '🥈', '🥉'], order = [1, 0, 2], ranked = list.filter(o => !isDq(o));   // 실격은 시상대에 올리지 않고 목록 끝에
     h += `<div class="podium">` + order.map(i => {
-      const r = list[i];
+      const r = ranked[i];
       if (!r) return `<div class="pcard r${i + 1} empty"><div class="medal">${medal[i]}</div><div class="pwho">${i + 1}위 자리 비어 있음</div></div>`;
       const k = keyOf(r);
       const body = `<div class="prec num">${r.score || 0}<small style="font-size:.5em">점</small></div>
@@ -320,13 +324,13 @@ function render(){
         <div class="pname">${esc(shown(r.name))}</div>
         <div class="pwho">${esc(r.cls)}반 ${esc(r.no)}번</div>${body}</div>`;
     }).join('') + `</div>`;
-    const rest = list.slice(3);
+    const rest = ranked.slice(3).concat(list.filter(isDq));
     if (rest.length) {
       h += `<div class="list">` + rest.map((r, k) => {
         const key = keyOf(r);
-        const right = `<b class="num" ${r.state === 'gave' ? 'style="color:#999"' : ''}>${r.score || 0}점</b><span class="num">${r.state === 'gave' ? '🏳️ 중간에 끝냄 · ' : r.state === 'done' ? '⏰ 끝 · ' : ''}한 번에 맞힘 ${r.first || 0} · 정답률 ${accOf(r)}%${combo(r)}</span>`;
+        const right = `<b class="num" ${r.state === 'gave' ? 'style="color:#999"' : ''}>${r.score || 0}점</b><span class="num">${isDq(r) ? '🚫 실격 (화면 이탈) · ' : r.state === 'gave' ? '🏳️ 중간에 끝냄 · ' : r.state === 'done' ? '⏰ 끝 · ' : ''}한 번에 맞힘 ${r.first || 0} · 정답률 ${accOf(r)}%${combo(r)}</span>`;
         return `<div class="row ${r.state === 'gave' ? 'gave' : ''} ${freshKeys.has(key) ? 'fresh' : ''}">
-          <div class="rk num">${k + 4}</div>
+          <div class="rk num">${isDq(r) ? "🚫" : k + 4}</div>
           <div class="rmid"><div class="rn">${esc(shown(r.name))}<small>${esc(r.cls)}반 ${esc(r.no)}번</small></div>
             ${r.state === 'play' ? `<div class="bar"><i data-k="${key}" data-w="${pct(r, all)}"></i></div>` : ''}</div>
           <div class="rr">${right}</div></div>`;
@@ -378,7 +382,7 @@ async function sendAct(){
       if (pending === 'go') await openMode();
       try { sessionStorage.setItem('battlePin', pin); } catch (e) {}
       const k = pending; closeModal();
-      if (k === 'go') { seenDone = null; prevW = {}; if (data) data.people = []; toast('▶ ' + MISSIONS.find(m => m.id === pickM).name + ' 시작!'); }
+      if (k === 'go') { seenDone = null; seenDq = null; prevW = {}; if (data) data.people = []; toast('▶ ' + MISSIONS.find(m => m.id === pickM).name + ' 시작!'); }
       else toast('■ 마감했어요');
       if (data){ data.open = k === 'go'; if (k === 'go'){ data.roundAt = sentMode ? sentMode.round : Date.now() + clockOff; data.mode = { M:MISSIONS.find(m => m.id === pickM), sp:SPEEDS[pickS-1], sec:pickT }; } } render(); load();
     } else {

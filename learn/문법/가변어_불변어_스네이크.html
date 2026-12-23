@@ -316,6 +316,7 @@ body:not(.battle) .only-battle{display:none!important;}
 .wItem .row1{margin-bottom:3px;}
 .m3block{display:none;background:#fff7e0;border:2px solid #E8C25A;border-radius:12px;padding:14px;text-align:center;line-height:1.6;font-size:15px;word-break:keep-all;}
 #cbn.info{top:100px;font-size:clamp(20px,2.2vw,28px);padding:9px 34px;background:linear-gradient(135deg,#6b4fc0,#a78bfa);}
+#cbn.no{top:22%;font-size:clamp(20px,2.3vw,30px);padding:14px 34px;background:linear-gradient(135deg,#c62828,#ef5350);}
 @media (max-width:900px){.playBody{grid-template-columns:minmax(0,1fr);grid-template-areas:"arena" "side";}.pAsk,.pAte{display:none;}.pairs{grid-template-columns:1fr;}}
 @media (max-width:599px){.m3block{display:block;}#startBtn{display:none;}}
 </style></head>
@@ -359,7 +360,7 @@ body:not(.battle) .only-battle{display:none!important;}
      <button class="startBtn" id="startBtn">▶️ 연습 시작</button>
     </div>
    </div>
-   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg" id="lastMod">최종 수정 2026.12.24 00:10</span></div>
+   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg" id="lastMod">최종 수정 2026.12.24 00:25</span></div>
    <div class="privacy" id="privIntro"></div>
   </div>
  </div>
@@ -408,7 +409,7 @@ body:not(.battle) .only-battle{display:none!important;}
    <div class="btnRow two"><button class="btn" id="dlWrongBtn">📝 오답노트 JPG</button><button class="btn" id="dlReportBtn">📊 학습 리포트 JPG</button></div>
    <div class="tryOther no-battle" id="tryOther"></div>
    <div class="btnRow three no-battle"><button class="btn" id="btnNextStage">➡️ 다음 단계로</button><button class="btn sec" id="btnRetry">🔄 이 단계 한 판 더 (새 낱말)</button><button class="btn sec" id="btnHome">🏠 시작화면으로 (목표·속도 바꾸기)</button></div>
-   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg">최종 수정 2026.12.24 00:10</span></div>
+   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg">최종 수정 2026.12.24 00:25</span></div>
    <div class="privacy" id="privEnd"></div>
   </div>
  </div>
@@ -420,6 +421,7 @@ body:not(.battle) .only-battle{display:none!important;}
 <div class="overlay" id="whyOverlay" role="dialog" aria-modal="true"><div class="whyCard"><div class="wt" id="whyTitle"></div><div class="ww" id="whyWord"></div><div class="wa" id="whyAns"></div><div class="wx" id="whyText"></div><div id="whyAsk"><div class="wq">밑줄 친 낱말은 무엇인가요?</div><div class="qrow"><button class="qb"></button><button class="qb"></button></div></div><div class="w2" id="whyMore"></div><button class="btn" id="whyGo">읽었어요, 계속하기 ▶️</button><div class="wn" id="whyNote"></div></div></div>
 <div class="modal" id="quitModal" role="dialog" aria-modal="true"><div class="modalCard" style="max-width:430px"><div class="modalHead"><span>⏹ 게임 끝내기</span></div><div class="qmBody"><b>게임을 끝낼까요?</b><br><span id="qmText"></span><div class="btnRow two"><button class="btn sec" id="qmNo">계속하기</button><button class="btn" id="qmYes">끝내기</button></div></div></div></div>
 <div class="modal" id="reviewModal"><div class="modalCard"><div class="modalHead"><span>📖 오늘 나온 문제</span><button id="reviewClose">닫기 ✕</button></div><div class="modalBody" id="reviewBody"></div></div></div>
+<div id="fsCover" style="display:none;position:fixed;inset:0;background:rgba(255,255,255,.98);z-index:8000;justify-content:center;align-items:center;text-align:center"><div style="max-width:540px;padding:28px"><div style="font-size:52px;line-height:1">🖥️</div><div id="fsTitle" style="font-size:25px;font-weight:800;color:#c62828;margin-top:12px"></div><div id="fsText" style="font-size:17px;margin-top:10px;line-height:1.7"></div><button class="btn" id="fsBtn" style="margin-top:18px;padding:14px 28px;font-size:19px"></button></div></div>
 <div id="cbn"></div><canvas id="cbnFx"></canvas>
 <div id="battleOverlay"><div class="bx">
  <div style="font-size:38px">⚔️</div><h2>가변어·불변어 스네이크 대결</h2><p id="battleInfo"></p>
@@ -432,7 +434,7 @@ body:not(.battle) .only-battle{display:none!important;}
 <script>
 // ═══ 설정 ═══
 const GAME_CONFIG = { gameCode:'G109', gameName:'가변어·불변어 스네이크' };
-const MADE_DATE = '2026.12.24', LAST_MOD = '2026.12.24 00:10';
+const MADE_DATE = '2026.12.24', LAST_MOD = '2026.12.24 00:25';
 const BATTLE_URL = 'https://script.google.com/macros/s/AKfycbydq5_uFWAVm4CE1hDBYYeqi9IpQqUNOpXwBRzoA7kw8N01qvpd6bDjn8igJ5-eatokLg/exec';   // 공용 대결 기록 웹앱(품사 점프·두더지 대결과 같은 주소)
 const DASH_PAGE = '가변어_불변어_스네이크_대결순위.html';
 const STANDARD = { code:'9국04-03', text:'품사의 종류와 특성을 이해하고 국어 자료를 분석한다.' };
@@ -1048,6 +1050,7 @@ function runGame(st, sp, sec, seed){
   $('progK').textContent = S.battle ? '남은 시간' : '문제';
   show('playScreen'); fit(); nextQuestion();
   if(document.activeElement) document.activeElement.blur();
+  if(BATTLE && FS_OK && !document.fullscreenElement) fsCover(true, true);   // 기다리는 동안 전체 화면이 풀렸으면 판을 가리고 시작(경고로 세지 않음)
   hudT = setInterval(() => { if(!S || S.endAt) return; updateHUD(); if(S.battle && !S.paused && elapsed() >= S.sec*1000) endGame('time'); }, 100);
   raf = requestAnimationFrame(frame);
 }
@@ -1087,7 +1090,7 @@ function placeTiles(){
   S.tiles = best;
 }
 function press(code){
-  const d = DIRS[code]; if(!S || S.endAt || S.paused || !d) return;
+  const d = DIRS[code]; if(!S || S.endAt || S.paused || !d || covered()) return;
   if(S.phase === 'ready'){
     if(Date.now() < S.lockUntil) return;
     if(d[0] === -S.dir[0] && d[1] === -S.dir[1]){ say('뒤로는 바로 돌 수 없어요. 다른 방향키를 눌러 주세요.'); return; }
@@ -1246,7 +1249,7 @@ window.addEventListener('blur', holdSnake); document.addEventListener('visibilit
 function analyze(){
   const J = S.qs.filter(q => q.result || q.wrongs.length), n = f => J.filter(f).length;   // 잘못 먹고 다시 고르기 전에 끝난 문제도 못 맞힘으로 센다
   const first = n(q => q.result === 'first'), retry = n(q => q.result === 'retry'), judged = J.length, fail = judged - first - retry;
-  const none = !judged, rate = none ? null : Math.round(first/judged*100), early = S.reason === 'quit', left = S.battle ? 0 : N_Q - judged;
+  const none = !judged, rate = none ? null : Math.round(first/judged*100), early = S.reason === 'quit' || S.reason === 'dq', left = S.battle ? 0 : N_Q - judged;
   // 유형별: 그 유형의 낱말을 맞게 가렸는지. 잘못 먹은 낱말 = 틀림, 한 번에 먹은 정답·먹지 않고 넘긴 오답 = 맞음
   const m = {}; J.forEach(q => q.words.forEach(w => { const r = m[w.cat] = m[w.cat] || { k:w.cat, n:0, bad:0 }, bad = q.wrongs.includes(w); if(!bad && w === q.target && q.result !== 'first') return; r.n++; if(bad) r.bad++; }));
   const rows = Object.values(m).map(r => ({ ...r, ok:r.n - r.bad })).filter(r => r.n >= 2);
@@ -1267,7 +1270,7 @@ function endGame(reason){
   if(!S || S.endAt) return;
   S.endAt = reason === 'time' ? S.startAt + S.sec*1000 : Date.now(); S.reason = reason; S.phase = 'done';
   cancelAnimationFrame(raf); clearInterval(hudT); $('quitModal').classList.remove('active'); cbHide(); sndOver(); renderEnd(); show('endScreen');
-  if(BATTLE) sendBattle();
+  if(BATTLE){ fsCover(false); $('whyOverlay').classList.remove('active'); exitFs(); sendBattle(); }
 }
 function wrongItem(q){
   return `<div class="wItem"><div class="row1"><span class="lab">${KINDS[q.wrongs[0].cat].emoji} ${kLabel(q.wrongs[0].cat)}</span>목표 <b>${GOALS[q.goal].name}</b> · ${q.words.map(phrase).join(' &nbsp;/&nbsp; ')}</div>` +
@@ -1276,7 +1279,7 @@ function wrongItem(q){
 }
 function renderEnd(){
   const A = analyze(), i = STAGES.findIndex(s => s.id === S.st), hasNext = i < STAGES.length - 1;
-  $('endTitle').textContent = A.none ? '📝 풀어 본 문제가 없어요' : A.early ? '📝 여기까지 풀었어요' : S.battle ? '⏰ 시간 종료!' : '🐍 게임 완료!';
+  $('endTitle').textContent = S.dq ? '🚫 대결 실격' : A.none ? '📝 풀어 본 문제가 없어요' : A.early ? '📝 여기까지 풀었어요' : S.battle ? '⏰ 시간 종료!' : '🐍 게임 완료!';
   $('endSub').textContent = setLabel(); $('endBandRight').textContent = stageName(); $('finalScore').textContent = S.score; $('maxScore').textContent = ` / ${MAX_SCORE}점`;
   $('unfinished').style.display = A.early ? '' : 'none'; $('unfinished').textContent = `끝까지 풀지 않았어요 (${leftText(A)})`;
   const st = [['정답률', A.rate === null ? '–' : A.rate + '%'], ['✅ 첫 시도 정답', A.first], ['🔵 다시 골라 맞힘', A.retry], ['❌ 못 맞힘', A.fail]]; if(!S.battle) st.push(['⬜ 미응답', A.left]);
@@ -1418,24 +1421,25 @@ const priv = '<b>🔒 개인정보 보호 안내</b><br>' + (BATTLE ? PRIV_BATTL
 function readMode(d){ const p = (d.people || []).find(x => String(x.cls) === '0' && String(x.no) === '0'); if(!p) return null; const a = String(p.name).split('|'), g = STAGES.find(x => x.id === a[0]), sp = SPEEDS[a[1]-1], sec = +a[2]; return g && sp && TIMES.includes(sec) ? { g, sp, sec } : null; }
 const apiGet = act => fetch(`${BATTLE_URL}?action=${act}&game=${GAME_CONFIG.gameCode}&battle=${encodeURIComponent(BATTLE.code)}&t=${Date.now()}`).then(r => r.json());
 const battlePost = b => fetch(BATTLE_URL, { method:'POST', headers:{ 'Content-Type':'text/plain' }, body:JSON.stringify(Object.assign({ game:GAME_CONFIG.gameCode, battle:BATTLE.code, round:BATTLE.round, cls:BATTLE.cls, no:BATTLE.no, name:BATTLE.name }, b)) }).then(r => r.json()).catch(() => ({ status:'error' }));
+// 실격 표시: 공용 대결 웹앱은 dq를 저장하지 않아서 '만점' 칸에 -1을 적어 보낸다(순위판이 이것을 실격으로 읽음)
 let pollT = null, liveT = null, liveAt = 0;
 if(BATTLE){
   document.body.classList.add('battle');
   $('privInput').textContent = '학습 소감은 서버에 저장되지 않으며, 리포트 이미지(JPG) 생성용으로만 쓰입니다. 반·번호·이름과 대결 기록은 선생님께 전송됩니다.';
-  $('battleInfo').innerHTML = `대결 번호 <b>${esc(BATTLE.code)}</b><br>무엇을 먹을지는 선생님이 정해요. 나오는 낱말은 <b>사람마다 달라요</b>.<br>낱말을 읽는 동안에도 시간이 가요. 잘못 먹으면 해설이 뜨고, 그동안은 시간이 멈춰요.<br>순위 = 점수 → 정답률`;
+  $('battleInfo').innerHTML = `대결 번호 <b>${esc(BATTLE.code)}</b><br>무엇을 먹을지는 선생님이 정해요. 나오는 낱말은 <b>사람마다 달라요</b>.<br>낱말을 읽는 동안에도 시간이 가요. 잘못 먹으면 해설이 뜨고, 그동안은 시간이 멈춰요.<br>순위 = 점수 → 정답률<br><b style="color:#c62828">🚫 전체 화면으로 해요. 게임 화면을 벗어나거나 캡처하면 실격이에요.</b>`;
   $('battleOverlay').style.display = 'flex';
   if(innerWidth < 600){ $('bForm').style.display = 'none'; }
   ['bCls','bNo','bName'].forEach(id => $(id).addEventListener('keydown', e => { if(e.key === 'Enter' && !e.isComposing) battleJoin(); }));
   $('bStart').addEventListener('click', battleJoin);
   $('bEdit').addEventListener('click', () => { BATTLE.waiting = false; clearTimeout(pollT); $('bWait').style.display = 'none'; $('bForm').style.display = 'block'; $('bName').focus(); });
-  $('btnNextRound').addEventListener('click', () => { $('btnNextRound').blur(); if(BATTLE.next) battleBegin(BATTLE.next); else waitRound(); });
+  $('btnNextRound').addEventListener('click', () => { $('btnNextRound').blur(); enterFs(); if(BATTLE.next) battleBegin(BATTLE.next); else waitRound(); });
 }
 function battleJoin(){
   if(BATTLE.waiting) return;
   const c = $('bCls').value.trim(), n = $('bNo').value.trim(), nm = $('bName').value.trim();
   const err = !/^\d{1,2}$/.test(c) || +c < 1 ? '반을 숫자로 입력하세요.' : !/^\d{1,2}$/.test(n) || +n < 1 ? '번호를 숫자로 입력하세요.' : !nm ? '이름을 입력하세요.' : '';
   $('bMsg').textContent = err; if(err) return;
-  BATTLE.cls = String(+c); BATTLE.no = String(+n); BATTLE.name = nm; initAudio(); waitRound();
+  BATTLE.cls = String(+c); BATTLE.no = String(+n); BATTLE.name = nm; initAudio(); enterFs(); waitRound();   // 브라우저는 클릭이 있어야 전체 화면을 허락하므로 이때 켠다
 }
 function waitRound(){
   BATTLE.waiting = true; $('bForm').style.display = 'none'; $('bWait').style.display = 'block'; $('bWho').textContent = `${BATTLE.cls}반 ${BATTLE.no}번 ${BATTLE.name}`; $('bWaitMsg').textContent = '화면을 닫지 말고 기다려 주세요.'; $('battleOverlay').style.display = 'flex'; poll();
@@ -1473,10 +1477,10 @@ function battleLive(){
 function sendBattle(){
   const A = analyze();
   clearTimeout(liveT); liveT = null;
-  $('battleBox').innerHTML = `⚔️ 이번 판 점수<br><b>${S.score}점</b><br>${esc(setLabel())} · 정답률 ${A.rate === null ? '–' : A.rate + '%'}<div id="bSt" style="margin-top:4px">기록 보내는 중…</div>`;
+  $('battleBox').innerHTML = S.dq ? `🚫 <b>대결 실격</b><br>${esc(S.dq)}<br>대결 중에는 게임 화면을 벗어나면 안 돼요. 이 판은 순위에 들어가지 않아요.<div id="bSt" style="margin-top:4px">기록 보내는 중…</div>` : `⚔️ 이번 판 점수<br><b>${S.score}점</b><br>${esc(setLabel())} · 정답률 ${A.rate === null ? '–' : A.rate + '%'}<div id="bSt" style="margin-top:4px">기록 보내는 중…</div>`;
   if(BATTLE.sending) return; BATTLE.sending = true;
   const round = BATTLE.round;
-  battlePost(Object.assign({ action:'result' }, liveBody(), { fail:A.fail + A.retry, unanswered:0, maxCombo:S.maxCombo, done:!A.early, cleared:0, detail:`${setLabel()} · ${countLine(A)}`, wrongIds:A.bad.flatMap(q => q.wrongs.map(w => w.id)).join(',') })).then(res => {
+  battlePost(Object.assign({ action:'result' }, liveBody(), { fail:A.fail, retry:A.retry, max:S.dq ? -1 : 0, dq:!!S.dq, dqReason:S.dq || '', unanswered:0, maxCombo:S.maxCombo, done:!A.early, cleared:0, detail:`${setLabel()} · ${countLine(A)}`, wrongIds:(S.dq ? '실격: ' + S.dq + ' / ' : '') + A.bad.flatMap(q => q.wrongs.map(w => w.id)).join(',') })).then(res => {
     if(round !== BATTLE.round) return;
     BATTLE.sending = false; const st = $('bSt');
     if(res.status === 'ok') st.innerHTML = (res.counted === false ? '✅ 전송됐어요. 한 판에서는 처음 기록만 순위에 들어가요.' : '✅ 기록이 선생님께 전송됐어요.') + ` <a href="${DASH_PAGE}?battle=${encodeURIComponent(BATTLE.code)}" target="_blank" rel="noopener">🏆 순위판 보기</a>`;
@@ -1485,8 +1489,41 @@ function sendBattle(){
   });
 }
 
+// ═══ 대결 모드 커닝 방지 ═══ (대결 모드 공통 규칙 2026.12.24 · 품사 스도쿠의 방식을 옮김)
+// ① 판이 열린 동안 창 내림·탭 전환·캡처 키는 바로 실격, 다른 창으로 초점이 빠지면 짧으면 경고 1번·두 번째이거나 1.5초를 넘기면 실격
+// ② 전체 화면이 풀리면 판을 가리고 경고 1번, 두 번째 이탈은 실격. 지원하지 않는 기기에서는 ①만 한다
+const LEAVE_GRACE = 1500;
+const battleWatching = () => !!(BATTLE && BATTLE.name && S && S.battle && !S.endAt && $('playScreen').classList.contains('active'));
+const covered = () => $('fsCover').style.display === 'flex';
+document.addEventListener('visibilitychange', () => { if(document.hidden && battleWatching()) battleDisqualify('창을 내리거나 다른 탭으로 옮겼어요'); });
+window.addEventListener('blur', () => { if(!battleWatching()) return; const g = S; clearTimeout(g.leaveT);
+  g.leaveT = setTimeout(() => { g.leaveT = null; if(S === g && battleWatching() && !document.hasFocus()) battleDisqualify('게임 화면을 벗어났어요'); }, LEAVE_GRACE); });
+window.addEventListener('focus', () => { const g = S; if(!g || !g.leaveT) return; clearTimeout(g.leaveT); g.leaveT = null; if(!battleWatching()) return;
+  if(g.warned){ battleDisqualify('게임 화면을 두 번 벗어났어요'); return; }
+  g.warned = true; cbShow('⚠️ 화면을 벗어나면 대결이 끝나요', '한 번 더 벗어나면 실격이에요', 'no', 3500); });
+document.addEventListener('keyup', e => { if(e.key === 'PrintScreen' && battleWatching()) battleDisqualify('화면을 캡처했어요'); });
+const FS_OK = !!(document.documentElement.requestFullscreen && document.fullscreenEnabled !== false);
+function enterFs(){ if(!FS_OK || document.fullscreenElement) return; try { const p = document.documentElement.requestFullscreen(); if(p && p.catch) p.catch(() => {}); } catch(e){} }
+function exitFs(){ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); }
+function fsCover(on, first){
+  $('fsCover').style.display = on ? 'flex' : 'none'; if(!on) return;
+  if(S.phase === 'move') toReady(0);
+  $('fsTitle').textContent = first ? '전체 화면으로 시작해요' : '⚠️ 전체 화면이 풀렸어요';
+  $('fsText').innerHTML = first ? '대결은 전체 화면에서만 할 수 있어요.<br>아래 버튼을 누르면 판이 보여요. <b>시간은 이미 흐르고 있어요.</b>' : '판을 가렸어요. 얼른 돌아와 주세요.<br><b style="color:#c62828">한 번 더 화면을 벗어나면 실격이에요.</b>';
+  $('fsBtn').textContent = first ? '⛶ 전체 화면으로 시작' : '⛶ 전체 화면으로 돌아가기'; $('fsBtn').focus();
+}
+$('fsBtn').addEventListener('click', enterFs);
+document.addEventListener('fullscreenchange', () => {
+  if(document.fullscreenElement){ if(covered()){ fsCover(false); $('fsBtn').blur(); } return; }
+  if(!FS_OK || !battleWatching()) return;
+  if(S.warned){ battleDisqualify('전체 화면을 벗어났어요 (두 번째 이탈)'); return; }
+  S.warned = true; fsCover(true, false);
+});
+function battleDisqualify(reason){ if(!S || S.endAt) return; clearTimeout(S.leaveT); S.dq = reason; endGame('dq'); }
+
 // ═══ 키보드 ═══
 document.addEventListener('keydown', e => {
+  if(covered()) return;
   if($('battleOverlay').style.display === 'flex') return;
   if($('bannerOverlay').classList.contains('active')){ if(e.key === 'Enter' || e.code === 'Space'){ e.preventDefault(); if(!BATTLE && !e.repeat && bannerGo) bannerGo(); } return; }
   if($('whyOverlay').classList.contains('active')){ if(whyQuiz && !e.repeat && (e.key === '1' || e.key === '2')) answerWhy(+e.key - 1); else if(e.key === 'Enter' || e.code === 'Space'){ e.preventDefault(); if(!e.repeat) closeWhy(); } else if(e.code in DIRS) e.preventDefault(); return; }
