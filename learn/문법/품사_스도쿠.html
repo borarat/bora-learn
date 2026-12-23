@@ -8,6 +8,7 @@
      2026.10.07 13:58 끝낸 학습 다시 훑기(실제 조작 재검사): 중간 종료·0개 제목, 엑셀 정답 빨강, 클릭 버튼 포커스 해제, 크레딧 ·
      2026.10.11 16:10 13차: 남은 확인 목록 반영(버그·표준·설계 결정) · 실제 조작 검사 통과
      2026.12.21 13:20 대결 모드(?battle=번호): 같은 번호면 모두 같은 판(번호로 정해지는 난수), 시작할 때 반·번호·이름, 기록 = 걸린 시간 + 오답 1개당 10초, 대결 기록용 웹앱으로 전송(BATTLE_URL), 결과 화면에 순위판 링크(품사_스도쿠_대결순위.html)
+     2026.12.24 00:20 대결 전체 화면: [대결 참가] 때 전체 화면, 판이 열린 동안 풀리면 판을 가리고 경고 1번(두 번째 이탈은 실격). 전체 화면 미지원 기기는 이탈 감시만
      2026.12.23 23:59 대결 화면 이탈 감시: 판이 열린 동안 창 내림·탭 전환·PrintScreen은 바로 실격, 다른 창으로 초점이 빠지면 1.5초 안 복귀 시 경고 1번 후 실격 (AI에게 캡처를 보여 푸는 일 막기)
      2026.12.21 13:55 대결: 이름을 넣으면 선생님이 순위판에서 [대결 시작]을 누를 때까지 대기(이미 시작했으면 바로 참가), 보내는 값에 판 번호(round)
      2026.12.21 13:40 대결 중 진행 상황(채운 칸·오답·콤보)을 6초에 한 번까지 보냄 — 순위판 실시간 표시용, 대결 중 '처음부터·단계 선택·시작화면' 버튼 숨김. 대결 번호가 없으면 예전과 똑같이 동작
@@ -385,7 +386,7 @@
 
       <div class="credit-box">
         <p>제작 · 보라라샘 · 전주서신중학교 교사 · siaawase@gmail.com</p>
-        <p>제작일 2026.06.08 · <span id="lastMod">최종 수정 2026.12.23 23:59</span></p>
+        <p>제작일 2026.06.08 · <span id="lastMod">최종 수정 2026.12.24 00:20</span></p>
       </div>
 
       <div class="privacy" id="privacyOffline">
@@ -532,6 +533,15 @@
    <style>@keyframes bwait{0%,100%{transform:rotate(0)}50%{transform:rotate(180deg)}}</style>
   </div>
   <p style="font-size:12px;color:var(--ink2);margin-top:12px;line-height:1.55">🔒 반·번호·이름과 대결 기록은 담당 선생님의 스프레드시트에 저장되고, 수업 시간에 순위표로 보여 줄 수 있어요. 기록은 한 판에 처음 한 번만 순위에 들어가요.</p>
+ </div>
+</div>
+
+<div id="fsCover" style="display:none;position:fixed;inset:0;background:rgba(255,255,255,0.98);z-index:9000;justify-content:center;align-items:center;text-align:center">
+ <div style="max-width:520px;padding:28px">
+  <div style="font-size:52px;line-height:1">🖥️</div>
+  <div id="fsTitle" style="font-size:24px;font-weight:900;color:#c62828;margin-top:12px"></div>
+  <div id="fsText" style="font-size:16px;color:var(--ink);margin-top:10px;line-height:1.7"></div>
+  <button id="fsBtn" style="margin-top:18px;padding:14px 26px;border:none;border-radius:14px;background:#5a3fb0;color:#fff;font-size:18px;font-weight:800;cursor:pointer">⛶ 전체 화면으로 돌아가기</button>
  </div>
 </div>
 
@@ -743,7 +753,7 @@ function fmtRec(sec){const m=Math.floor(sec/60),s=(sec-m*60).toFixed(1);return m
 if(BATTLE){
   document.body.classList.add('battle');
   {const m=$('onlineResultMsg'),g=document.querySelector('#done .result-grid');if(m&&g)g.parentNode.insertBefore(m,g);}   // 대결 기록을 결과 화면 맨 위에
-  $('battleInfo').innerHTML='대결 번호 <b>'+BATTLE.code+'</b> · PART '+BATTLE.part+' · '+BATTLE.stage+'단계<br>선생님이 시작하면 모두 같은 판을 동시에 풀어요. <b>기록 = 걸린 시간 + 오답 1개당 '+WRONG_SEC+'초</b><br>기록이 같으면 최고 콤보가 높은 사람이 앞서요.<br><b style="color:#c62828">🚫 대결 중에 창을 내리거나 다른 창으로 옮기면 바로 실격이에요.</b>';
+  $('battleInfo').innerHTML='대결 번호 <b>'+BATTLE.code+'</b> · PART '+BATTLE.part+' · '+BATTLE.stage+'단계<br>선생님이 시작하면 모두 같은 판을 동시에 풀어요. <b>기록 = 걸린 시간 + 오답 1개당 '+WRONG_SEC+'초</b><br>기록이 같으면 최고 콤보가 높은 사람이 앞서요.<br><b style="color:#c62828">🖥️ 참가하면 전체 화면으로 바뀌어요. 🚫 대결 중에 전체 화면을 풀거나 창을 내리거나 다른 창으로 옮기면 실격이에요.</b>';
   $('battleOverlay').style.display='flex';
   ['bCls','bNo','bName'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')battleStart();}));
 }
@@ -755,6 +765,7 @@ function battleStart(){
   if(!name){msg.textContent='이름을 입력하세요.';return;}
   BATTLE.cls=String(+cls);BATTLE.no=String(+no);BATTLE.name=name;msg.textContent='';
   if(!BATTLE_URL){battleBegin(0);return;}
+  enterFs();   // [대결 참가] 클릭 = 사용자 동작이라 이때 전체 화면을 켠다
   $('bForm').style.display='none';$('bWait').style.display='block';
   $('bWho').textContent=BATTLE.cls+'반 '+BATTLE.no+'번 '+BATTLE.name;
   BATTLE.waiting=true;battlePoll();
@@ -775,6 +786,7 @@ function battleBegin(round){
   $('battleOverlay').style.display='none';
   battlePost({action:'start',battle:BATTLE.code,round:BATTLE.round,part:BATTLE.part,stage:BATTLE.stage,cls:BATTLE.cls,no:BATTLE.no,name:BATTLE.name});
   choosePart(BATTLE.part);doStartGame(BATTLE.stage);
+  if(FS_OK&&!document.fullscreenElement)fsCover(true,true);   // 기다리는 동안 전체 화면을 풀었으면 판을 가리고 시작(경고로 세지 않음)
 }
 // ── 대결 모드: 진행 상황 보내기 (순위판 실시간용, 6초에 한 번까지) ──
 const LIVE_GAP=6000;
@@ -805,8 +817,30 @@ window.addEventListener('focus',()=>{
   st.warned=true;banner('⚠️ 화면을 벗어나면 대결이 끝나요! 한 번 더 벗어나면 실격','no');
 });
 document.addEventListener('keyup',e=>{if(e.key==='PrintScreen'&&battleWatching())battleDisqualify('화면을 캡처했어요');});
+// ── 대결 모드: 전체 화면 (2026.12.24 교사 요청) — 옆 창·브라우저 옆 패널(AI)을 못 쓰게 한다 ──
+//   [대결 참가]를 누를 때 전체 화면으로 바꾼다(브라우저는 클릭이 있어야 허락함). 판이 열린 동안 전체 화면이 풀리면
+//   판을 가리고(시간은 계속 흐름) 경고 1번으로 센다. 두 번째 이탈(전체 화면 해제든 다른 창이든)이면 실격
+//   전체 화면을 지원하지 않는 기기에서는 위의 이탈 감시만 한다
+const FS_OK=!!(document.documentElement.requestFullscreen&&document.fullscreenEnabled!==false);
+function enterFs(){if(!FS_OK||document.fullscreenElement)return;try{const p=document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+function fsCover(show,first){
+  const c=$('fsCover');c.style.display=show?'flex':'none';if(!show)return;
+  $('fsTitle').textContent=first?'전체 화면으로 시작해요':'⚠️ 전체 화면이 풀렸어요';
+  $('fsText').innerHTML=first?'대결은 전체 화면에서만 할 수 있어요.<br>아래 버튼을 누르면 판이 보여요. <b>시간은 이미 흐르고 있어요.</b>'
+    :'판을 가렸어요. 시간은 계속 흐르고 있어요.<br><b style="color:#c62828">한 번 더 화면을 벗어나면 실격이에요.</b>';
+  $('fsBtn').textContent=first?'⛶ 전체 화면으로 시작':'⛶ 전체 화면으로 돌아가기';
+}
+$('fsBtn').addEventListener('click',()=>{enterFs();});
+document.addEventListener('fullscreenchange',()=>{
+  if(document.fullscreenElement){fsCover(false);return;}
+  if(!FS_OK||!battleWatching())return;
+  const st=state;
+  if(st.warned){battleDisqualify('전체 화면을 벗어났어요 (두 번째 이탈)');return;}
+  st.warned=true;fsCover(true,false);
+});
 function battleDisqualify(reason){
   if(state.finished)return;
+  fsCover(false);
   clearTimeout(state.leaveT);state.finished=true;state.dq=reason;
   state.elapsedMs=Date.now()-state.startTime;state.elapsed=Math.floor(state.elapsedMs/1000);
   stopTimer();cbHide();$('banner').className='banner';
@@ -1013,7 +1047,7 @@ function showResult(){
   DATA.summary.forEach(item=>{const i=DATA.parts.indexOf(item.name);html+='<li><b style="color:var('+DATA.colors[i]+')">'+item.name+'</b><span class="sdesc">'+item.desc+'</span></li>';});
   html+='</ul>';$('summaryBody').innerHTML=html;
 
-  if(BATTLE){sendBattle();show('done');return;}   // 대결 모드: 대결 기록만 보낸다
+  if(BATTLE){fsCover(false);if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});sendBattle();show('done');return;}   // 대결 모드: 대결 기록만 보낸다
   // ── 연동 모드: 결과 전송 ──
   if(IS_ONLINE&&STUDENT.verified){
     $('onlineResultMsg').innerHTML='';   // 지난 판의 전송 안내가 쌓이지 않게
