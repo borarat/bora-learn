@@ -3,6 +3,7 @@
      주소: 품사_스도쿠_대결순위.html?battle=대결번호   (선택: &mask=1 이름 가운데 글자 가리기)
      품사 스도쿠 대결 기록 웹앱(doGet ?action=rank)에서 5초마다 순위를 읽어 온다. 전자칠판에 띄우는 화면
      2026.12.21 13:40 실시간: 푸는 중인 학생도 채운 칸·진행 막대·경과 시간·오답·콤보로 보여 줌
+     2026.12.23 화면 이탈 실격자를 🚫 실격으로 표시·알림
      2026.12.21 13:55 [▶ 대결 시작]·[■ 마감]·[↻ 새 판] (비밀번호는 앱스크립트에만 있음). 순위는 가장 최근 판만 -->
 <html lang="ko">
 <head>
@@ -159,7 +160,7 @@ const CODE = (params.get('battle') || '').trim();
 let MASK = params.get('mask') === '1';
 let CLS = 'all';           // 반 고르기
 let data = null, seenDone = null, lastOk = 0, loading = false, toastT = null, clockOff = 0;
-let freshKeys = new Set(), prevW = {};
+let freshKeys = new Set(), prevW = {}, seenDq = null;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const keyOf = r => r.cls + '-' + r.no;
@@ -226,6 +227,9 @@ function announce(d){
     }
   }
   seenDone = new Set(done.map(keyOf));
+  const dqs = list.filter(o => o.dq).map(keyOf);
+  if (seenDq) { const nd = list.filter(o => o.dq && !seenDq.has(keyOf(o))); if (nd.length) toast(`🚫 ${nd[0].cls}반 ${shown(nd[0].name)} 실격 · 화면 이탈` + (nd.length > 1 ? ` 외 ${nd.length - 1}명` : '')); }
+  seenDq = new Set(dqs);
 }
 function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 4000); }
 
@@ -261,7 +265,7 @@ function render(){
   h += `<div class="filters">${classes.length > 1 ? ['all', ...classes].map(c =>
         `<button class="tool ${CLS === c ? 'on' : ''}" onclick="pick('${c}')">${c === 'all' ? '전체' : c + '반'}</button>`).join('') : ''}</div>`;
 
-  const tag = o => o.state === 'done' ? '<span class="tag done">🏁 완주</span>' : o.state === 'play' ? '<span class="tag play">풀고 있어요</span>' : '<span class="tag gave">🏳️ 기권</span>';
+  const tag = o => o.state === 'done' ? '<span class="tag done">🏁 완주</span>' : o.state === 'play' ? '<span class="tag play">풀고 있어요</span>' : (o.dq ? '<span class="tag gave">🚫 실격</span>' : '<span class="tag gave">🏳️ 기권</span>');
   const clock = o => o.state === 'play' && o.startAt ? `<span class="num" data-start="${o.startAt}">${fmtClock((Date.now() + clockOff - o.startAt) / 1000)}</span>` : '';
   const combo = o => (o.combo || 0) >= 5 && o.state === 'play' ? ` · <span class="fire">🔥${o.combo}콤보</span>` : '';
 
@@ -272,9 +276,10 @@ function render(){
   } else if (!list.length) {
     h += `<div class="empty-msg">🏁 판이 열렸어요<small>학생들이 참가하면 여기에 바로 나타나요</small></div>`;
   } else {
+    const ranked = list.filter(o => o.state !== 'gave');
     const medal = ['🥇', '🥈', '🥉'], order = [1, 0, 2];
     h += `<div class="podium">` + order.map(i => {
-      const r = list[i];
+      const r = ranked[i];
       if (!r || r.state === 'gave') return `<div class="pcard r${i + 1} empty"><div class="medal">${medal[i]}</div><div class="pwho">${i + 1}위 자리 비어 있음</div></div>`;
       const k = keyOf(r);
       const body = r.state === 'done'
@@ -287,7 +292,7 @@ function render(){
         <div class="pname">${esc(shown(r.name))}</div>
         <div class="pwho">${esc(r.cls)}반 ${esc(r.no)}번</div>${body}</div>`;
     }).join('') + `</div>`;
-    const rest = list.slice(3);
+    const rest = ranked.slice(3).concat(list.filter(o => o.state === 'gave'));   // 기권·실격은 시상대에 올리지 않고 목록 끝에
     if (rest.length) {
       h += `<div class="list">` + rest.map((r, k) => {
         const key = keyOf(r);
@@ -295,7 +300,7 @@ function render(){
           ? `<b class="num">${fmtRec(r.rec)}</b><span class="num">오답 ${r.wrong} · 콤보 ${r.combo}</span>`
           : r.state === 'play'
           ? `<b class="num">${r.filled || 0}<span> / ${blanksOf(r, all)}칸</span></b><span class="num">⏱ ${clock(r)} · 오답 ${r.wrong || 0}${combo(r)}</span>`
-          : `<b class="num" style="color:#999">${r.filled || 0}<span> / ${blanksOf(r, all)}칸</span></b><span>그만둠</span>`;
+          : `<b class="num" style="color:#999">${r.filled || 0}<span> / ${blanksOf(r, all)}칸</span></b><span>${r.dq ? '🚫 실격 (화면 이탈)' : '🏳️ 그만둠'}</span>`;
         return `<div class="row ${r.state === 'gave' ? 'gave' : ''} ${freshKeys.has(key) ? 'fresh' : ''}">
           <div class="rk num">${r.state === 'gave' ? '–' : k + 4}</div>
           <div class="rmid"><div class="rn">${esc(shown(r.name))}<small>${esc(r.cls)}반 ${esc(r.no)}번</small>${r.state === 'done' ? tag(r) : ''}</div>
@@ -347,7 +352,7 @@ async function sendAct(){
     if (d.status === 'ok') {
       try { sessionStorage.setItem('sudokuPin', pin); } catch (e) {}
       const k = pending; closeModal();
-      if (k === 'go') { seenDone = null; prevW = {}; if (data) data.people = []; toast('▶ 대결 시작! 학생들 판이 열려요'); }
+      if (k === 'go') { seenDone = null; seenDq = null; prevW = {}; if (data) data.people = []; toast('▶ 대결 시작! 학생들 판이 열려요'); }
       else toast('■ 마감했어요');
       load();
     } else {
