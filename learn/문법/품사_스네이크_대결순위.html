@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<!-- 가변어·불변어 스네이크 대결 순위판 (2026.12.24 00:25)
-     주소: 가변어_불변어_스네이크_대결순위.html?battle=대결번호   (선택: &mask=1 이름 가운데 글자 가리기)
+<!-- 품사 스네이크 대결 순위판 (2026.12.24 01:59)
+     주소: 품사_스네이크_대결순위.html?battle=대결번호   (선택: &mask=1 이름 가운데 글자 가리기)
      [▶ 대결 시작]을 누르면 먹을 목표·속도·시간을 고르는 창이 뜬다. 고른 것은 '0반 0번' 참가자 자리에 적어 학생 화면에 전달한다
      공용 대결 기록 웹앱(game=G109)에서 5초마다 순위를 읽는다. 품사 두더지 대결 순위판을 바탕으로 만듦(청록 톤) -->
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>가변어·불변어 스네이크 대결 순위</title>
+<title>품사 스네이크 대결 순위</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
@@ -137,7 +137,8 @@
   }
   .goal{display:flex;align-items:center;justify-content:center;gap:6px 22px;flex-wrap:wrap;background:#fff;border:4px solid var(--pt);border-radius:20px;margin-top:14px;padding:8px 24px;font-size:clamp(1rem,1.4vw,1.4rem);color:var(--ink2);word-break:keep-all;}
   .goal b{font-size:clamp(1.9rem,3vw,3.1rem);font-weight:900;color:var(--pt-dk);line-height:1.2;}
-  .modal .box.wide{width:min(94vw,860px);max-height:94vh;overflow:auto;}
+  .modal .box.wide{width:min(96vw,1060px);max-height:96vh;overflow:auto;padding:18px 26px;}
+  .wide .pg{margin:6px 0;} .wide .pg>span{padding-top:7px;} .wide .pk{font-size:1.02rem;padding:6px 12px;} .wide p{margin:6px 0 8px;} .wide input{font-size:1.2rem;padding:6px;} .wide .err{min-height:18px;margin-top:4px;} .wide .btns{margin-top:4px;position:sticky;bottom:0;background:#fff;padding:4px 0;}
   #mPick{display:none;text-align:left;margin-bottom:14px;}
   .wide #mPick{display:block;}
   .pg{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:start;margin:10px 0;}
@@ -164,11 +165,41 @@ const API = "https://script.google.com/macros/s/AKfycbydq5_uFWAVm4CE1hDBYYeqi9Ip
 const GAME = 'G109';
 const REFRESH_MS = 5000;
 // 목표 목록 — 게임 파일과 같은 자료
-const MISSIONS = [
- { id:'var', name:'가변어 먹기', def:'문장에서 쓰일 때 형태가 변하는 단어' },
- { id:'inv', name:'불변어 먹기', def:'문장에서 쓰일 때 형태가 변하지 않는 단어' },
- { id:'mix', name:'목표를 바꿔 가며 먹기', def:'가변어와 불변어가 번갈아 목표로 나옴' }
+const GOAL_LIST = [
+ {id:'var',g:'형태',name:'가변어',def:'문장에서 쓰일 때 형태가 변하는 단어',ask:'‘-고, -니, -어’를 붙여 형태를 바꿀 수 있나요?',t:{'동사':4,'형용사':4,'이다':2},o:{'관형사':3,'부사':3,'명사':2,'조사':2,'대명사':1,'수사':1,'감탄사':1}},
+ {id:'inv',g:'형태',name:'불변어',def:'문장에서 쓰일 때 형태가 변하지 않는 단어',ask:'‘-고, -니, -어’를 붙이면 말이 안 되나요?',t:{'관형사':3,'부사':3,'명사':2,'조사':2,'대명사':1,'수사':1,'감탄사':1},o:{'동사':4,'형용사':4,'이다':2}},
+ {id:'ch',g:'기능',name:'체언',def:'문장에서 주로 주어나 목적어 등으로 쓰이는 단어',ask:'이름·대신하는 말·수량이나 순서를 나타내나요?',t:{'명사':3,'대명사':3,'수사':3},o:{'관형사':3,'조사':2,'부사':1,'동사':1,'형용사':1,'감탄사':1}},
+ {id:'yo',g:'기능',name:'용언',def:'주로 주어의 움직임, 상태나 성질을 서술하는 단어',ask:'기본형 ‘-다’로 되돌릴 수 있고, 움직임이나 상태를 나타내나요?',t:{'동사':4,'형용사':4},o:{'관형사':3,'부사':3,'이다':2,'명사':2,'조사':1,'감탄사':1}},
+ {id:'su',g:'기능',name:'수식언',def:'다른 말을 꾸며 주는 단어',ask:'뒤의 말을 꾸미면서, 형태는 바뀌지 않나요?',t:{'관형사':4,'부사':4},o:{'형용사':4,'동사':2,'대명사':2,'수사':2,'명사':1,'감탄사':1}},
+ {id:'gw',g:'기능',name:'관계언',def:'다른 말에 붙어 문법적 관계를 나타내거나 특별한 뜻을 더해 주는 단어',ask:'앞말에 붙어 관계나 뜻을 더해 주나요?',t:{'조사':3,'이다':1},o:{'명사':3,'대명사':2,'수사':1,'동사':1,'형용사':1,'관형사':1,'부사':1,'감탄사':1}},
+ {id:'do',g:'기능',name:'독립언',def:'다른 단어와 관계를 맺지 않고 독립적으로 쓰이는 단어',ask:'놀람·부름·대답을 나타내며 따로 떨어져 쓰이나요?',t:{'감탄사':1},o:{'명사':4,'대명사':2,'부사':2,'조사':2,'수사':2,'동사':1,'관형사':1}},
+ {id:'n',g:'의미',name:'명사',def:'대상의 이름을 나타내는 단어',ask:'사람·사물·장소·생각의 이름인가요?',t:{'명사':1},o:{'대명사':3,'수사':2,'관형사':2,'형용사':2,'조사':2,'동사':1,'부사':1,'감탄사':1}},
+ {id:'pn',g:'의미',name:'대명사',def:'대상의 이름을 대신하여 나타내는 단어',ask:'사람·사물·장소의 이름을 대신하나요?',t:{'대명사':1},o:{'관형사':4,'명사':3,'수사':2,'부사':1,'조사':1,'감탄사':1}},
+ {id:'nu',g:'의미',name:'수사',def:'수량이나 순서를 나타내는 단어',ask:'수량이나 순서를 나타내면서, 뒤의 체언을 꾸미지 않나요?',t:{'수사':1},o:{'관형사':4,'명사':3,'대명사':2,'부사':1,'조사':1,'감탄사':1}},
+ {id:'v',g:'의미',name:'동사',def:'대상의 움직임을 나타내는 단어',ask:'‘-는다/-ㄴ다’, ‘-자’를 붙이면 자연스러운가요?',t:{'동사':1},o:{'형용사':5,'명사':2,'부사':2,'이다':1,'관형사':1}},
+ {id:'a',g:'의미',name:'형용사',def:'대상의 상태나 성질을 나타내는 단어',ask:'기본형으로 되돌렸을 때 ‘-는다/-ㄴ다’가 어색한가요?',t:{'형용사':1},o:{'동사':4,'관형사':3,'부사':3,'명사':1,'이다':1}},
+ {id:'dt',g:'의미',name:'관형사',def:'체언 앞에서 그 체언을 꾸며 주는 단어',ask:'체언을 꾸미면서, 기본형 ‘-다’로 되돌릴 수 없나요?',t:{'관형사':1},o:{'형용사':4,'부사':3,'대명사':3,'수사':2,'동사':2}},
+ {id:'ad',g:'의미',name:'부사',def:'용언이나 다른 부사, 문장 전체 등을 꾸며 주는 단어',ask:'용언·부사·문장 전체를 꾸미면서, 형태가 바뀌지 않나요?',t:{'부사':1},o:{'형용사':4,'관형사':4,'명사':1,'동사':1,'대명사':1,'감탄사':1}},
+ {id:'jo',g:'의미',name:'조사',def:'다른 말에 붙어 문법적 관계를 나타내거나 특별한 뜻을 더해 주는 단어',ask:'앞말에 붙어 관계나 뜻을 더해 주나요?',t:{'조사':3,'이다':1},o:{'명사':3,'대명사':2,'수사':1,'동사':1,'형용사':1,'관형사':1,'부사':1,'감탄사':1}},
+ {id:'in',g:'의미',name:'감탄사',def:'놀람이나 느낌, 부름, 대답을 나타내는 단어',ask:'놀람·느낌·부름·대답을 나타내며 따로 떨어져 쓰이나요?',t:{'감탄사':1},o:{'명사':4,'대명사':2,'부사':2,'조사':2,'수사':2,'동사':1,'관형사':1}}
 ];
+const GOALS = {}; GOAL_LIST.forEach(g => GOALS[g.id] = g);
+// 고르는 활동. goals가 여럿이면 2~3문제마다 목표가 바뀐다. duel = 두 갈래가 서로만 섞여 나온다
+const duel = (id, a, b, why) => ({ id, g:'짝 구별', duel:true, goals:[a, b], name:GOALS[a].name + ' ↔ ' + GOALS[b].name, def:why });
+const MODES = [
+ ...GOAL_LIST.map(g => ({ id:g.id, g:g.g, goals:[g.id], name:g.name, def:g.def })),
+ duel('xvi', 'var', 'inv', '형태가 변하는 단어와 변하지 않는 단어'),
+ duel('xva', 'v', 'a', '움직임을 나타내는 단어와 상태·성질을 나타내는 단어'),
+ duel('xdn', 'dt', 'nu', '‘세 명’의 ‘세’와 ‘셋이 왔다’의 ‘셋’'),
+ duel('xdb', 'dt', 'ad', '체언을 꾸미는 단어와 용언 등을 꾸미는 단어'),
+ duel('xdp', 'dt', 'pn', '‘그 책’의 ‘그’와 ‘그가 왔다’의 ‘그’'),
+ duel('xda', 'dt', 'a', '‘새 책’의 ‘새’와 ‘새로운 책’의 ‘새로운’'),
+ duel('xba', 'ad', 'a', '‘빨리 달리다’의 ‘빨리’와 ‘빠르게 달리다’의 ‘빠르게’'),
+ { id:'al5', g:'모두 섞기', goals:['ch','yo','su','gw','do'], name:'다섯 갈래 섞기', def:'체언·용언·수식언·관계언·독립언이 번갈아 목표로 나옴' },
+ { id:'al9', g:'모두 섞기', goals:['n','pn','nu','v','a','dt','ad','jo','in'], name:'9품사 섞기', def:'아홉 품사가 번갈아 목표로 나옴' }
+];
+const MODE_GROUPS = ['형태', '기능', '의미', '짝 구별', '모두 섞기'];
+const MISSIONS = MODES.map(m => ({ ...m, name:m.name + (m.duel ? ' 구별' : m.goals.length > 1 ? '' : ' 먹기') }));
 const SPEEDS = [ { n:1, name:'느긋하게' }, { n:2, name:'보통' }, { n:3, name:'빠르게' } ];
 const TIMES = [60, 120, 180];
 
@@ -179,7 +210,7 @@ const isMode = o => String(o.cls) === '0' && String(o.no) === '0';
 function modeOf(d){ const p = d && (d.people || []).find(isMode); if (!p) return null; const a = String(p.name).split('|'), M = MISSIONS.find(m => m.id === a[0]); return M && SPEEDS[a[1]-1] ? { M, sp:SPEEDS[a[1]-1], sec:+a[2] } : null; }
 function drawPick(){
   const row = (t, h) => `<div class="pg"><span>${t}</span><div>${h}</div></div>`, b = (k, v, n, on) => `<button class="pk ${on ? 'on' : ''}" data-k="${k}" data-v="${v}">${n}</button>`;
-  $('mPick').innerHTML = row('목표', MISSIONS.map(m => b('m', m.id, m.name, m.id === pickM)).join('')) +
+  $('mPick').innerHTML = MODE_GROUPS.map(g => row(g, MODES.filter(m => m.g === g).map(m => b('m', m.id, m.name, m.id === pickM)).join(''))).join('') +
     row('속도', SPEEDS.map(s => b('s', s.n, s.name, s.n === pickS)).join('')) + row('시간', TIMES.map(t => b('t', t, t/60 + '분', t === pickT)).join(''));
 }
 
@@ -204,7 +235,7 @@ function shown(name){
 
 // ── 대결 번호가 없으면 입력 화면 ──
 if (!CODE || !/^[0-9A-Za-z가-힣_-]{1,20}$/.test(CODE)) {
-  $('app').innerHTML = `<div class="ask"><h1>⚔️ 가변어·불변어 스네이크 대결 순위</h1>
+  $('app').innerHTML = `<div class="ask"><h1>⚔️ 품사 스네이크 대결 순위</h1>
     <p>학생들에게 준 대결 번호를 적어 주세요.<br>(게임 주소 끝의 <b>?battle=</b> 뒤 번호)</p>
     <input id="code" placeholder="예: 1234" maxlength="20" autofocus>
     <button onclick="go()">순위 보기</button></div>`;
@@ -280,7 +311,7 @@ function render(){
   const time = lastOk ? new Date(lastOk).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '불러오는 중…';
 
   let h = `<div class="top">
-    <div class="title">⚔️ 가변어·불변어 스네이크 대결</div>
+    <div class="title">⚔️ 품사 스네이크 대결</div>
     <div class="chip">대결 번호 ${esc(CODE)}</div>
     <div class="live ${data && !ok ? 'bad' : ''}"><span class="dot"></span>${data && !ok ? '연결 끊김 · 다시 시도 중' : time}</div>
     <div class="round">${roundUi()}</div>

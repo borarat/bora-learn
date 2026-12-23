@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<!-- G109 가변어·불변어 스네이크 · 문법 1학년 · [9국04-03](2022) · 제작일 2026.12.24
-     학생은 이 게임에서 낱말의 형태가 변하는지를 판단하고 뱀을 조작한다. 먹은 가변어는 활용한 두 칸, 불변어는 한 칸이 몸에 붙는다
-     연습: 주소 그대로 열기 / 대결: 주소 끝에 ?battle=대결번호 (목표·속도·시간은 가변어_불변어_스네이크_대결순위.html 에서 선생님이 고름)
-     낱말 자료·해설은 품사 두더지 대결(G108)과 같고, 바다·사고·어머니처럼 어미가 붙은 듯 보이는 낱말 14개를 더함. 판정 근거: 국어 개념판정기준표 2-2·2-3 -->
+<!-- G109 품사 스네이크 · 문법 1학년 · [9국04-03](2022) · 제작일 2026.12.24
+     학생은 이 게임에서 밑줄 친 낱말의 갈래(형태·기능·의미)를 판단하고 뱀을 조작한다. 먹은 가변어는 활용한 두 칸, 불변어는 한 칸이 몸에 붙는다
+     2026.12.24 '가변어·불변어 스네이크'를 품사 전체로 넓히고 이름을 바꿈(교사 요청). 꼬리 글자는 방금 먹은 말만 보임
+     연습: 주소 그대로 열기 / 대결: 주소 끝에 ?battle=대결번호 (목표·속도·시간은 품사_스네이크_대결순위.html 에서 선생님이 고름)
+     목표·낱말 자료·해설은 품사 두더지 대결(G108)과 같고, 바다·사고·어머니처럼 어미가 붙은 듯 보이는 낱말 14개를 더함. 판정 근거: 국어 개념판정기준표 2-2·2-3 -->
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>가변어·불변어 스네이크</title>
+<title>품사 스네이크</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -319,6 +320,15 @@ body:not(.battle) .only-battle{display:none!important;}
 #cbn.no{top:22%;font-size:clamp(20px,2.3vw,30px);padding:14px 34px;background:linear-gradient(135deg,#c62828,#ef5350);}
 @media (max-width:900px){.playBody{grid-template-columns:minmax(0,1fr);grid-template-areas:"arena" "side";}.pAsk,.pAte{display:none;}.pairs{grid-template-columns:1fr;}}
 @media (max-width:599px){.m3block{display:block;}#startBtn{display:none;}}
+
+.mg .pick{min-height:42px;padding:3px 11px;font-size:15.5px;}
+.modeDef{margin-top:10px;background:#EAF8F7;color:var(--th-ink);border-radius:10px;padding:8px 14px;font-size:15px;font-weight:700;line-height:1.5;word-break:keep-all;}
+.startGrid{grid-template-columns:1fr 1.45fr;}
+.mg{grid-template-columns:74px 1fr;gap:6px 10px;} .mg .gl{padding:10px 2px;} .mg .gb{gap:6px;} .mg .pick{padding:3px 10px;font-size:15px;min-height:40px;}
+.colR .pickLabel{margin-bottom:6px;} .colR .box{padding:12px 16px;}
+.colR .startBtn{position:sticky;bottom:12px;z-index:5;}
+.startBody{padding-top:26px;} .titleWrap{margin-bottom:16px;}
+@media (max-width:900px){.startGrid{grid-template-columns:1fr;}}
 </style></head>
 <body>
 <section id="startScreen" class="screen active">
@@ -327,7 +337,7 @@ body:not(.battle) .only-battle{display:none!important;}
   <div class="startBody">
    <div class="titleWrap">
     <img class="mascot" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIQAAACxCAMAAAAyLeWLAAAB/lBMVEUAAABMNSXZ1s7hupPcto7alVnNxba4uryMqcKptsLQiEyTp7jTmmfXpXTkwZxGLBvipW3i2snLeDWcscPUrIR8osLnx6NqSDBNMR7FvbLb0b2telCoq6vGxsb7+vqth2eHm6ivpJaMZ0rhmlvgnWGLeGm2g1ipmozGfUJtWEjTgTySlpVaRDS2lHXo6OeVhXbk4dl0UjmdsL6+wL1ELiDFbCd4mraGWDe8wcLGxsaXc1Z4ZVZ8oL77+vo6JhhiPSWoq6uTjIa4urzZ1s6DXELwsnh6bWK8dTuSYzwIBQUbFRNuOBZ3Qh3groDi0rsqHRdMNSWcoJuvpJbFvbLi2sl1nsKSlpWzajKptsLawZ7Nxbbo6OdtWEiLeGmpmowxIyF7c2l+lJ2BTSeTjIa2WBG8YhyjbUXd4eLk4dk8MS1ELiBlT0B4ZVaVhXaTp7imf2GvpJbAZh3An4De3+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADGtm7NAAAAgHRSTlMA///////////////////////////////////////////////////////////////////////////c////3P//3P/c3P///////////////9z/3Nzc/9z/3P/c3Nzc3P/////c/////9z/3P/c3Nz/oP///wAAAAAAAAAAAAAAAKaTQcIAABeqSURBVHja7VwHd+JItl4kUUpVKCAjhMjYYINxTh2me3q6e3vyvNnZ3dmcw8vx/5/z7r1VEghjLLfp3XPeebVjaANWffrud0PdKvYHP/j/sa3xC5Ml7cmrSdLRnvxdAPwjm+wdVPIRH+wN/sZAnhwfVJpepTi8SnzMPvqbQdg79C4q68fhr/8mED5+VvEqm8bBJx8cw68r9w7v4DcfFMJP72EhG3u//GAQXv+wHIRKpXn4iw+E4buDshhwfCBFxg/BUPnnD4Hhk8oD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" alt="보라라샘 마스코트">
-    <div><h1 class="title">가변어·불변어 스네이크</h1><div class="subtitle">🐍 밑줄 친 낱말의 형태가 변하는지 판단하며 몸을 늘리기</div></div>
+    <div><h1 class="title">품사 스네이크</h1><div class="subtitle">🐍 밑줄 친 낱말의 갈래를 판단하며 몸을 늘리기</div></div>
     <svg class="keyArt" viewBox="0 0 270 116" aria-hidden="true" font-family="'Noto Sans KR','Malgun Gothic',sans-serif" font-weight="700" text-anchor="middle">
      <path d="M20 88H84V44H232" fill="none" stroke="#2A9D9D" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/>
      <circle cx="236" cy="44" r="21" fill="#1F7F7F"/><circle cx="243" cy="36" r="5.5" fill="#fff"/><circle cx="243" cy="52" r="5.5" fill="#fff"/><circle cx="245" cy="36" r="2.6" fill="#222"/><circle cx="245" cy="52" r="2.6" fill="#222"/>
@@ -344,23 +354,24 @@ body:not(.battle) .only-battle{display:none!important;}
       <p>벽은 반대쪽으로 통과해요. 몸에 부딪히면 꼬리만 짧아져요.</p>
       <p>잘못 먹으면 해설을 읽고 한 번 더 골라요.</p>
       <div class="ruleChips"><div class="chip"><span class="k">한 번에 정답</span><span class="v">+10</span></div><div class="chip"><span class="k">3~4연속</span><span class="v">+5 더</span></div><div class="chip"><span class="k">5연속부터</span><span class="v">+10 더</span></div><div class="chip"><span class="k">잘못 먹음</span><span class="v">−5</span></div></div>
-      <p style="margin-top:9px">다시 골라 맞히면 +5점이에요. <span class="no-battle">한 단계는 15문제, 만점은 270점이에요.</span></p>
+      <p style="margin-top:9px">다시 골라 맞히면 +5점이에요. <span class="no-battle">한 판은 15문제, 만점은 270점이에요.</span></p>
      </div>
-     <div class="box concept"><div class="boxTitle">🔍 가변어와 불변어</div>
-      <div class="crow2"><b>가변어</b><span>문장에서 쓰일 때 <b>형태가 변하는</b> 단어<br>동사, 형용사, 조사 ‘이다’</span></div>
-      <div class="crow2"><b>불변어</b><span>문장에서 쓰일 때 <b>형태가 변하지 않는</b> 단어<br>명사, 대명사, 수사, 관형사, 부사, 조사(‘이다’ 빼고), 감탄사</span></div>
-      <p>‘-고, -니, -어’를 붙여 형태를 바꿀 수 있는지 확인해요.</p>
-      <div class="pairs"><div><u class="t">새로운</u> 책 <b>가변어</b><br><small>새롭고, 새로우니, 새로워</small></div><div><u class="t">새</u> 책 <b>불변어</b><br><small>‘새고, 새니’로 쓸 수 없음</small></div><div><u class="t">빠르게</u> 달리다 <b>가변어</b><br><small>빠르고, 빠르니, 빨라</small></div><div><u class="t">빨리</u> 달리다 <b>불변어</b><br><small>‘빨리고, 빨리니’로 쓸 수 없음</small></div></div>
+     <div class="box concept"><div class="boxTitle">🔍 낱말을 나누는 세 가지 기준</div>
+      <div class="crow2"><b>형태</b><span>형태가 변하면 <b>가변어</b>, 변하지 않으면 <b>불변어</b><br>‘-고, -니, -어’를 붙여 확인해요.</span></div>
+      <div class="crow2"><b>기능</b><span><b>체언 · 용언 · 수식언 · 관계언 · 독립언</b><br>문장에서 하는 일을 봐요.</span></div>
+      <div class="crow2"><b>의미</b><span><b>명사 · 대명사 · 수사 · 동사 · 형용사 · 관형사 · 부사 · 조사 · 감탄사</b></span></div>
+      <div class="boxTitle" style="margin-top:14px">⚖️ 헷갈리기 쉬운 짝</div>
+      <div class="pairs"><div><u class="t">세</u> 명 <b>관형사</b><br><small>뒤의 ‘명’을 꾸밈</small></div><div><u class="t">셋</u>이 왔다 <b>수사</b><br><small>꾸미지 않고 조사가 붙음</small></div><div><u class="t">새</u> 책 <b>관형사</b><br><small>체언 ‘책’을 꾸밈</small></div><div><u class="t">새로운</u> 책 <b>형용사</b><br><small>기본형 ‘새롭다’가 있음</small></div><div><u class="t">빨리</u> 달리다 <b>부사</b><br><small>용언 ‘달리다’를 꾸밈</small></div><div>아이가 쑥쑥 <u class="t">큰다</u> <b>동사</b><br><small>‘키가 크다’라면 형용사</small></div></div>
      </div>
     </div>
     <div class="col colR">
-     <div class="box"><div class="pickLabel">🎯 무엇을 먹을까요?</div><div class="stagePick" id="stagePick"></div>
+     <div class="box"><div class="pickLabel">🎯 무엇을 먹을까요?</div><div class="mg" id="modePick"></div><div class="modeDef" id="modeDef"></div>
       <div class="pickLabel" style="margin-top:14px">⚡ 뱀의 속도</div><div class="pickRow three" id="speedPick"></div></div>
      <div class="m3block">💻 <b>이 게임은 노트북에서 열어주세요</b><br>키보드로 조작하는 게임이라 휴대폰에서는 제대로 동작하지 않습니다.</div>
      <button class="startBtn" id="startBtn">▶️ 연습 시작</button>
     </div>
    </div>
-   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg" id="lastMod">최종 수정 2026.12.24 00:25</span></div>
+   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg" id="lastMod">최종 수정 2026.12.24 01:59</span></div>
    <div class="privacy" id="privIntro"></div>
   </div>
  </div>
@@ -368,7 +379,7 @@ body:not(.battle) .only-battle{display:none!important;}
 
 <section id="playScreen" class="screen">
  <div class="wrap">
-  <div class="band"><span>문법<span class="goal"> · <span id="bandStage"></span>밑줄 친 낱말의 형태가 변하는지 판단한다</span></span><span id="bandRight"></span></div>
+  <div class="band"><span>문법<span class="goal"> · <span id="bandStage"></span>밑줄 친 낱말의 갈래를 판단한다</span></span><span id="bandRight"></span></div>
   <div class="timebar"><i id="timeBar"></i></div>
   <div class="playBody">
    <div class="arenaWrap"><div class="guide" id="guide"></div><canvas id="arena" role="img" aria-label="스네이크 게임판"></canvas></div>
@@ -408,8 +419,8 @@ body:not(.battle) .only-battle{display:none!important;}
    </div>
    <div class="btnRow two"><button class="btn" id="dlWrongBtn">📝 오답노트 JPG</button><button class="btn" id="dlReportBtn">📊 학습 리포트 JPG</button></div>
    <div class="tryOther no-battle" id="tryOther"></div>
-   <div class="btnRow three no-battle"><button class="btn" id="btnNextStage">➡️ 다음 단계로</button><button class="btn sec" id="btnRetry">🔄 이 단계 한 판 더 (새 낱말)</button><button class="btn sec" id="btnHome">🏠 시작화면으로 (목표·속도 바꾸기)</button></div>
-   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg">최종 수정 2026.12.24 00:25</span></div>
+   <div class="btnRow three no-battle"><button class="btn" id="btnNextStage">➡️ 다음 목표</button><button class="btn sec" id="btnRetry">🔄 같은 목표 한 판 더 (새 낱말)</button><button class="btn sec" id="btnHome">🏠 목표·속도 고르기</button></div>
+   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg">최종 수정 2026.12.24 01:59</span></div>
    <div class="privacy" id="privEnd"></div>
   </div>
  </div>
@@ -424,7 +435,7 @@ body:not(.battle) .only-battle{display:none!important;}
 <div id="fsCover" style="display:none;position:fixed;inset:0;background:rgba(255,255,255,.98);z-index:8000;justify-content:center;align-items:center;text-align:center"><div style="max-width:540px;padding:28px"><div style="font-size:52px;line-height:1">🖥️</div><div id="fsTitle" style="font-size:25px;font-weight:800;color:#c62828;margin-top:12px"></div><div id="fsText" style="font-size:17px;margin-top:10px;line-height:1.7"></div><button class="btn" id="fsBtn" style="margin-top:18px;padding:14px 28px;font-size:19px"></button></div></div>
 <div id="cbn"></div><canvas id="cbnFx"></canvas>
 <div id="battleOverlay"><div class="bx">
- <div style="font-size:38px">⚔️</div><h2>가변어·불변어 스네이크 대결</h2><p id="battleInfo"></p>
+ <div style="font-size:38px">⚔️</div><h2>품사 스네이크 대결</h2><p id="battleInfo"></p>
  <div class="m3block" id="bM3">💻 <b>이 게임은 노트북에서 열어주세요</b><br>키보드로 조작하는 게임이에요.</div><div id="bForm"><div style="display:flex;gap:10px;margin-bottom:10px"><label>반<input id="bCls" maxlength="2" inputmode="numeric" placeholder="예: 1"></label><label>번호<input id="bNo" maxlength="2" inputmode="numeric" placeholder="예: 7"></label></div>
   <label>이름<input id="bName" maxlength="10" placeholder="예: 김민준"></label><div id="bMsg"></div><button class="startBtn" id="bStart">⚔️ 대결 참가</button></div>
  <div id="bWait" style="display:none"><div style="font-size:42px">⏳</div><div class="big">선생님이 시작하면 바로 시작돼요</div><div id="bWho" style="font-weight:700"></div><div id="bWaitMsg" style="font-size:14px;color:var(--muted);margin:6px 0 10px"></div><button class="sideBtn" id="bEdit" style="padding:6px 16px">이름 고치기</button></div>
@@ -433,24 +444,50 @@ body:not(.battle) .only-battle{display:none!important;}
 
 <script>
 // ═══ 설정 ═══
-const GAME_CONFIG = { gameCode:'G109', gameName:'가변어·불변어 스네이크' };
-const MADE_DATE = '2026.12.24', LAST_MOD = '2026.12.24 00:25';
+const GAME_CONFIG = { gameCode:'G109', gameName:'품사 스네이크' };
+const MADE_DATE = '2026.12.24', LAST_MOD = '2026.12.24 01:59';
 const BATTLE_URL = 'https://script.google.com/macros/s/AKfycbydq5_uFWAVm4CE1hDBYYeqi9IpQqUNOpXwBRzoA7kw8N01qvpd6bDjn8igJ5-eatokLg/exec';   // 공용 대결 기록 웹앱(품사 점프·두더지 대결과 같은 주소)
-const DASH_PAGE = '가변어_불변어_스네이크_대결순위.html';
+const DASH_PAGE = '품사_스네이크_대결순위.html';
 const STANDARD = { code:'9국04-03', text:'품사의 종류와 특성을 이해하고 국어 자료를 분석한다.' };
 const N_Q = 15, BASE_POINT = 10, RETRY_POINT = 5, WRONG_PENALTY = 5;
 const comboBonus = n => n >= 5 ? 10 : n >= 3 ? 5 : 0;
 const MAX_SCORE = Array.from({ length:N_Q }, (_, i) => BASE_POINT + comboBonus(i + 1)).reduce((a, b) => a + b, 0);
-// 목표. t = 정답 낱말의 유형 비중, 오답 두 개는 반대쪽 목표의 비중으로 뽑는다
-const GOALS = {
- var:{ id:'var', name:'가변어', other:'inv', def:'문장에서 쓰일 때 형태가 변하는 단어', ask:'‘-고, -니, -어’를 붙여 형태를 바꿀 수 있나요?', t:{ '동사':4, '형용사':4, '이다':2 } },
- inv:{ id:'inv', name:'불변어', other:'var', def:'문장에서 쓰일 때 형태가 변하지 않는 단어', ask:'‘-고, -니, -어’를 붙이면 말이 안 되나요?', t:{ '관형사':3, '부사':3, '명사':2, '조사':2, '대명사':1, '수사':1, '감탄사':1 } }
-};
-const STAGES = [
- { id:'var', name:'가변어 먹기', sub:'형태가 변하는 낱말' },
- { id:'inv', name:'불변어 먹기', sub:'형태가 변하지 않는 낱말' },
- { id:'mix', name:'목표를 바꿔 가며 먹기', sub:'가변어와 불변어가 번갈아 목표로 나옴' }
+// 목표(품사 두더지 대결과 같은 자료). t = 정답 낱말의 유형 비중, o = 섞여 나오는 다른 낱말의 비중(헷갈리는 유형을 더 자주)
+const GOAL_LIST = [
+ {id:'var',g:'형태',name:'가변어',def:'문장에서 쓰일 때 형태가 변하는 단어',ask:'‘-고, -니, -어’를 붙여 형태를 바꿀 수 있나요?',t:{'동사':4,'형용사':4,'이다':2},o:{'관형사':3,'부사':3,'명사':2,'조사':2,'대명사':1,'수사':1,'감탄사':1}},
+ {id:'inv',g:'형태',name:'불변어',def:'문장에서 쓰일 때 형태가 변하지 않는 단어',ask:'‘-고, -니, -어’를 붙이면 말이 안 되나요?',t:{'관형사':3,'부사':3,'명사':2,'조사':2,'대명사':1,'수사':1,'감탄사':1},o:{'동사':4,'형용사':4,'이다':2}},
+ {id:'ch',g:'기능',name:'체언',def:'문장에서 주로 주어나 목적어 등으로 쓰이는 단어',ask:'이름·대신하는 말·수량이나 순서를 나타내나요?',t:{'명사':3,'대명사':3,'수사':3},o:{'관형사':3,'조사':2,'부사':1,'동사':1,'형용사':1,'감탄사':1}},
+ {id:'yo',g:'기능',name:'용언',def:'주로 주어의 움직임, 상태나 성질을 서술하는 단어',ask:'기본형 ‘-다’로 되돌릴 수 있고, 움직임이나 상태를 나타내나요?',t:{'동사':4,'형용사':4},o:{'관형사':3,'부사':3,'이다':2,'명사':2,'조사':1,'감탄사':1}},
+ {id:'su',g:'기능',name:'수식언',def:'다른 말을 꾸며 주는 단어',ask:'뒤의 말을 꾸미면서, 형태는 바뀌지 않나요?',t:{'관형사':4,'부사':4},o:{'형용사':4,'동사':2,'대명사':2,'수사':2,'명사':1,'감탄사':1}},
+ {id:'gw',g:'기능',name:'관계언',def:'다른 말에 붙어 문법적 관계를 나타내거나 특별한 뜻을 더해 주는 단어',ask:'앞말에 붙어 관계나 뜻을 더해 주나요?',t:{'조사':3,'이다':1},o:{'명사':3,'대명사':2,'수사':1,'동사':1,'형용사':1,'관형사':1,'부사':1,'감탄사':1}},
+ {id:'do',g:'기능',name:'독립언',def:'다른 단어와 관계를 맺지 않고 독립적으로 쓰이는 단어',ask:'놀람·부름·대답을 나타내며 따로 떨어져 쓰이나요?',t:{'감탄사':1},o:{'명사':4,'대명사':2,'부사':2,'조사':2,'수사':2,'동사':1,'관형사':1}},
+ {id:'n',g:'의미',name:'명사',def:'대상의 이름을 나타내는 단어',ask:'사람·사물·장소·생각의 이름인가요?',t:{'명사':1},o:{'대명사':3,'수사':2,'관형사':2,'형용사':2,'조사':2,'동사':1,'부사':1,'감탄사':1}},
+ {id:'pn',g:'의미',name:'대명사',def:'대상의 이름을 대신하여 나타내는 단어',ask:'사람·사물·장소의 이름을 대신하나요?',t:{'대명사':1},o:{'관형사':4,'명사':3,'수사':2,'부사':1,'조사':1,'감탄사':1}},
+ {id:'nu',g:'의미',name:'수사',def:'수량이나 순서를 나타내는 단어',ask:'수량이나 순서를 나타내면서, 뒤의 체언을 꾸미지 않나요?',t:{'수사':1},o:{'관형사':4,'명사':3,'대명사':2,'부사':1,'조사':1,'감탄사':1}},
+ {id:'v',g:'의미',name:'동사',def:'대상의 움직임을 나타내는 단어',ask:'‘-는다/-ㄴ다’, ‘-자’를 붙이면 자연스러운가요?',t:{'동사':1},o:{'형용사':5,'명사':2,'부사':2,'이다':1,'관형사':1}},
+ {id:'a',g:'의미',name:'형용사',def:'대상의 상태나 성질을 나타내는 단어',ask:'기본형으로 되돌렸을 때 ‘-는다/-ㄴ다’가 어색한가요?',t:{'형용사':1},o:{'동사':4,'관형사':3,'부사':3,'명사':1,'이다':1}},
+ {id:'dt',g:'의미',name:'관형사',def:'체언 앞에서 그 체언을 꾸며 주는 단어',ask:'체언을 꾸미면서, 기본형 ‘-다’로 되돌릴 수 없나요?',t:{'관형사':1},o:{'형용사':4,'부사':3,'대명사':3,'수사':2,'동사':2}},
+ {id:'ad',g:'의미',name:'부사',def:'용언이나 다른 부사, 문장 전체 등을 꾸며 주는 단어',ask:'용언·부사·문장 전체를 꾸미면서, 형태가 바뀌지 않나요?',t:{'부사':1},o:{'형용사':4,'관형사':4,'명사':1,'동사':1,'대명사':1,'감탄사':1}},
+ {id:'jo',g:'의미',name:'조사',def:'다른 말에 붙어 문법적 관계를 나타내거나 특별한 뜻을 더해 주는 단어',ask:'앞말에 붙어 관계나 뜻을 더해 주나요?',t:{'조사':3,'이다':1},o:{'명사':3,'대명사':2,'수사':1,'동사':1,'형용사':1,'관형사':1,'부사':1,'감탄사':1}},
+ {id:'in',g:'의미',name:'감탄사',def:'놀람이나 느낌, 부름, 대답을 나타내는 단어',ask:'놀람·느낌·부름·대답을 나타내며 따로 떨어져 쓰이나요?',t:{'감탄사':1},o:{'명사':4,'대명사':2,'부사':2,'조사':2,'수사':2,'동사':1,'관형사':1}}
 ];
+const GOALS = {}; GOAL_LIST.forEach(g => GOALS[g.id] = g);
+// 고르는 활동. goals가 여럿이면 2~3문제마다 목표가 바뀐다. duel = 두 갈래가 서로만 섞여 나온다
+const duel = (id, a, b, why) => ({ id, g:'짝 구별', duel:true, goals:[a, b], name:GOALS[a].name + ' ↔ ' + GOALS[b].name, def:why });
+const MODES = [
+ ...GOAL_LIST.map(g => ({ id:g.id, g:g.g, goals:[g.id], name:g.name, def:g.def })),
+ duel('xvi', 'var', 'inv', '형태가 변하는 단어와 변하지 않는 단어'),
+ duel('xva', 'v', 'a', '움직임을 나타내는 단어와 상태·성질을 나타내는 단어'),
+ duel('xdn', 'dt', 'nu', '‘세 명’의 ‘세’와 ‘셋이 왔다’의 ‘셋’'),
+ duel('xdb', 'dt', 'ad', '체언을 꾸미는 단어와 용언 등을 꾸미는 단어'),
+ duel('xdp', 'dt', 'pn', '‘그 책’의 ‘그’와 ‘그가 왔다’의 ‘그’'),
+ duel('xda', 'dt', 'a', '‘새 책’의 ‘새’와 ‘새로운 책’의 ‘새로운’'),
+ duel('xba', 'ad', 'a', '‘빨리 달리다’의 ‘빨리’와 ‘빠르게 달리다’의 ‘빠르게’'),
+ { id:'al5', g:'모두 섞기', goals:['ch','yo','su','gw','do'], name:'다섯 갈래 섞기', def:'체언·용언·수식언·관계언·독립언이 번갈아 목표로 나옴' },
+ { id:'al9', g:'모두 섞기', goals:['n','pn','nu','v','a','dt','ad','jo','in'], name:'9품사 섞기', def:'아홉 품사가 번갈아 목표로 나옴' }
+];
+const MODE_GROUPS = ['형태', '기능', '의미', '짝 구별', '모두 섞기'];
+const modeOf = id => MODES.find(m => m.id === id);
 const SPEEDS = [ { n:1, name:'느긋하게', ms:240 }, { n:2, name:'보통', ms:175 }, { n:3, name:'빠르게', ms:125 } ];
 const TIMES = [60, 120, 180];
 const COLS = 18, ROWS = 10, MAX_BODY = 16;   // 게임판 칸 수, 몸통 최대 길이(넘으면 오래된 꼬리부터 떨어짐)
@@ -891,16 +928,16 @@ const RAW = {
 };
 // 유형(품사) — 가변어인 조사 ‘이다’는 따로 센다
 const KINDS = {
- '명사':{emoji:'📦',base:100,pos:'명사',v:false,tip:'조사가 붙은 것을 형태가 변한 것으로 보지 마세요. ‘바다가, 바다를’에서 ‘바다’는 그대로이므로 불변어입니다. ‘바다, 사고’처럼 끝 글자가 어미와 비슷한 이름도 조심하세요.'},
- '대명사':{emoji:'👉',base:200,pos:'대명사',v:false,tip:'밑줄 친 말만 떼어 보세요. ‘나는, 나를’에서 바뀐 것은 뒤의 조사이고 ‘나’는 그대로이므로 불변어입니다.'},
- '수사':{emoji:'🔢',base:300,pos:'수사',v:false,tip:'밑줄 친 말만 떼어 보세요. ‘하나를, 하나가’에서 바뀐 것은 뒤의 조사이고 ‘하나’는 그대로이므로 불변어입니다.'},
- '동사':{emoji:'🏃',base:400,pos:'동사',v:true,tip:'기본형 ‘-다’로 되돌려 보세요. ‘달리는 → 달리다’처럼 되돌아가고 ‘달리고, 달리니’로 바뀌면 가변어입니다.'},
- '형용사':{emoji:'🎨',base:500,pos:'형용사',v:true,tip:'꾸미는 자리에 있어도 기본형으로 되돌려 보세요. ‘예쁜 → 예쁘다’처럼 되돌아가고 ‘예쁘고, 예쁘니’로 바뀌면 가변어입니다.'},
- '관형사':{emoji:'🏷️',base:600,pos:'관형사',v:false,tip:'꾸미는 말이라고 모두 형태가 변하지는 않습니다. ‘새고, 새니’처럼 쓸 수 없는 ‘새’는 불변어, ‘새롭고, 새로우니’로 바뀌는 ‘새로운’은 가변어입니다.'},
- '부사':{emoji:'💨',base:700,pos:'부사',v:false,tip:'‘-고, -니’를 붙여 보세요. ‘빨리고, 빨리니’는 말이 안 되니 불변어, ‘빠르고, 빠르니’가 되는 ‘빠르게’는 가변어입니다.'},
- '조사':{emoji:'🔗',base:800,pos:'조사',v:false,tip:'조사 가운데 ‘이다’만 형태가 변합니다. ‘도, 만, 까지’ 같은 조사에는 ‘-고, -니’를 붙일 수 없으니 불변어입니다.'},
- '이다':{emoji:'🔀',base:900,pos:'조사',v:true,label:'조사 ‘이다’',tip:'‘이고, 이니, 이어서’로 바꿔 보세요. 조사 가운데 ‘이다’만 형태가 변하는 가변어입니다.'},
- '감탄사':{emoji:'📣',base:1000,pos:'감탄사',v:false,tip:'‘앗, 네, 그래’는 어디에 쓰여도 모양이 그대로입니다. ‘-고, -니’를 붙일 수 없으니 불변어입니다.'}
+ '명사':{emoji:'📦',base:100,pos:'명사',v:false,tipForm:'조사가 붙은 것을 형태가 변한 것으로 보지 마세요. ‘바다가, 바다를’에서 ‘바다’는 그대로이므로 불변어입니다. ‘바다, 사고’처럼 끝 글자가 어미와 비슷한 이름도 조심하세요.', tip:'“대상의 이름인가?”를 물어보세요. ‘마리, 개’처럼 세는 단위도 이름이라 명사이고, 부르는 자리에 있는 이름도 명사입니다.'},
+ '대명사':{emoji:'👉',base:200,pos:'대명사',v:false,tipForm:'밑줄 친 말만 떼어 보세요. ‘나는, 나를’에서 바뀐 것은 뒤의 조사이고 ‘나’는 그대로이므로 불변어입니다.', tip:'뒤에 조사가 붙는지 보세요. ‘그가’는 대명사, ‘그 책’처럼 체언을 꾸미면 관형사입니다.'},
+ '수사':{emoji:'🔢',base:300,pos:'수사',v:false,tipForm:'밑줄 친 말만 떼어 보세요. ‘하나를, 하나가’에서 바뀐 것은 뒤의 조사이고 ‘하나’는 그대로이므로 불변어입니다.', tip:'뒤의 체언을 꾸미는지 보세요. ‘하나를’처럼 조사가 붙으면 수사, ‘한 개’처럼 꾸미면 관형사입니다.'},
+ '동사':{emoji:'🏃',base:400,pos:'동사',v:true,tipForm:'기본형 ‘-다’로 되돌려 보세요. ‘달리는 → 달리다’처럼 되돌아가고 ‘달리고, 달리니’로 바뀌면 가변어입니다.', tip:'기본형으로 되돌린 뒤 ‘-는다/-ㄴ다’, ‘-자’를 붙여 보세요. ‘달린다, 달리자’처럼 자연스러우면 동사입니다.'},
+ '형용사':{emoji:'🎨',base:500,pos:'형용사',v:true,tipForm:'꾸미는 자리에 있어도 기본형으로 되돌려 보세요. ‘예쁜 → 예쁘다’처럼 되돌아가고 ‘예쁘고, 예쁘니’로 바뀌면 가변어입니다.', tip:'꾸미는 자리에 있어도 기본형으로 되돌려 보세요. ‘예쁜 → 예쁘다’처럼 되돌아가면 관형사가 아니라 형용사입니다.'},
+ '관형사':{emoji:'🏷️',base:600,pos:'관형사',v:false,tipForm:'꾸미는 말이라고 모두 형태가 변하지는 않습니다. ‘새고, 새니’처럼 쓸 수 없는 ‘새’는 불변어, ‘새롭고, 새로우니’로 바뀌는 ‘새로운’은 가변어입니다.', tip:'뒤의 체언을 꾸미는지, 그러면서 ‘-고, -니’로 바꿀 수 없는지 함께 보세요. ‘새 책’은 되고 ‘새고’는 안 되니 관형사입니다.'},
+ '부사':{emoji:'💨',base:700,pos:'부사',v:false,tipForm:'‘-고, -니’를 붙여 보세요. ‘빨리고, 빨리니’는 말이 안 되니 불변어, ‘빠르고, 빠르니’가 되는 ‘빠르게’는 가변어입니다.', tip:'꾸밈을 받는 말을 찾아보세요. 용언·부사·문장 전체를 꾸미고 형태가 바뀌지 않으면 부사입니다. ‘빠르게’는 ‘빠르다’로 되돌아가니 형용사예요.'},
+ '조사':{emoji:'🔗',base:800,pos:'조사',v:false,tipForm:'조사 가운데 ‘이다’만 형태가 변합니다. ‘도, 만, 까지’ 같은 조사에는 ‘-고, -니’를 붙일 수 없으니 불변어입니다.', tip:'앞말에 붙어 있는지 보세요. 홀로 쓰지 못하지만 하나의 단어로 인정되는 말이 조사입니다.'},
+ '이다':{emoji:'🔀',base:900,pos:'조사',v:true,label:'조사 ‘이다’',tipForm:'‘이고, 이니, 이어서’로 바꿔 보세요. 조사 가운데 ‘이다’만 형태가 변하는 가변어입니다.', tip:'‘이고, 이니, 이어서’로 바꿔 보세요. 조사 가운데 ‘이다’만 형태가 변하는 가변어입니다.'},
+ '감탄사':{emoji:'📣',base:1000,pos:'감탄사',v:false,tipForm:'‘앗, 네, 그래’는 어디에 쓰여도 모양이 그대로입니다. ‘-고, -니’를 붙일 수 없으니 불변어입니다.', tip:'그 말을 빼도 뒤 문장이 그대로인지 보고, 이름을 부르는 말인지도 확인하세요. ‘엄마, 민수’ 같은 이름은 명사입니다.'}
 };
 const WORDS = [];
 Object.keys(RAW).forEach(k => RAW[k].forEach((r, i) => {
@@ -923,8 +960,12 @@ const kLabel = k => KINDS[k].label || k;
 const phrase = w => esc(w.pre) + '<u class="t">' + esc(w.w) + '</u>' + esc(w.post);
 const plain = w => w.pre + '[' + w.w + ']' + w.post;
 const formOf = w => w.v ? '가변어' : '불변어';
-const answerOf = w => formOf(w) + ' · ' + w.pos;
-const whyOf = w => w.detail + (w.detail.includes(w.shape) ? '' : ' ' + w.shape);
+const FUNC = { '명사':'체언', '대명사':'체언', '수사':'체언', '동사':'용언', '형용사':'용언', '관형사':'수식언', '부사':'수식언', '조사':'관계언', '감탄사':'독립언' };
+const kindIn = (w, g) => g === '형태' ? formOf(w) : g === '기능' ? FUNC[w.pos] : w.pos;   // 이번 목표와 같은 기준으로 본 갈래
+const answerOf = (w, goalId) => { const g = GOALS[goalId].g; return g === '의미' ? w.pos : kindIn(w, g) + ' · ' + w.pos; };
+const whyOf = (w, goalId) => w.detail + (GOALS[goalId].g === '형태' ? ' ' + w.shape : '');
+const tipOf = k => modeOf(S.mode.id).goals.every(x => GOALS[x].g === '형태') ? KINDS[k].tipForm : KINDS[k].tip;
+const iga = s => (s.charCodeAt(s.length-1) - 0xAC00) % 28 ? '이' : '가';
 const eul = s => (s.charCodeAt(s.length-1) - 0xAC00) % 28 ? '을' : '를';
 // 먹은 뒤 몸통에 붙는 말: 가변어는 형태를 바꾼 두 칸, 불변어는 그대로 한 칸
 const bodyOf = w => w.v ? w.forms.split(', ').slice(0, 2) : [w.w];
@@ -934,8 +975,8 @@ const USED = {};   // 이 화면에서 나온 횟수. 다음 판에는 안 나�
 function draw(weights, rng, taken, look){
   const ok = w => !taken.some(x => x.id === w.id || x.w === w.w);
   let cand;
-  if(look) cand = WORDS.filter(w => w.look && ok(w));
-  else {
+  if(look) cand = WORDS.filter(w => w.look && w.cat in weights && ok(w));
+  if(!look || !cand.length) {
     const ks = Object.keys(weights); let r = rng()*ks.reduce((a, k) => a + weights[k], 0), kind = ks[ks.length-1];
     for(const k of ks){ r -= weights[k]; if(r < 0){ kind = k; break; } }
     cand = WORDS.filter(w => w.cat === kind && ok(w));
@@ -944,20 +985,22 @@ function draw(weights, rng, taken, look){
   const e = rng() < .45, ed = cand.filter(w => w.edge === e); if(ed.length) cand = ed;
   const w = cand[Math.floor(rng()*cand.length)]; USED[w.id] = (USED[w.id] || 0) + 1; return w;
 }
-function makeQuestion(goalId, rng){
-  const G = GOALS[goalId], O = GOALS[G.other], lookAt = rng() < .4 ? (goalId === 'inv' ? 0 : 1) : -1;   // 바다·어머니·사고처럼 어미가 붙은 듯 보이는 명사를 가끔 섞는다
-  const t = draw(G.t, rng, [], lookAt === 0), a = draw(O.t, rng, [t], lookAt === 1), b = draw(O.t, rng, [t, a]);
+function makeQuestion(mode, goalId, rng){
+  const G = GOALS[goalId], O = mode.duel ? GOALS[mode.goals.find(x => x !== goalId)].t : G.o;
+  // 바다·어머니·사고처럼 어미가 붙은 듯 보이는 명사를, 형태나 용언을 따질 때 가끔 섞는다
+  const inT = goalId === 'inv', inO = ['var', 'yo', 'v', 'a'].includes(goalId) && '명사' in O, look = (inT || inO) && rng() < .4;
+  const t = draw(G.t, rng, [], look && inT), a = draw(O, rng, [t], look && inO), b = draw(O, rng, [t, a]);
   return { goal:goalId, target:t, words:shuffle([t, a, b], rng), wrongs:[], result:null };   // result: first(한 번에 맞힘) retry(다시 골라 맞힘) fail(못 맞힘)
 }
-// 목표가 바뀌는 단계: 2~3문제마다 바꾼다
-function makeGoals(stageId, rng){
-  if(stageId !== 'mix') return () => stageId;
-  let g = rng() < .5 ? 'var' : 'inv', left = 2 + Math.floor(rng()*2);
-  return () => { if(!left){ g = GOALS[g].other; left = 2 + Math.floor(rng()*2); } left--; return g; };
+// 목표가 여럿인 활동은 2~3문제마다(모두 섞기는 1~2문제마다) 목표를 바꾼다. 모두 한 번씩 나온 뒤에 다시 돈다
+function makeGoals(mode, rng){
+  if(mode.goals.length === 1) return () => mode.goals[0];
+  const base = mode.duel ? 2 : 1; let bag = [], g = null, left = 0;
+  return () => { if(!left){ if(!bag.length){ bag = shuffle(mode.goals.slice(), rng); if(bag[bag.length-1] === g) bag.unshift(bag.pop()); } g = bag.pop(); left = base + Math.floor(rng()*2); } left--; return g; };
 }
 
 let S = null, raf = 0, hudT = null;
-let pickStage = 0, pickS = 2;
+let pickM = 'var', pickS = 2;
 let audioCtx = null, muted = false;
 function initAudio(){
   if(!audioCtx){ try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ audioCtx = null; } }
@@ -1005,48 +1048,50 @@ function cbCelebrate(n,pts){const sub=pts!=null&&pts!==''?'+'+pts:'';
 
 
 // ═══ 시작 화면 ═══
-$('stagePick').innerHTML = STAGES.map((s, i) => `<button class="pick" data-g="${i}">${i+1}단계 · ${s.name}<small>${s.sub}</small></button>`).join('');
+$('modePick').innerHTML = MODE_GROUPS.map(g => `<div class="gl">${g}</div><div class="gb">` + MODES.filter(m => m.g === g).map(m => `<button class="pick" data-g="${m.id}">${m.name}</button>`).join('') + '</div>').join('');
 $('speedPick').innerHTML = SPEEDS.map(s => `<button class="pick" data-s="${s.n}">${s.name}</button>`).join('');
 function paintPicks(){
-  document.querySelectorAll('#stagePick .pick').forEach(b => b.classList.toggle('sel', +b.dataset.g === pickStage));
+  document.querySelectorAll('#modePick .pick').forEach(b => b.classList.toggle('sel', b.dataset.g === pickM));
+  $('modeDef').textContent = modeOf(pickM).def;
   document.querySelectorAll('#speedPick .pick').forEach(b => b.classList.toggle('sel', +b.dataset.s === pickS));
 }
-$('startScreen').addEventListener('click', e => { const b = e.target.closest('.pick'); if(!b) return; if(b.dataset.g) pickStage = +b.dataset.g; if(b.dataset.s) pickS = +b.dataset.s; paintPicks(); b.blur(); });
+$('startScreen').addEventListener('click', e => { const b = e.target.closest('.pick'); if(!b) return; if(b.dataset.g) pickM = b.dataset.g; if(b.dataset.s) pickS = +b.dataset.s; paintPicks(); b.blur(); });
 paintPicks();
 function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); $(id).classList.add('active'); document.body.classList.toggle('playing', id === 'playScreen'); window.scrollTo(0, 0); }
 
 // ═══ 시작 안내 → 게임 ═══
 let bannerT = null, bannerGo = null;
-function openBanner(st, sp, sec, seed){
+function openBanner(mode, sp, sec, seed){
   initAudio(); clearInterval(bannerT);
-  const G = GOALS[st];
+  const G = mode.goals.length === 1 && GOALS[mode.goals[0]];
   $('bnM').textContent = G ? G.name + eul(G.name) + ' 먹어라!' : '목표가 바뀌어요!';
-  $('bnDef').innerHTML = G ? `<b>${G.name}</b> · ${esc(G.def)}<br>🔎 ${esc(G.ask)}` : '가변어를 먹다가 불변어를 먹어야 할 때가 있어요.<br>🎯 오른쪽 위의 <b>이번 목표</b>를 보며 하세요.';
+  $('bnDef').innerHTML = (G ? `<b>${G.name}</b> · ${esc(G.def)}<br>🔎 ${esc(G.ask)}` : mode.duel ? mode.goals.map(x => `<b>${GOALS[x].name}</b> · ${esc(GOALS[x].def)}`).join('<br>') + '<br>🎯 오른쪽 위의 <b>이번 목표</b>를 보며 하세요.' : `<b>${mode.name}</b> · ${esc(mode.def)}<br>🎯 오른쪽 위의 <b>이번 목표</b>를 보며 하세요.`);
   $('bannerOverlay').classList.add('active');
-  bannerGo = () => { clearInterval(bannerT); bannerGo = null; $('bannerOverlay').classList.remove('active'); runGame(st, sp, sec, seed); };
+  bannerGo = () => { clearInterval(bannerT); bannerGo = null; $('bannerOverlay').classList.remove('active'); runGame(mode, sp, sec, seed); };
   if(BATTLE){ let n = 6; $('bnHint').textContent = ''; $('bnCount').textContent = n; const until = Date.now() + 6000;
     bannerT = setInterval(() => { const r = Math.ceil((until - Date.now())/1000); if(r <= 0) bannerGo && bannerGo(); else if(r !== n){ n = r; $('bnCount').textContent = n; } }, 100); }
   else { $('bnCount').textContent = ''; $('bnHint').textContent = '누르거나 Enter · Space를 치면 시작해요'; }
 }
 $('bannerCard').addEventListener('click', () => { if(!BATTLE && bannerGo) bannerGo(); });
-const practice = i => openBanner(STAGES[i].id, SPEEDS[pickS-1], 0, String(Math.random()));
-$('startBtn').addEventListener('click', () => { $('startBtn').blur(); practice(pickStage); });
-$('btnRetry').addEventListener('click', () => { $('btnRetry').blur(); practice(pickStage); });
-$('btnNextStage').addEventListener('click', () => { $('btnNextStage').blur(); if(pickStage < STAGES.length - 1) pickStage++; paintPicks(); practice(pickStage); });
+const practice = id => openBanner(modeOf(id), SPEEDS[pickS-1], 0, String(Math.random()));
+$('startBtn').addEventListener('click', () => { $('startBtn').blur(); practice(pickM); });
+$('btnRetry').addEventListener('click', () => { $('btnRetry').blur(); practice(pickM); });
+$('btnNextStage').addEventListener('click', () => { $('btnNextStage').blur(); pickM = nextMode().id; paintPicks(); practice(pickM); });
+const nextMode = () => MODES[(MODES.findIndex(m => m.id === S.mode.id) + 1) % MODES.length];
 $('btnHome').addEventListener('click', () => { $('btnHome').blur(); show('startScreen'); });
 
 // ═══ 스네이크 ═══
 // S.phase: ready(낱말을 읽는 중, 방향키를 누르면 출발) → move(이동) → why(해설) → done(마지막 문제 뒤)
 const DIRS = { ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0], KeyW:[0,-1], KeyS:[0,1], KeyA:[-1,0], KeyD:[1,0] };
 const mod = (a, n) => (a % n + n) % n;
-function runGame(st, sp, sec, seed){
+function runGame(mode, sp, sec, seed){
   cancelAnimationFrame(raf); clearInterval(hudT);
   const rng = seededRng(seed);
-  S = { st, sp, sec, battle:sec > 0, rng, nextGoal:makeGoals(st, rng), qs:[], q:null, tiles:[], score:0, combo:0, maxCombo:0, maxLen:2, phase:'ready', lockUntil:0,
-    snake:[{x:4,y:5},{x:3,y:5},{x:2,y:5}], prev:null, labels:[null, null], dir:[1,0], queue:[], acc:0, lastFrame:0, msg:'', msgUntil:0, floats:[], startAt:Date.now(), realStart:Date.now(), lastJudge:0, endAt:0, reason:'', paused:0 };
+  S = { mode, sp, sec, battle:sec > 0, rng, nextGoal:makeGoals(mode, rng), qs:[], q:null, tiles:[], score:0, combo:0, maxCombo:0, maxLen:2, phase:'ready', lockUntil:0,
+    snake:[{x:4,y:5},{x:3,y:5},{x:2,y:5}], prev:null, labels:[null, null], fresh:0, dir:[1,0], queue:[], acc:0, lastFrame:0, msg:'', msgUntil:0, floats:[], startAt:Date.now(), realStart:Date.now(), lastJudge:0, endAt:0, reason:'', paused:0 };
   $('muteBtn').textContent = muted ? '🔇 소리' : '🔊 소리'; $('ateV').innerHTML = '<div class="aw" style="color:var(--muted);font-size:16px">먹은 낱말이 여기에 나와요.</div>';
   $('whyOverlay').classList.remove('active'); $('quitModal').classList.remove('active');
-  $('bandStage').textContent = S.battle ? '대결 · ' : STAGES.findIndex(s => s.id === st) + 1 + '단계 · ';
+  $('bandStage').textContent = S.battle ? '대결 · ' : mode.name + ' · ';
   $('progK').textContent = S.battle ? '남은 시간' : '문제';
   show('playScreen'); fit(); nextQuestion();
   if(document.activeElement) document.activeElement.blur();
@@ -1057,8 +1102,8 @@ function runGame(st, sp, sec, seed){
 const elapsed = () => ((S.endAt || S.paused || Date.now()) - S.startAt);
 function nextQuestion(){
   const g = S.nextGoal(), changed = S.q && S.q.goal !== g;
-  S.q = makeQuestion(g, S.rng); S.qs.push(S.q); placeTiles();
-  $('targetV').textContent = GOALS[g].name; $('askV').textContent = '🔎 ' + GOALS[g].ask;
+  S.q = makeQuestion(S.mode, g, S.rng); S.qs.push(S.q); placeTiles();
+  $('targetV').textContent = GOALS[g].name; $('askV').innerHTML = '🔎 ' + esc(GOALS[g].ask).replace(/‘[^’]*’/g, '<span style="white-space:nowrap">$&</span>');
   if(changed){ $('tgtCard').classList.remove('flash'); void $('tgtCard').offsetWidth; $('tgtCard').classList.add('flash'); cbShow('이번 목표는 ' + GOALS[g].name, '', 'info', 1300); }
   toReady(500);
 }
@@ -1094,7 +1139,7 @@ function press(code){
   if(S.phase === 'ready'){
     if(Date.now() < S.lockUntil) return;
     if(d[0] === -S.dir[0] && d[1] === -S.dir[1]){ say('뒤로는 바로 돌 수 없어요. 다른 방향키를 눌러 주세요.'); return; }
-    initAudio(); S.dir = d; S.phase = 'move'; S.queue = []; S.acc = S.sp.ms; S.msg = ''; S.moveAt = performance.now();
+    initAudio(); S.dir = d; S.phase = 'move'; S.fresh = 0; S.queue = []; S.acc = S.sp.ms; S.msg = ''; S.moveAt = performance.now();
   } else if(S.phase === 'move'){
     const last = S.queue.length ? S.queue[S.queue.length-1] : S.dir;
     if(S.queue.length < 2 && (last[0] !== d[0] || last[1] !== d[1]) && (last[0] !== -d[0] || last[1] !== -d[1])) S.queue.push(d);
@@ -1122,7 +1167,7 @@ function eat(tile){
     let gain = RETRY_POINT;
     if(first){ S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); gain = BASE_POINT + comboBonus(S.combo); }
     S.score += gain; sndCorrect(); S.floats.push({ x:at.x, y:at.y, t:'✅ +' + gain, c:'#15803d', at:performance.now() });
-    const b = bodyOf(w); S.labels = b.map(t => ({ t, v:w.v })).concat(S.labels).slice(0, MAX_BODY); S.maxLen = Math.max(S.maxLen, S.labels.length);
+    const b = bodyOf(w); S.labels = b.map(t => ({ t, v:w.v })).concat(S.labels).slice(0, MAX_BODY); S.fresh = b.length; S.maxLen = Math.max(S.maxLen, S.labels.length);
     $('ateV').innerHTML = `<div class="aw">${phrase(w)}</div><div class="af ${w.v ? 'v' : 'i'}">${w.v ? '🔀 ' + b.map(esc).join(' · ') : '🔒 ' + esc(w.w) + ' (그대로)'}</div>`;
     if(!first) cbShow('다시 골라 맞힘', '+' + gain, 'retry');
     else if(S.combo === 3 || S.combo % 5 === 0){ (S.combo === 3 ? sndCombo3 : sndCombo5)(); cbCelebrate(S.combo, gain); }
@@ -1143,10 +1188,10 @@ let whyReady = false, whyT = null, whyQuiz = null;
 function openWhy(w){
   S.phase = 'why'; S.paused = Date.now(); cbHide(); whyReady = false;
   const q = S.q, fail = q.result === 'fail', n = S.qs.reduce((a, x) => a + x.wrongs.length, 0);
-  whyQuiz = !fail && n % 3 === 0 ? { right:formOf(w), opts:['가변어', '불변어'] } : null;
-  $('whyWord').innerHTML = phrase(w); $('whyAns').textContent = answerOf(w); $('whyText').textContent = whyQuiz ? (w.v ? `‘${w.forms}’처럼 쓸 수 있어요.` : w.shape) : whyOf(w);
-  $('whyTitle').textContent = whyQuiz ? '❌ 이 낱말을 다시 판단해 보세요' : `❌ ${GOALS[q.goal].name}${(GOALS[q.goal].name.charCodeAt(2) - 0xAC00) % 28 ? '이' : '가'} 아니에요`;
-  $('whyMore').style.display = fail ? '' : 'none'; $('whyMore').innerHTML = fail ? `<div class="h">이번 정답 · ${phrase(q.target)} (${answerOf(q.target)})</div>${esc(whyOf(q.target))}` : '';
+  whyQuiz = !fail && n % 3 === 0 ? { right:kindIn(w, GOALS[q.goal].g), opts:shuffle([kindIn(w, GOALS[q.goal].g), GOALS[q.goal].name], Math.random) } : null;
+  $('whyWord').innerHTML = phrase(w); $('whyAns').textContent = answerOf(w, q.goal); $('whyText').textContent = whyQuiz && GOALS[q.goal].g === '형태' ? (w.v ? `‘${w.forms}’처럼 쓸 수 있어요.` : w.shape) : whyOf(w, q.goal);
+  $('whyTitle').textContent = whyQuiz ? '❌ 이 낱말을 다시 판단해 보세요' : `❌ ${GOALS[q.goal].name}${iga(GOALS[q.goal].name)} 아니에요`;
+  $('whyMore').style.display = fail ? '' : 'none'; $('whyMore').innerHTML = fail ? `<div class="h">이번 정답 · ${phrase(q.target)} (${answerOf(q.target, q.goal)})</div>${esc(whyOf(q.target, q.goal))}` : '';
   $('whyAns').style.display = whyQuiz ? 'none' : ''; $('whyGo').style.display = whyQuiz ? 'none' : ''; $('whyAsk').style.display = whyQuiz ? '' : 'none';
   $('whyGo').textContent = fail ? '읽었어요, 다음 문제로 ▶️' : '읽었어요, 다시 골라 볼게요 ▶️';
   if(whyQuiz) document.querySelectorAll('#whyAsk .qb').forEach((b, i) => { b.className = 'qb'; b.textContent = (i+1) + '. ' + whyQuiz.opts[i]; b.disabled = true; });
@@ -1159,7 +1204,7 @@ function answerWhy(i){
   if(!whyReady || !whyQuiz) return;
   const ok = whyQuiz.opts[i] === whyQuiz.right, bs = document.querySelectorAll('#whyAsk .qb'), w = S.q.wrongs[S.q.wrongs.length-1];
   bs.forEach((b, k) => { b.disabled = true; if(whyQuiz.opts[k] === whyQuiz.right){ b.classList.add('ok'); b.textContent = '✅ ' + whyQuiz.opts[k]; } else if(k === i){ b.classList.add('no'); b.textContent = '❌ ' + whyQuiz.opts[k]; } });
-  whyQuiz = null; whyReady = false; $('whyAns').style.display = ''; $('whyText').textContent = whyOf(w);
+  whyQuiz = null; whyReady = false; $('whyAns').style.display = ''; $('whyText').textContent = whyOf(w, S.q.goal);
   $('whyTitle').textContent = ok ? '✅ 맞아요!' : '❌ 해설을 읽고 가요'; $('whyGo').style.display = ''; $('whyGo').disabled = true; whyNote(false);
   clearTimeout(whyT); whyT = setTimeout(() => { whyReady = true; $('whyGo').disabled = false; }, ok ? 400 : 1200);
 }
@@ -1207,11 +1252,12 @@ function paint(t){
   g.textAlign = 'center';
   const each = (i, fn) => { const [x, y] = pos(i); [0, x < 0 ? COLS : x > COLS - 1 ? -COLS : 0].filter((v, j) => !j || v).forEach(ox => [0, y < 0 ? ROWS : y > ROWS - 1 ? -ROWS : 0].filter((v, j) => !j || v).forEach(oy => fn((x + ox)*C, (y + oy)*C))); };
   for(let i = S.snake.length - 1; i > 0; i--) each(i, (x, y) => {
-    const L = S.labels[i-1]; rr(g, x + 2, y + 2, C - 4, C - 4, C*.26); g.fillStyle = !L ? '#7CCBC8' : L.v ? '#FFD9A8' : '#C4E0FB'; g.fill(); g.lineWidth = 2; g.strokeStyle = !L ? '#4FAFAC' : L.v ? '#E59A45' : '#6FA9DF'; g.stroke();
+    const L = i <= S.fresh ? S.labels[i-1] : null;   // 글자는 방금 먹은 말만, 다시 출발하기 전까지 보인다
+    rr(g, x + 2, y + 2, C - 4, C - 4, C*.26); g.fillStyle = L ? '#E3F6F5' : '#7CCBC8'; g.fill(); g.lineWidth = L ? 3 : 2; g.strokeStyle = L ? '#2A9D9D' : '#4FAFAC'; g.stroke();
     if(L){ // 네 글자부터는 두 줄로 나눠 크게 쓴다
       const cut = Math.ceil(L.t.length/2), ls = L.t.length >= 4 ? [L.t.slice(0, cut), L.t.slice(cut)] : [L.t]; let s = C*(ls.length > 1 ? .32 : .38); g.font = '700 ' + s + 'px ' + FONT;
       const w = Math.max(...ls.map(v => g.measureText(v).width)); if(w > C - 8){ s = Math.max(9, s*(C - 8)/w); g.font = '700 ' + s + 'px ' + FONT; }
-      g.fillStyle = L.v ? '#8A3F05' : '#164C88'; ls.forEach((v, j) => g.fillText(v, x + C/2, y + C/2 + 1 + (j - (ls.length - 1)/2)*s*1.12)); }
+      g.fillStyle = '#134F4F'; ls.forEach((v, j) => g.fillText(v, x + C/2, y + C/2 + 1 + (j - (ls.length - 1)/2)*s*1.12)); }
   });
   each(0, (x, y) => {
     const cx = x + C/2, cy = y + C/2, [dx, dy] = S.dir, e = C*.17;
@@ -1257,12 +1303,11 @@ function analyze(){
   const lost = rows.length >= 2 && rows.every(r => r.ok/r.n < .5);
   const verdict = none ? '풀어 본 문제가 없어요' : early ? (rate >= 70 ? '잘하고 있어요! 남은 문제까지 풀며 좀 더 연습해 보면 어떨까요?' : '좀 더 연습해 보면 어떨까요? 남은 문제까지 풀어 보면 감이 잡혀요.')
     : rate >= 95 ? '완벽해요!' : rate >= 85 ? '아주 잘했어요' : rate >= 70 ? '잘하고 있어요' : rate >= 50 ? '기본은 잡혔어요' : '다시 한 번 도전해요';
-  const last = S.st === 'mix';
-  const weakMsg = none ? '풀어 본 문제가 없어요.' : lost ? '가변어와 불변어를 나누는 기준부터 다시 익힐 단계예요. 시작 화면의 설명을 먼저 읽어 보세요.' : weak ? KINDS[weak.k].tip : first < judged ? '뚜렷하게 약한 유형은 없어요. 틀린 문제는 오답노트의 해설을 확인해 보세요.' : early ? '남은 문제를 마저 풀어 보세요.' : last ? '약점이 보이지 않아요. 다른 단계에도 도전해 보세요.' : '약점이 보이지 않아요. 다음 단계에 도전해 보세요.';
+  const weakMsg = none ? '풀어 본 문제가 없어요.' : lost ? '낱말을 나누는 기준부터 다시 익힐 단계예요. 시작 화면의 설명을 먼저 읽어 보세요.' : weak ? tipOf(weak.k) : first < judged ? '뚜렷하게 약한 유형은 없어요. 틀린 문제는 오답노트의 해설을 확인해 보세요.' : early ? '남은 문제를 마저 풀어 보세요.' : '약점이 보이지 않아요. 다른 목표에도 도전해 보세요.';
   const secs = Math.round((S.battle ? Math.min(S.sec*1000, elapsed()) : Math.max(0, (S.lastJudge || S.realStart) - S.realStart))/100)/10;
   return { first, retry, fail, judged, none, rate, early, left, good, weak:lost ? null : weak, weakMsg, verdict, bad:J.filter(q => q.result !== 'first'), secs };
 }
-const stageName = () => S.battle ? (S.st === 'mix' ? '목표 바뀜' : GOALS[S.st].name + ' 먹기') : STAGES.findIndex(s => s.id === S.st) + 1 + '단계 ' + STAGES.find(s => s.id === S.st).name;
+const stageName = () => S.mode.name + (S.mode.duel ? ' 구별' : S.mode.goals.length > 1 ? '' : ' 먹기');
 const setLabel = () => stageName() + ' · ' + S.sp.name + (S.battle ? ' · ' + S.sec/60 + '분' : '');
 const secText = s => s >= 60 ? Math.floor(s/60) + '분 ' + Math.round(s % 60) + '초' : Math.round(s) + '초';
 const leftText = A => S.battle ? `${Math.max(0, Math.ceil(S.sec - A.secs))}초 남음` : `${A.left}문항 남음`;
@@ -1274,11 +1319,11 @@ function endGame(reason){
 }
 function wrongItem(q){
   return `<div class="wItem"><div class="row1"><span class="lab">${KINDS[q.wrongs[0].cat].emoji} ${kLabel(q.wrongs[0].cat)}</span>목표 <b>${GOALS[q.goal].name}</b> · ${q.words.map(phrase).join(' &nbsp;/&nbsp; ')}</div>` +
-    q.wrongs.map(w => `<div>❌ 내가 먹은 말 <span class="w">${phrase(w)}</span> · ${answerOf(w)}<br><span class="det">${esc(whyOf(w))}</span></div>`).join('') +
-    `<div>✅ 정답 <span class="w">${phrase(q.target)}</span> · <span class="ans">${answerOf(q.target)}</span>${q.result === 'retry' ? ' (다시 골라 맞힘)' : ''}<br><span class="det">${esc(whyOf(q.target))}</span></div></div>`;
+    q.wrongs.map(w => `<div>❌ 내가 먹은 말 <span class="w">${phrase(w)}</span> · ${answerOf(w, q.goal)}<br><span class="det">${esc(whyOf(w, q.goal))}</span></div>`).join('') +
+    `<div>✅ 정답 <span class="w">${phrase(q.target)}</span> · <span class="ans">${answerOf(q.target, q.goal)}</span>${q.result === 'retry' ? ' (다시 골라 맞힘)' : ''}<br><span class="det">${esc(whyOf(q.target, q.goal))}</span></div></div>`;
 }
 function renderEnd(){
-  const A = analyze(), i = STAGES.findIndex(s => s.id === S.st), hasNext = i < STAGES.length - 1;
+  const A = analyze();
   $('endTitle').textContent = S.dq ? '🚫 대결 실격' : A.none ? '📝 풀어 본 문제가 없어요' : A.early ? '📝 여기까지 풀었어요' : S.battle ? '⏰ 시간 종료!' : '🐍 게임 완료!';
   $('endSub').textContent = setLabel(); $('endBandRight').textContent = stageName(); $('finalScore').textContent = S.score; $('maxScore').textContent = ` / ${MAX_SCORE}점`;
   $('unfinished').style.display = A.early ? '' : 'none'; $('unfinished').textContent = `끝까지 풀지 않았어요 (${leftText(A)})`;
@@ -1289,12 +1334,12 @@ function renderEnd(){
   $('repGrid').innerHTML = A.none ? '' : `<div class="repBox good"><h4>🌟 잘 가려낸 유형</h4>${A.good.length ? A.good.map(r => `${KINDS[r.k].emoji} ${kLabel(r.k)} ${r.ok}/${r.n}`).join(' · ') : '아직 2번 이상 나오고 실수 없는 유형이 없어요.'}</div>
     <div class="repBox weak"><h4>📌 보완이 필요한 유형${A.weak ? ` · ${KINDS[A.weak.k].emoji} ${kLabel(A.weak.k)} ${A.weak.ok}/${A.weak.n}` : ''}</h4>${esc(A.weakMsg)}</div>`;
   $('wrongListWrap').innerHTML = A.none ? '' : A.bad.length ? `<div class="wrongList"><h3>❌ 다시 볼 문제 (${A.bad.length}개)</h3>${A.bad.map(wrongItem).join('')}</div>` : `<div class="repBox good" style="text-align:center"><b>잘못 먹은 낱말이 없어요.${A.early ? ' 남은 문제를 마저 풀어 보세요.' : ''}</b></div>`;
-  const nb = $('btnNextStage'); nb.style.display = hasNext && !S.battle ? '' : 'none'; $('btnRetry').className = hasNext ? 'btn sec' : 'btn';
-  $('tryOther').textContent = S.sp.n < 3 ? `⚡ 다음에는 속도를 ‘${SPEEDS[S.sp.n].name}’로 올리거나 다른 목표에 도전해 보세요.` : '🎯 다음에는 다른 목표에 도전해 보세요. 한 판 더 하면 새 낱말이 나와요.';
+  $('btnNextStage').textContent = '➡️ 다음 목표 · ' + nextMode().name;
+  $('tryOther').textContent = S.sp.n < 3 ? `🎯 다음에는 다른 목표에 도전하거나 속도를 ‘${SPEEDS[S.sp.n].name}’로 올려 보세요.` : '🎯 다음에는 다른 목표에 도전해 보세요. 한 판 더 하면 새 낱말이 나와요.';
 }
 $('reviewBtn').addEventListener('click', () => {
   const J = S.qs.filter(q => q.result || q.wrongs.length);
-  $('reviewBody').innerHTML = J.map(q => `<div class="rv">🎯 ${GOALS[q.goal].name} · ✅ <b>${phrase(q.target)}</b> · <span style="color:var(--ok);font-weight:700">${answerOf(q.target)}</span><br>${esc(whyOf(q.target))}` + q.words.filter(w => w !== q.target).map(w => `<br><span style="color:#64748b">나머지 · ${phrase(w)} (${answerOf(w)}) ${esc(w.shape)}</span>`).join('') + '</div>').join('') || '나온 문제가 없어요.';
+  $('reviewBody').innerHTML = J.map(q => `<div class="rv">🎯 ${GOALS[q.goal].name} · ✅ <b>${phrase(q.target)}</b> · <span style="color:var(--ok);font-weight:700">${answerOf(q.target, q.goal)}</span><br>${esc(whyOf(q.target, q.goal))}` + q.words.filter(w => w !== q.target).map(w => `<br><span style="color:#64748b">나머지 · ${phrase(w)} (${answerOf(w, q.goal)}) ${esc(whyOf(w, q.goal))}</span>`).join('') + '</div>').join('') || '나온 문제가 없어요.';
   $('reviewModal').classList.add('active');
 });
 $('reviewClose').addEventListener('click', () => $('reviewModal').classList.remove('active'));
@@ -1374,7 +1419,7 @@ function nowParts(){ const d = new Date(S.endAt || Date.now()); return { date:d.
 function requireName(){ const v = $('nameInput').value.trim(); if(!v){ alert('이름을 입력해 주세요. 오답노트와 리포트에 이름이 들어가요.'); $('nameInput').focus(); return null; } return v.replace(/[\\/:*?"<>|]/g, ''); }
 function docHeader(d, title, name){ const t = nowParts(); d.y = 44; d.text(title, { size:28, weight:'bold', color:'#3C3489', gap:4 }); d.text(GAME_CONFIG.gameName + ' · ' + setLabel(), { size:17, color:'#5b5585' }); d.text(name + ' · ' + t.date + ' ' + t.time, { size:17, weight:'bold', gap:14 }); d.line('#EAE5F8'); d.y += 18; }
 function docFooter(d, std){ d.y += 10; d.line('#EAE5F8'); d.y += 14; if(std) d.text('성취기준 [' + STANDARD.code + '] ' + STANDARD.text, { size:14, weight:'bold', color:'#3C3489', gap:6 }); d.text('🔒 개인정보 보호 안내', { size:13, weight:'bold', color:'#555' }); d.text(BATTLE ? PRIV_BATTLE : PRIV_OFF, { size:13, color:'#777', gap:6 }); d.text(CREDIT_LINE, { size:13, color:'#999' }); d.text('제작일 ' + MADE_DATE + ' · 최종 수정 ' + LAST_MOD, { size:13, color:'#999' }); }
-const jpgName = (name, kind) => `${name}_${kind}_${stageName().replace(/ /g, '')}_${nowParts().file}.jpg`;
+const jpgName = (name, kind) => `${name}_${kind}_${stageName().replace(/ ↔ /g, '와').replace(/ /g, '')}_${nowParts().file}.jpg`;
 const countLine = A => `첫 시도 정답 ${A.first} · 다시 골라 맞힘 ${A.retry} · 못 맞힘 ${A.fail}` + (S.battle ? '' : ` · 미응답 ${A.left}`);
 $('dlWrongBtn').addEventListener('click', () => {
   const name = requireName(); if(!name) return;
@@ -1386,8 +1431,8 @@ $('dlWrongBtn').addEventListener('click', () => {
     d.box(X, BW, '#ffffff', '#fecaca', 14, () => {
       d.text(`[${kLabel(q.wrongs[0].cat)}]  목표: ${GOALS[q.goal].name}`, { size:16, weight:'bold', color:'#5b5585', gap:2, ...o });
       d.text(q.words.map(plain).join('   /   '), { size:20, weight:'bold', color:'#3C3489', gap:6, ...o });
-      q.wrongs.forEach(w => { d.text(`❌ 내가 먹은 말: ${plain(w)}  →  ${answerOf(w)}`, { size:16, weight:'bold', color:'#dc2626', ...o }); d.text(whyOf(w), { size:14, color:'#64748b', gap:4, ...o }); });
-      d.text(`✅ 정답: ${plain(q.target)}  →  ${answerOf(q.target)}`, { size:16, weight:'bold', color:'#15803d', ...o }); d.text(whyOf(q.target), { size:14, color:'#64748b', ...o }); });
+      q.wrongs.forEach(w => { d.text(`❌ 내가 먹은 말: ${plain(w)}  →  ${answerOf(w, q.goal)}`, { size:16, weight:'bold', color:'#dc2626', ...o }); d.text(whyOf(w, q.goal), { size:14, color:'#64748b', gap:4, ...o }); });
+      d.text(`✅ 정답: ${plain(q.target)}  →  ${answerOf(q.target, q.goal)}`, { size:16, weight:'bold', color:'#15803d', ...o }); d.text(whyOf(q.target, q.goal), { size:14, color:'#64748b', ...o }); });
     d.y += 10; });
   docFooter(d, false); downloadJPG(d.render(), jpgName(name, '오답노트'));
 });
@@ -1408,17 +1453,18 @@ $('dlReportBtn').addEventListener('click', () => {
 // 교사용 엑셀 — '최종 수정' 글자 클릭
 $('lastMod').addEventListener('click', () => {
   const td = a => '<tr>' + a.map(c => '<td>' + c + '</td>').join('') + '</tr>', red = s => '<font color="#E00000"><b>' + esc(s) + '</b></font>', th = a => td(a.map(x => '<b>' + x + '</b>'));
-  const html = '<html><head><meta charset="utf-8"></head><body><table border="1">' + th(['원본 id','유형','보이는 말([ ] 밑줄)','정답(형태)','정답(품사)','경계 사례','먹으면 몸에 붙는 말','해설','가변어·불변어 근거']) + WORDS.map(w => td([w.id, kLabel(w.cat), esc(plain(w)), red(formOf(w)), red(w.pos), w.edge ? '○' : '', esc(bodyOf(w).join(' · ')), esc(w.detail), esc(w.shape)])).join('') + '</table><br><table border="1">' +
-    th(['유형','형태','낱말 수','학습 조언']) + Object.keys(KINDS).map(k => td([kLabel(k), red(KINDS[k].v ? '가변어' : '불변어'), WORDS.filter(w => w.cat === k).length, esc(KINDS[k].tip)])).join('') + '</table><br>' +
-    `출제: 목표에 맞는 낱말 1개와 맞지 않는 낱말 2개를 게임이 뽑음 · 연습은 단계마다 ${N_Q}문제 · 3단계는 2~3문제마다 목표가 바뀜<br>배점: 첫 시도 정답 +10 · 3~4연속 +5 · 5연속부터 +10 · 다시 골라 맞힘 +5 · 잘못 먹음 −5(0점 아래로 내려가지 않음) · 단계 만점 ${MAX_SCORE}점<br>성취기준 [${STANDARD.code}](2022) ${STANDARD.text}<br>총 ${WORDS.length}개 낱말<br>${CREDIT_LINE}</body></html>`;
-  const d = new Date(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + html], { type:'application/vnd.ms-excel' })); a.download = `G109_가변어불변어스네이크_학습데이터목록_${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}.xls`; a.click();
+  const html = '<html><head><meta charset="utf-8"></head><body><table border="1">' + th(['원본 id','유형','보이는 말([ ] 밑줄)','정답(품사)','정답(기능)','정답(형태)','경계 사례','먹으면 몸에 붙는 말','해설','가변어·불변어 근거']) + WORDS.map(w => td([w.id, kLabel(w.cat), esc(plain(w)), red(w.pos), red(FUNC[w.pos]), red(formOf(w)), w.edge ? '○' : '', esc(bodyOf(w).join(' · ')), esc(w.detail), esc(w.shape)])).join('') + '</table><br><table border="1">' +
+    th(['고르는 목표','묶음','설명','정답이 되는 유형']) + MODES.map(m => td([esc(m.name), m.g, esc(m.def), red(m.goals.map(x => GOALS[x].name + (Object.keys(GOALS[x].t).length > 1 ? '(' + Object.keys(GOALS[x].t).map(kLabel).join(', ') + ')' : '')).join(' · '))])).join('') + '</table><br><table border="1">' +
+    th(['유형','형태','낱말 수','학습 조언(품사)','학습 조언(가변어·불변어)']) + Object.keys(KINDS).map(k => td([kLabel(k), red(KINDS[k].v ? '가변어' : '불변어'), WORDS.filter(w => w.cat === k).length, esc(KINDS[k].tip), esc(KINDS[k].tipForm)])).join('') + '</table><br>' +
+    `출제: 목표에 맞는 낱말 1개와 맞지 않는 낱말 2개를 게임이 뽑음 · 연습은 한 판에 ${N_Q}문제 · 짝 구별은 두 갈래만 섞여 나오고 2~3문제마다 목표가 바뀜 · 모두 섞기는 1~2문제마다 바뀜<br>배점: 첫 시도 정답 +10 · 3~4연속 +5 · 5연속부터 +10 · 다시 골라 맞힘 +5 · 잘못 먹음 −5(0점 아래로 내려가지 않음) · 한 판 만점 ${MAX_SCORE}점<br>성취기준 [${STANDARD.code}](2022) ${STANDARD.text}<br>총 ${WORDS.length}개 낱말<br>${CREDIT_LINE}</body></html>`;
+  const d = new Date(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + html], { type:'application/vnd.ms-excel' })); a.download = `G109_품사스네이크_학습데이터목록_${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}.xls`; a.click();
 });
 
 // ═══ 대결 모드 ═══  주소 끝 ?battle=번호. 먹을 목표·속도·시간은 선생님이 순위판에서 고른다
 // 목표 전달: 순위판이 판을 열면서 '0반 0번' 참가자 자리에 "목표|속도|초"를 적어 두고, 학생 화면이 그것을 읽는다(앱스크립트를 고치지 않아도 됨)
 const BATTLE = (() => { const c = (params.get('battle') || '').trim(); return /^[0-9A-Za-z가-힣_-]{1,20}$/.test(c) ? { code:c, round:0, cls:'', no:'', name:'', waiting:false, res:null, next:null } : null; })();
 const priv = '<b>🔒 개인정보 보호 안내</b><br>' + (BATTLE ? PRIV_BATTLE : PRIV_OFF); $('privIntro').innerHTML = priv; $('privEnd').innerHTML = priv;
-function readMode(d){ const p = (d.people || []).find(x => String(x.cls) === '0' && String(x.no) === '0'); if(!p) return null; const a = String(p.name).split('|'), g = STAGES.find(x => x.id === a[0]), sp = SPEEDS[a[1]-1], sec = +a[2]; return g && sp && TIMES.includes(sec) ? { g, sp, sec } : null; }
+function readMode(d){ const p = (d.people || []).find(x => String(x.cls) === '0' && String(x.no) === '0'); if(!p) return null; const a = String(p.name).split('|'), g = modeOf(a[0]), sp = SPEEDS[a[1]-1], sec = +a[2]; return g && sp && TIMES.includes(sec) ? { g, sp, sec } : null; }
 const apiGet = act => fetch(`${BATTLE_URL}?action=${act}&game=${GAME_CONFIG.gameCode}&battle=${encodeURIComponent(BATTLE.code)}&t=${Date.now()}`).then(r => r.json());
 const battlePost = b => fetch(BATTLE_URL, { method:'POST', headers:{ 'Content-Type':'text/plain' }, body:JSON.stringify(Object.assign({ game:GAME_CONFIG.gameCode, battle:BATTLE.code, round:BATTLE.round, cls:BATTLE.cls, no:BATTLE.no, name:BATTLE.name }, b)) }).then(r => r.json()).catch(() => ({ status:'error' }));
 // 실격 표시: 공용 대결 웹앱은 dq를 저장하지 않아서 '만점' 칸에 -1을 적어 보낸다(순위판이 이것을 실격으로 읽음)
@@ -1467,7 +1513,7 @@ function battleBegin(nx){
   clearTimeout(pollT); BATTLE.waiting = false; BATTLE.next = null; BATTLE.round = nx.round; BATTLE.res = null; BATTLE.sending = false; resetNextBtn();
   $('battleOverlay').style.display = 'none'; $('reviewModal').classList.remove('active'); $('nameInput').value = BATTLE.name; $('feelingInput').value = '';
   battlePost({ action:'start', stage:nx.m.sp.n });
-  openBanner(nx.m.g.id, nx.m.sp, nx.m.sec, `G109|${nx.round}|${BATTLE.cls}-${BATTLE.no}|${Math.random()}`);
+  openBanner(nx.m.g, nx.m.sp, nx.m.sec, `G109|${nx.round}|${BATTLE.cls}-${BATTLE.no}|${Math.random()}`);
 }
 function liveBody(){ const A = analyze(); return { stage:S.sp.n, score:S.score, progress:Math.min(S.sec, Math.round(A.secs)), total:S.sec, first:A.first, judged:A.judged, acc:A.rate || 0, sec:A.secs }; }
 function battleLive(){
