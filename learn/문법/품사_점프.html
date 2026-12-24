@@ -1,6 +1,8 @@
 <!DOCTYPE html>
-<!-- G107 품사 점프 · 문법 1학년 · [9국04-03](2022)
+<!--
+     G107 품사 점프 · 문법 1학년 · [9국04-03](2022)
      제작 2026.12.21 보라라샘
+     2026.12.24 11:34 걷는 속도 270→320, Shift 달리기 420→480, 구덩이 연속 구간의 사이 땅 2~3칸→3~4칸
      2026.12.22 12:30 Shift 빨리 달리기(단계 시작 때 안내 배너), 시작 생명 7개, 쓰는 문제의 된소리 문항 교체(Shift 입력 안내는 뺌)
      2026.12.22 11:55 학생 피드백: 5연속 정답마다 생명 +1(점수 그대로), 쓰는 동안 게임 멈춤·문 구역을 벌레 구역에서 뗌, Shift·한/영 안내(영어로 쓰면 기회를 쓰지 않음), 배경 2단계 숲·3단계 바닷가
      2026.12.22 10:40 대결 모드: 1→2→3단계를 이어서 달림, 기록 = 총점(단계 점수 + 단계 완주 가산점 50), 단계 사이 쉬는 화면, 공용 앱스크립트에 도달 단계·완주 단계 수·단계별 점수 추가
@@ -1040,7 +1042,7 @@ function show(id){ document.querySelectorAll('.screen').forEach(s => s.classList
 
 // ── 코스 상수 ──
 const T = 40, VW = 1280, VH = 480, ROWS = 12, GROUND_ROW = 10, BLOCK_ROW = 7;
-const GRAV = 2300, JUMP_V = 860, MAX_FALL = 950, RUN = 270, DASH = 420, ACC = 2400, FRICTION = 2800;   // DASH = Shift를 누르고 달릴 때
+const GRAV = 2300, JUMP_V = 860, MAX_FALL = 950, RUN = 320, DASH = 480, ACC = 2400, FRICTION = 2800;   // DASH = Shift를 누르고 달릴 때
 const PW = 28, PH = 46;
 const cv = $('cv'), cx = cv.getContext('2d');
 // ── 주인공: 보라라샘 (서 있는 모습, 코드로 그림) ──
@@ -1121,7 +1123,7 @@ function buildLevel(st, plan, rng){
     pipes(gi){ flat(3); const p1 = flat(2); pipe(p1, 2); const m1 = flat(4); const p2 = flat(2); pipe(p2, 3); const m2 = flat(4); const p3 = flat(2); pipe(p3, 2); flat(3);
       spot = [(p2 + 1) * T, 4.2 * T]; bug(m1, m1 + 3, GROUND_ROW); if (gi > 0) bug(m2, m2 + 3, GROUND_ROW); },
     bridge(gi){ flat(3); const b = gap(8); brickRow(b, 8, 8, true); /* 다리 */ spot = [(b + 4) * T, 5 * T]; if (gi > 0) bug(b, b + 7, 8); flat(4); },
-    hops(){ flat(3); for (let k = 0; k < 3; k++){ const g0 = gap(2); coin(g0, 7); coin(g0 + 1, 7); flat(2 + Math.floor(rng() * 2)); }
+    hops(){ flat(3); for (let k = 0; k < 3; k++){ const g0 = gap(2); coin(g0, 7); coin(g0 + 1, 7); flat(3 + Math.floor(rng() * 2)); }   /* 속도를 올려서 사이 땅을 3~4칸으로 */
       const b = flat(7); brickRow(b + 2, 3, 7, true); spot = [(b + 3.5) * T, 4.4 * T]; bug(b + 3, b + 6, GROUND_ROW); },
   };
   const names = Object.keys(PAT); let bag = [];
