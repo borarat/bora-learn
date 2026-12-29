@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <!-- G110 품사 테트리스 · 문법 1학년 · [9국04-03](2022) · 제작일 2026.12.24
+     2026.12.29 16:16 대결 이탈 방지를 바꿈: 첫 이탈은 판을 가리고 경고창([게임으로 돌아가기]), 10초 넘게 벗어나거나 두 번째 이탈이면 탈락
      2026.12.29 09:17 대결 모드 플레이 화면에 반·번호·이름 표시, 이름칸에 숫자 금지
      학생은 이 게임에서 밑줄 친 낱말의 갈래(형태·기능·의미)를 판단하고, 맞히면 얻는 테트리스 조각을 옮기고 돌려 줄을 채운다
      조각 놓기는 개념과 무관한 조작이다. 품사를 맞혀야 조각을 뜻대로 놓을 수 있게 해서 여러 번 풀게 하려는 것(교사 결정)
@@ -370,7 +371,7 @@ body.playing #cbn:not(.no){left:27%;top:17%;}   /* 테트리스 판을 가리지
      <button class="startBtn" id="startBtn">▶️ 연습 시작</button>
     </div>
    </div>
-   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg" id="lastMod">최종 수정 2026.12.29 09:17</span></div>
+   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg" id="lastMod">최종 수정 2026.12.29 16:16</span></div>
    <div class="privacy" id="privIntro"></div>
   </div>
  </div>
@@ -422,7 +423,7 @@ body.playing #cbn:not(.no){left:27%;top:17%;}   /* 테트리스 판을 가리지
    <div class="btnRow two"><button class="btn" id="dlWrongBtn">📝 오답노트 JPG</button><button class="btn" id="dlReportBtn">📊 학습 리포트 JPG</button></div>
    <div class="tryOther no-battle" id="tryOther"></div>
    <div class="btnRow three no-battle"><button class="btn" id="btnNextStage">➡️ 다음 활동</button><button class="btn sec" id="btnRetry">🔄 같은 활동 한 판 더 (새 낱말)</button><button class="btn sec" id="btnHome">🏠 활동·속도 고르기</button></div>
-   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg">최종 수정 2026.12.29 09:17</span></div>
+   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg">최종 수정 2026.12.29 16:16</span></div>
    <div class="privacy" id="privEnd"></div>
   </div>
  </div>
@@ -434,7 +435,7 @@ body.playing #cbn:not(.no){left:27%;top:17%;}   /* 테트리스 판을 가리지
 <div class="overlay" id="whyOverlay" role="dialog" aria-modal="true"><div class="whyCard"><div class="wt" id="whyTitle"></div><div class="ww" id="whyWord"></div><div class="wa" id="whyAns"></div><div class="wx" id="whyText"></div><div class="w2" id="whyMore"></div><button class="btn" id="whyGo">읽었어요, 계속하기 ▶️</button><div class="wn" id="whyNote"></div></div></div>
 <div class="modal" id="quitModal" role="dialog" aria-modal="true"><div class="modalCard" style="max-width:430px"><div class="modalHead"><span>⏹ 게임 끝내기</span></div><div class="qmBody"><b>게임을 끝낼까요?</b><br><span id="qmText"></span><div class="btnRow two"><button class="btn sec" id="qmNo">계속하기</button><button class="btn" id="qmYes">끝내기</button></div></div></div></div>
 <div class="modal" id="reviewModal"><div class="modalCard"><div class="modalHead"><span>📖 오늘 나온 문제</span><button id="reviewClose">닫기 ✕</button></div><div class="modalBody" id="reviewBody"></div></div></div>
-<div id="fsCover" style="display:none;position:fixed;inset:0;background:rgba(255,255,255,.98);z-index:8000;justify-content:center;align-items:center;text-align:center"><div style="max-width:540px;padding:28px"><div style="font-size:52px;line-height:1">🖥️</div><div id="fsTitle" style="font-size:25px;font-weight:800;color:#c62828;margin-top:12px"></div><div id="fsText" style="font-size:17px;margin-top:10px;line-height:1.7"></div><button class="btn" id="fsBtn" style="margin-top:18px;padding:14px 28px;font-size:19px"></button></div></div>
+<div id="fsCover" style="display:none;position:fixed;inset:0;background:#fff;z-index:8000;justify-content:center;align-items:center;text-align:center"><div style="max-width:540px;padding:28px"><div style="font-size:52px;line-height:1">🖥️</div><div id="fsTitle" style="font-size:25px;font-weight:800;color:#c62828;margin-top:12px"></div><div id="fsText" style="font-size:17px;margin-top:10px;line-height:1.7"></div><button class="btn" id="fsBtn" style="margin-top:18px;padding:14px 28px;font-size:19px"></button></div></div>
 <div id="cbn"></div><canvas id="cbnFx"></canvas>
 <div id="battleOverlay"><div class="bx">
  <div style="font-size:38px">⚔️</div><h2>품사 테트리스 대결</h2><p id="battleInfo"></p>
@@ -1296,7 +1297,7 @@ function endGame(reason){
   if(!S || S.endAt) return;
   S.endAt = reason === 'time' ? S.startAt + S.sec*1000 : Date.now(); S.reason = reason; S.phase = 'done';
   cancelAnimationFrame(raf); clearInterval(hudT); $('quitModal').classList.remove('active'); cbHide(); sndOver(); renderEnd(); show('endScreen');
-  if(BATTLE){ fsCover(false); $('whyOverlay').classList.remove('active'); exitFs(); sendBattle(); }
+  if(BATTLE){ guardReset(); $('whyOverlay').classList.remove('active'); exitFs(); sendBattle(); }
 }
 // 내가 한 것: 고른 갈래 이름들 + 놓침
 const didOf = q => q.picks.map(i => GOALS[S.mode.goals[i]].name).concat(q.late ? ['고르지 못하고 놓침'] : []);
@@ -1306,7 +1307,7 @@ function wrongItem(q){
 }
 function renderEnd(){
   const A = analyze();
-  $('endTitle').textContent = S.dq ? '🚫 대결 실격' : A.none ? '📝 풀어 본 문제가 없어요' : A.early ? '📝 여기까지 풀었어요' : S.battle ? '⏰ 시간 종료!' : '🧱 게임 완료!';
+  $('endTitle').textContent = S.dq ? '🚫 대결 탈락' : A.none ? '📝 풀어 본 문제가 없어요' : A.early ? '📝 여기까지 풀었어요' : S.battle ? '⏰ 시간 종료!' : '🧱 게임 완료!';
   $('endSub').textContent = setLabel(); $('endBandRight').textContent = stageName(); $('finalScore').textContent = S.score; $('maxScore').innerHTML = `점<br>낱말 점수 ${S.word} / ${maxOf(S.mode)}점 · 줄 보너스 ${S.bonus}점`;
   $('unfinished').style.display = A.early ? '' : 'none'; $('unfinished').textContent = `끝까지 풀지 않았어요 (${leftText(A)})`;
   const st = [['정답률', A.rate === null ? '–' : A.rate + '%'], ['✅ 첫 시도 정답', A.first], ['🔵 다시 골라 맞힘', A.retry], ['❌ 못 맞힘', A.fail], ['⏰ 놓침', A.miss]]; if(S.mode.goals.length === 2) st.splice(2, 1); if(!S.battle) st.push(['⬜ 미응답', A.left]);
@@ -1454,7 +1455,7 @@ let pollT = null, liveT = null, liveAt = 0;
 if(BATTLE){
   document.body.classList.add('battle');
   $('privInput').textContent = '학습 소감은 서버에 저장되지 않으며, 리포트 이미지(JPG) 생성용으로만 쓰입니다. 반·번호·이름과 대결 기록은 선생님께 전송됩니다.';
-  $('battleInfo').innerHTML = `대결 번호 <b>${esc(BATTLE.code)}</b><br>무엇을 구별할지는 선생님이 정해요. 나오는 낱말은 <b>사람마다 달라요</b>.<br>숫자 키로 낱말을 맞히면 조각을 움직일 수 있어요. 틀리거나 놓치면 해설이 뜨고, 그동안은 시간이 멈춰요.<br>순위 = 점수 → 정답률<br><b style="color:#c62828">🚫 전체 화면으로 해요. 게임 화면을 벗어나거나 캡처하면 실격이에요.</b>`;
+  $('battleInfo').innerHTML = `대결 번호 <b>${esc(BATTLE.code)}</b><br>무엇을 구별할지는 선생님이 정해요. 나오는 낱말은 <b>사람마다 달라요</b>.<br>숫자 키로 낱말을 맞히면 조각을 움직일 수 있어요. 틀리거나 놓치면 해설이 뜨고, 그동안은 시간이 멈춰요.<br>순위 = 점수 → 정답률<br><b style="color:#c62828">🖥️ 전체 화면으로 해요. 화면을 벗어나면 처음에는 경고, <span style="white-space:nowrap">두 번째는 탈락이에요.</span><br>10초 넘게 벗어나면 처음이어도 탈락이에요.</b>`;
   $('battleOverlay').style.display = 'flex';
   if(innerWidth < 600){ $('bForm').style.display = 'none'; }
   $('bName').addEventListener('input', e => { const v = e.target.value; if (/\d/.test(v)){ e.target.value = v.replace(/\d/g, ''); $('bMsg').textContent = '이름에는 숫자를 쓸 수 없어요.'; } });
@@ -1493,7 +1494,7 @@ async function poll(){
 }
 function resetNextBtn(){ $('btnNextRound').textContent = '⏳ 다음 판 기다리기'; $('btnNextRound').classList.remove('pulse'); }
 function battleBegin(nx){
-  clearTimeout(pollT); BATTLE.waiting = false; BATTLE.next = null; BATTLE.round = nx.round; BATTLE.res = null; BATTLE.sending = false; resetNextBtn();
+  guardReset(); clearTimeout(pollT); BATTLE.waiting = false; BATTLE.next = null; BATTLE.round = nx.round; BATTLE.res = null; BATTLE.sending = false; resetNextBtn();
   $('pWho').textContent = `👤 ${BATTLE.cls}반 ${BATTLE.no}번 ${BATTLE.name}`; $('pWho').style.display = '';   // 장난 이름을 막으려고 플레이 화면에 늘 보여 준다
   $('battleOverlay').style.display = 'none'; $('reviewModal').classList.remove('active'); $('nameInput').value = BATTLE.name; $('feelingInput').value = '';
   battlePost({ action:'start', stage:nx.m.sp.n });
@@ -1507,7 +1508,7 @@ function battleLive(){
 function sendBattle(){
   const A = analyze();
   clearTimeout(liveT); liveT = null;
-  $('battleBox').innerHTML = S.dq ? `🚫 <b>대결 실격</b><br>${esc(S.dq)}<br>대결 중에는 게임 화면을 벗어나면 안 돼요. 이 판은 순위에 들어가지 않아요.<div id="bSt" style="margin-top:4px">기록 보내는 중…</div>` : `⚔️ 이번 판 점수<br><b>${S.score}점</b><br>${esc(setLabel())} · 정답률 ${A.rate === null ? '–' : A.rate + '%'}<div id="bSt" style="margin-top:4px">기록 보내는 중…</div>`;
+  $('battleBox').innerHTML = S.dq ? `🚫 <b>대결 탈락</b><br>${esc(S.dq)}<br>대결 중에는 게임 화면을 벗어나면 안 돼요. 이 판은 순위에 들어가지 않아요.<div id="bSt" style="margin-top:4px">기록 보내는 중…</div>` : `⚔️ 이번 판 점수<br><b>${S.score}점</b><br>${esc(setLabel())} · 정답률 ${A.rate === null ? '–' : A.rate + '%'}<div id="bSt" style="margin-top:4px">기록 보내는 중…</div>`;
   if(BATTLE.sending) return; BATTLE.sending = true;
   const round = BATTLE.round;
   battlePost(Object.assign({ action:'result' }, liveBody(), { fail:A.fail + A.miss, retry:A.retry, max:S.dq ? -1 : 0, dq:!!S.dq, dqReason:S.dq || '', unanswered:0, maxCombo:S.maxCombo, done:!A.early, cleared:0, detail:`${setLabel()} · ${countLine(A)}`, wrongIds:(S.dq ? '실격: ' + S.dq + ' / ' : '') + A.bad.map(q => q.word.id).join(',') })).then(res => {
@@ -1519,36 +1520,66 @@ function sendBattle(){
   });
 }
 
-// ═══ 대결 모드 커닝 방지 ═══ (대결 모드 공통 규칙 2026.12.24 · 품사 스도쿠의 방식을 옮김)
-// ① 판이 열린 동안 창 내림·탭 전환·캡처 키는 바로 실격, 다른 창으로 초점이 빠지면 짧으면 경고 1번·두 번째이거나 1.5초를 넘기면 실격
-// ② 전체 화면이 풀리면 판을 가리고 경고 1번, 두 번째 이탈은 실격. 지원하지 않는 기기에서는 ①만 한다
-const LEAVE_GRACE = 1500;
-const battleWatching = () => !!(BATTLE && BATTLE.name && S && S.battle && !S.endAt && $('playScreen').classList.contains('active'));
-const covered = () => $('fsCover').style.display === 'flex';
-document.addEventListener('visibilitychange', () => { if(document.hidden && battleWatching()) battleDisqualify('창을 내리거나 다른 탭으로 옮겼어요'); });
-window.addEventListener('blur', () => { if(!battleWatching()) return; const g = S; clearTimeout(g.leaveT);
-  g.leaveT = setTimeout(() => { g.leaveT = null; if(S === g && battleWatching() && !document.hasFocus()) battleDisqualify('게임 화면을 벗어났어요'); }, LEAVE_GRACE); });
-window.addEventListener('focus', () => { const g = S; if(!g || !g.leaveT) return; clearTimeout(g.leaveT); g.leaveT = null; if(!battleWatching()) return;
-  if(g.warned){ battleDisqualify('게임 화면을 두 번 벗어났어요'); return; }
-  g.warned = true; cbShow('⚠️ 화면을 벗어나면 대결이 끝나요', '한 번 더 벗어나면 실격이에요', 'no', 3500); });
-document.addEventListener('keyup', e => { if(e.key === 'PrintScreen' && battleWatching()) battleDisqualify('화면을 캡처했어요'); });
+// ═══ 대결 모드 이탈 방지 ═══ (대결 모드 공통 규칙 2026.12.29 — 대결 게임 여섯 개가 같은 코드를 쓴다. 고치면 함께 고칠 것)
+// 첫 이탈: 판을 가리고 경고창을 띄운다. [게임으로 돌아가기]를 눌러야 이어진다. 벗어나 있던 시간이 10초를 넘으면 탈락
+// 두 번째 이탈: 바로 탈락. 이탈 = 탭 옮김·창 내림, 다른 창 누름, 전체 화면 풀림, 캡처 키
+// 한 번의 실수로 여러 신호가 한꺼번에 와도(예: 탭을 옮기면 전체 화면도 풀림) 버튼을 누르기 전까지는 한 번으로 센다
+// 전체 화면을 지원하지 않는 기기에서는 전체 화면만 빼고 본다
+const LEAVE_LIMIT = 10000;
+const GUARD = { warned:false, open:false, awayAt:0, awayMs:0, t:null, shownAt:0, quiet:0, dialog:false, dialogAt:0, back:null };
 const FS_OK = !!(document.documentElement.requestFullscreen && document.fullscreenEnabled !== false);
+function covered(){ return $('fsCover').style.display === 'flex'; }
 function enterFs(){ if(!FS_OK || document.fullscreenElement) return; try { const p = document.documentElement.requestFullscreen(); if(p && p.catch) p.catch(() => {}); } catch(e){} }
 function exitFs(){ if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {}); }
-function fsCover(on, first){
+function guardReset(){ clearTimeout(GUARD.t); Object.assign(GUARD, { warned:false, open:false, awayAt:0, awayMs:0, t:null, back:null }); fsCover(false); }
+function guardAway(){ return document.hidden || !document.hasFocus(); }
+function fsCover(on, first){   // first = 전체 화면만 켜면 되는 안내(경고로 세지 않음)
   $('fsCover').style.display = on ? 'flex' : 'none'; if(!on) return;
-  $('fsTitle').textContent = first ? '전체 화면으로 시작해요' : '⚠️ 전체 화면이 풀렸어요';
-  $('fsText').innerHTML = first ? '대결은 전체 화면에서만 할 수 있어요.<br>아래 버튼을 누르면 판이 보여요. <b>시간은 이미 흐르고 있어요.</b>' : '판을 가렸어요. 얼른 돌아와 주세요.<br><b style="color:#c62828">한 번 더 화면을 벗어나면 실격이에요.</b>';
-  $('fsBtn').textContent = first ? '⛶ 전체 화면으로 시작' : '⛶ 전체 화면으로 돌아가기'; $('fsBtn').focus();
+  const a = document.activeElement; if(a && a.tagName === 'INPUT') GUARD.back = a;
+  guardHold(); GUARD.shownAt = Date.now();
+  $('fsTitle').textContent = first ? '전체 화면으로 바꿔 주세요' : '⚠️ 게임 화면을 벗어났습니다';
+  $('fsText').innerHTML = first ? '대결은 전체 화면에서만 할 수 있어요.<br>아래 버튼을 누르면 판이 보여요. <b>시간은 이미 흐르고 있어요.</b>' : '<b style="font-size:1.25em;color:#c62828">한 번 더 벗어나면 탈락합니다.</b><br>아래 버튼을 누르면 이어서 할 수 있습니다.';
+  $('fsBtn').textContent = first ? '⛶ 전체 화면으로 하기' : '게임으로 돌아가기'; $('fsBtn').focus();
 }
-$('fsBtn').addEventListener('click', enterFs);
+function guardLeave(why){
+  if(!battleWatching()) return;
+  if(!GUARD.open){
+    if(GUARD.warned){ battleDisqualify('게임 화면을 두 번 벗어났어요 (' + why + ')'); return; }
+    GUARD.warned = GUARD.open = true; GUARD.awayMs = 0; GUARD.awayAt = 0; fsCover(true, false);
+  }
+  guardSync();
+}
+// 벗어나 있는 동안만 시간을 잰다. 컴퓨터가 잠들었다 깨어나도 실제 시각으로 따진다
+function guardSync(){
+  if(!GUARD.open || !battleWatching()) return;
+  const now = Date.now(), away = guardAway(); clearTimeout(GUARD.t);
+  if(GUARD.awayAt){ GUARD.awayMs += now - GUARD.awayAt; GUARD.awayAt = 0; if(!away){ GUARD.shownAt = now; $('fsBtn').focus(); } }
+  if(GUARD.awayMs >= LEAVE_LIMIT){ battleDisqualify('게임 화면을 10초 넘게 벗어났어요'); return; }
+  if(away){ GUARD.awayAt = now; GUARD.t = setTimeout(guardSync, LEAVE_LIMIT - GUARD.awayMs + 30); }
+}
+function guardReturn(){
+  clearTimeout(GUARD.t); GUARD.open = false; GUARD.awayAt = 0; GUARD.awayMs = 0; fsCover(false); $('fsBtn').blur();
+  if(GUARD.back && GUARD.back.isConnected && !GUARD.back.disabled) GUARD.back.focus(); GUARD.back = null;
+}
+// 확인 창(confirm)은 브라우저가 전체 화면을 풀고 초점도 가져가므로, 그 때문에 생긴 신호는 이탈로 세지 않는다
+function guardConfirm(msg){ GUARD.dialog = true; const yes = confirm(msg); GUARD.dialog = false; GUARD.dialogAt = Date.now(); GUARD.quiet = Date.now() + 800; return yes; }
+document.addEventListener('visibilitychange', () => { if(document.hidden) guardLeave('다른 탭이나 창 내림'); else guardSync(); });
+window.addEventListener('blur', () => { if(!battleWatching()) return;
+  setTimeout(() => { if(guardAway()) guardLeave('다른 창'); }, Math.max(200, GUARD.quiet - Date.now())); });   // 0.2초도 안 되는 흔들림은 넘긴다
+window.addEventListener('focus', guardSync);
+document.addEventListener('keyup', e => { if(e.key === 'PrintScreen') guardLeave('화면 캡처'); });
 document.addEventListener('fullscreenchange', () => {
-  if(document.fullscreenElement){ if(covered()){ fsCover(false); $('fsBtn').blur(); } return; }
+  if(document.fullscreenElement){ GUARD.quiet = Date.now() + 800; if(covered()) guardReturn(); return; }
   if(!FS_OK || !battleWatching()) return;
-  if(S.warned){ battleDisqualify('전체 화면을 벗어났어요 (두 번째 이탈)'); return; }
-  S.warned = true; fsCover(true, false);
+  if(!GUARD.open && Date.now() - GUARD.dialogAt < 1500){ fsCover(true, true); return; }
+  guardLeave('전체 화면 해제');
 });
-function battleDisqualify(reason){ if(!S || S.endAt) return; clearTimeout(S.leaveT); S.dq = reason; endGame('dq'); }
+$('fsBtn').addEventListener('keydown', e => { if(e.repeat) e.preventDefault(); });
+$('fsBtn').addEventListener('click', () => { if(Date.now() - GUARD.shownAt < 500) return;   // 게임하던 키를 누르다가 경고를 못 읽고 지나치지 않게
+  if(FS_OK && !document.fullscreenElement) enterFs(); else guardReturn(); });
+const battleWatching = () => !!(BATTLE && BATTLE.name && !GUARD.dialog && S && S.battle && !S.endAt && $('playScreen').classList.contains('active'));
+function battleDisqualify(reason){ if(!S || S.endAt) return; S.dq = reason; endGame('dq'); }
+function guardHold(){}
 
 // ═══ 키보드 ═══
 document.addEventListener('keydown', e => {
