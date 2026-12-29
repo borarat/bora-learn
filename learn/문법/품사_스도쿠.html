@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <!-- 리모델링 기록
+  2026.12.29 09:17 대결 모드 플레이 화면에 반·번호·이름 표시, 이름칸에 숫자 금지
   2026.10.01 19:00 (8차) 맞힌 칸 잠금(점수 한 번만), 재전송 시 시간 보너스 한 번만, PART 2 "의미에 따른"→"형태·기능·의미에 따른", 관형사 예 새→헌, 오답 표시 0.65초 동안 칸 잠금, 화면 크기 바뀔 때 맞힌 칸 유지
   2026.10.06 01:30 테마층 '신문 퍼즐 면'(시작 화면 신문·연필 그림, 보조색 먹 #3D3D4A) · 정답·연속 알림을 공통 초록 정답 카드(#cbn)로 · 버그: 오답 표시 중이나 마지막 칸 직후 새 판을 시작하면 새 판이 망가지거나 결과 화면이 새 판 값으로 뜨던 것, PART 1 결과 화면 정리표에서 관계언·수식언 색이 보드 색과 뒤바뀌던 것
   2026.10.06 01:10 '학습 끝내기' 추가(교사 결정)·중간 종료 총평 — 지금까지 채운 결과로 마무리, 시간 보너스는 다 채웠을 때만, 끝까지 안 채우면 칭찬 문구 대신 '끝까지 풀지 않았어요 (n칸 남음)', 앱스크립트에 채운 칸·남은 칸(answeredCount·skippedCount) 함께 전송, 전송 안내가 판마다 쌓이던 것 정리
@@ -164,6 +165,9 @@
   .privacy b{color:#666;}
 
   /* HUD */
+  .stat.who{background:#efe8ff;border-color:#c9b3ee;flex:0 0 auto;align-items:center;}
+  .stat.who b{font-size:1.05rem;font-weight:800;color:#4b3a80;white-space:nowrap;line-height:1.2;}
+  @media (max-width:700px){ .stat.who{grid-column:1/-1;} }
   .hud{display:flex;justify-content:center;align-items:stretch;margin-top:14px;gap:7px;flex-wrap:nowrap;}
   .stat{
     background:var(--pt-soft);border:2px solid var(--pt-soft);border-radius:10px;
@@ -386,7 +390,7 @@
 
       <div class="credit-box">
         <p>제작 · 보라라샘 · 전주서신중학교 교사 · siaawase@gmail.com</p>
-        <p>제작일 2026.06.08 · <span id="lastMod">최종 수정 2026.12.24 00:20</span></p>
+        <p>제작일 2026.06.08 · <span id="lastMod">최종 수정 2026.12.29 09:17</span></p>
       </div>
 
       <div class="privacy" id="privacyOffline">
@@ -430,6 +434,7 @@
     <div class="frame-inner">
       <h1 class="game-h" style="margin-top:10px"><span class="small" id="gameTag">PART 1 · 1단계</span>품사 스도쿠</h1>
       <div class="hud">
+        <div class="stat who" id="hudWho" style="display:none"><b id="hudWhoV"></b></div>
         <div class="stat score"><span>점수</span><b id="hudScore">0</b></div>
         <div class="stat"><span>정답</span><b id="hudOk">0</b></div>
         <div class="stat"><span>오답</span><b id="hudNo">0</b></div>
@@ -520,7 +525,7 @@
    <label style="flex:1;font-size:13px;font-weight:700;color:var(--ink)">반<input id="bCls" type="text" maxlength="2" inputmode="numeric" placeholder="예: 1" style="width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;font-size:16px;margin-top:4px;box-sizing:border-box"></label>
    <label style="flex:1;font-size:13px;font-weight:700;color:var(--ink)">번호<input id="bNo" type="text" maxlength="2" inputmode="numeric" placeholder="예: 7" style="width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;font-size:16px;margin-top:4px;box-sizing:border-box"></label>
   </div>
-  <label style="display:block;text-align:left;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px">이름<input id="bName" type="text" maxlength="10" placeholder="예: 김민준" style="width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;font-size:16px;margin-top:4px;box-sizing:border-box"></label>
+  <label style="display:block;text-align:left;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:10px">이름<input id="bName" type="text" maxlength="10" placeholder="예: 김민준 (숫자는 쓸 수 없어요)" style="width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;font-size:16px;margin-top:4px;box-sizing:border-box"></label>
   <div id="bMsg" style="font-size:13px;color:var(--ng);min-height:20px;margin-bottom:8px"></div>
   <button id="bStart" onclick="battleStart()" style="width:100%;padding:13px;background:#5a3fb0;color:#fff;border:none;border-radius:12px;font-size:17px;font-weight:800;cursor:pointer">⚔️ 대결 참가</button>
   </div>
@@ -737,6 +742,7 @@ async function doLogin(){
   const msg=$('loginMsg');
   if(!idVal||idVal.length!==5||!/^\d{5}$/.test(idVal)){msg.textContent='학번은 5자리 숫자여야 합니다.';return;}
   if(!nameVal){msg.textContent='이름을 입력하세요.';return;}
+  if(/\d/.test(nameVal)){msg.textContent='이름에는 숫자를 쓸 수 없어요.';return;}
   msg.textContent='';$('loginBtn').style.display='none';$('loginSpinner').style.display='block';
   const result=await verifyStudent(idVal,nameVal);
   $('loginBtn').style.display='block';$('loginSpinner').style.display='none';
@@ -756,6 +762,8 @@ if(BATTLE){
   $('battleInfo').innerHTML='대결 번호 <b>'+BATTLE.code+'</b> · PART '+BATTLE.part+' · '+BATTLE.stage+'단계<br>선생님이 시작하면 모두 같은 판을 동시에 풀어요. <b>기록 = 걸린 시간 + 오답 1개당 '+WRONG_SEC+'초</b><br>기록이 같으면 최고 콤보가 높은 사람이 앞서요.<br><b style="color:#c62828">🖥️ 참가하면 전체 화면으로 바뀌어요. 🚫 대결 중에 전체 화면을 풀거나 창을 내리거나 다른 창으로 옮기면 실격이에요.</b>';
   $('battleOverlay').style.display='flex';
   ['bCls','bNo','bName'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter')battleStart();}));
+  $('bName').addEventListener('input', e => { const v = e.target.value; if (/\d/.test(v)){ e.target.value = v.replace(/\d/g, ''); $('bMsg').textContent = '이름에는 숫자를 쓸 수 없어요.'; } });
+
 }
 function battleStart(){
   if($('battleOverlay').style.display==='none'||BATTLE.waiting)return;   // 두 번 눌러도 한 번만
@@ -763,6 +771,7 @@ function battleStart(){
   if(!/^\d{1,2}$/.test(cls)||+cls<1){msg.textContent='반을 숫자로 입력하세요.';return;}
   if(!/^\d{1,2}$/.test(no)||+no<1){msg.textContent='번호를 숫자로 입력하세요.';return;}
   if(!name){msg.textContent='이름을 입력하세요.';return;}
+  if(/\d/.test(name)){msg.textContent='이름에는 숫자를 쓸 수 없어요.';return;}
   BATTLE.cls=String(+cls);BATTLE.no=String(+no);BATTLE.name=name;msg.textContent='';
   if(!BATTLE_URL){battleBegin(0);return;}
   enterFs();   // [대결 참가] 클릭 = 사용자 동작이라 이때 전체 화면을 켠다
@@ -784,6 +793,7 @@ function battleEdit(){BATTLE.waiting=false;clearTimeout(BATTLE.pollT);$('bWait')
 function battleBegin(round){
   BATTLE.waiting=false;clearTimeout(BATTLE.pollT);BATTLE.round=round;
   $('battleOverlay').style.display='none';
+  $('hudWhoV').textContent='👤 '+BATTLE.cls+'반 '+BATTLE.no+'번 '+BATTLE.name;$('hudWho').style.display='';   // 장난 이름을 막으려고 플레이 화면에 늘 보여 준다
   battlePost({action:'start',battle:BATTLE.code,round:BATTLE.round,part:BATTLE.part,stage:BATTLE.stage,cls:BATTLE.cls,no:BATTLE.no,name:BATTLE.name});
   choosePart(BATTLE.part);doStartGame(BATTLE.stage);
   if(FS_OK&&!document.fullscreenElement)fsCover(true,true);   // 기다리는 동안 전체 화면을 풀었으면 판을 가리고 시작(경고로 세지 않음)

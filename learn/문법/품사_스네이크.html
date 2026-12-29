@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <!-- G109 품사 스네이크 · 문법 1학년 · [9국04-03](2022) · 제작일 2026.12.24
+     2026.12.29 09:17 대결 모드 플레이 화면에 반·번호·이름 표시, 이름칸에 숫자 금지
      학생은 이 게임에서 밑줄 친 낱말의 갈래(형태·기능·의미)를 판단하고 뱀을 조작한다. 먹은 가변어는 활용한 두 칸, 불변어는 한 칸이 몸에 붙는다
      2026.12.24 '가변어·불변어 스네이크'를 품사 전체로 넓히고 이름을 바꿈(교사 요청). 꼬리 글자는 방금 먹은 말만 보임
      연습: 주소 그대로 열기 / 대결: 주소 끝에 ?battle=대결번호 (목표·속도·시간은 품사_스네이크_대결순위.html 에서 선생님이 고름)
@@ -230,6 +231,7 @@ u.t{text-decoration:underline;text-decoration-thickness:3px;text-underline-offse
 #playScreen.active{padding:18px 0 10px;align-items:flex-start;}
 .playBody{grid-template-columns:1fr 280px;grid-template-areas:"board tgt" "board ask" "board score" "board hint" "board btns";grid-template-rows:auto auto auto 1fr auto;padding:16px;}
 .pAsk{grid-area:ask;font-size:15px;line-height:1.5;word-break:keep-all;background:#FFF9EF;border-color:#F3DDB8;}
+.pWho{grid-column:1/-1;background:#efe8ff;border:1px solid #c9b3ee;border-radius:10px;padding:6px 8px;font-weight:800;font-size:1.02rem;color:#4b3a80;line-height:1.35;word-break:keep-all;}
 .pScore{grid-area:score;display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;}
 .pScore .v{font-size:26px;font-weight:800;color:var(--dark);font-variant-numeric:tabular-nums;line-height:1.2;}
 .pScore .low{color:var(--ng);}
@@ -371,7 +373,7 @@ body:not(.battle) .only-battle{display:none!important;}
      <button class="startBtn" id="startBtn">▶️ 연습 시작</button>
     </div>
    </div>
-   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg" id="lastMod">최종 수정 2026.12.24 01:59</span></div>
+   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg" id="lastMod">최종 수정 2026.12.29 09:17</span></div>
    <div class="privacy" id="privIntro"></div>
   </div>
  </div>
@@ -386,7 +388,7 @@ body:not(.battle) .only-battle{display:none!important;}
    <div class="side">
     <div class="card pTgt" id="tgtCard"><div class="k">🎯 이번 목표</div><div class="tgt" id="targetV"></div></div>
     <div class="card pAsk" id="askV"></div>
-    <div class="card pScore"><div><div class="k" id="progK"></div><div class="v" id="progV"></div></div><div><div class="k">점수</div><div class="v" id="scoreV">0</div></div><div><div class="k">🔥 연속</div><div class="v" id="comboV">0</div></div><div><div class="k">🐍 몸길이</div><div class="v" id="lenV">0</div></div></div>
+    <div class="card pScore"><div class="pWho" id="pWho" style="display:none"></div><div><div class="k" id="progK"></div><div class="v" id="progV"></div></div><div><div class="k">점수</div><div class="v" id="scoreV">0</div></div><div><div class="k">🔥 연속</div><div class="v" id="comboV">0</div></div><div><div class="k">🐍 몸길이</div><div class="v" id="lenV">0</div></div></div>
     <div class="card pAte"><div class="k">방금 먹은 말</div><div id="ateV"></div></div>
     <div class="pBtns"><button class="sideBtn" id="muteBtn">🔊 소리</button><button class="sideBtn quit" id="quitBtn">⏹ 게임 끝내기</button></div>
    </div>
@@ -420,7 +422,7 @@ body:not(.battle) .only-battle{display:none!important;}
    <div class="btnRow two"><button class="btn" id="dlWrongBtn">📝 오답노트 JPG</button><button class="btn" id="dlReportBtn">📊 학습 리포트 JPG</button></div>
    <div class="tryOther no-battle" id="tryOther"></div>
    <div class="btnRow three no-battle"><button class="btn" id="btnNextStage">➡️ 다음 목표</button><button class="btn sec" id="btnRetry">🔄 같은 목표 한 판 더 (새 낱말)</button><button class="btn sec" id="btnHome">🏠 목표·속도 고르기</button></div>
-   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg">최종 수정 2026.12.24 01:59</span></div>
+   <div class="credit"><span class="seg">제작 · 보라라샘</span> · <span class="seg">전주서신중학교 교사</span> · <span class="seg">siaawase@gmail.com</span><br><span class="seg">제작일 2026.12.24</span> · <span class="seg">최종 수정 2026.12.29 09:17</span></div>
    <div class="privacy" id="privEnd"></div>
   </div>
  </div>
@@ -437,7 +439,7 @@ body:not(.battle) .only-battle{display:none!important;}
 <div id="battleOverlay"><div class="bx">
  <div style="font-size:38px">⚔️</div><h2>품사 스네이크 대결</h2><p id="battleInfo"></p>
  <div class="m3block" id="bM3">💻 <b>이 게임은 노트북에서 열어주세요</b><br>키보드로 조작하는 게임이에요.</div><div id="bForm"><div style="display:flex;gap:10px;margin-bottom:10px"><label>반<input id="bCls" maxlength="2" inputmode="numeric" placeholder="예: 1"></label><label>번호<input id="bNo" maxlength="2" inputmode="numeric" placeholder="예: 7"></label></div>
-  <label>이름<input id="bName" maxlength="10" placeholder="예: 김민준"></label><div id="bMsg"></div><button class="startBtn" id="bStart">⚔️ 대결 참가</button></div>
+  <label>이름<input id="bName" maxlength="10" placeholder="예: 김민준 (숫자는 쓸 수 없어요)"></label><div id="bMsg"></div><button class="startBtn" id="bStart">⚔️ 대결 참가</button></div>
  <div id="bWait" style="display:none"><div style="font-size:42px">⏳</div><div class="big">선생님이 시작하면 바로 시작돼요</div><div id="bWho" style="font-weight:700"></div><div id="bWaitMsg" style="font-size:14px;color:var(--muted);margin:6px 0 10px"></div><button class="sideBtn" id="bEdit" style="padding:6px 16px">이름 고치기</button></div>
  <p style="font-size:12.5px;margin:12px 0 0">🔒 반·번호·이름과 대결 기록은 담당 선생님의 스프레드시트에 저장되고, 수업 시간에 순위표로 보여 줄 수 있어요.</p>
 </div></div>
@@ -1475,6 +1477,7 @@ if(BATTLE){
   $('battleInfo').innerHTML = `대결 번호 <b>${esc(BATTLE.code)}</b><br>무엇을 먹을지는 선생님이 정해요. 나오는 낱말은 <b>사람마다 달라요</b>.<br>낱말을 읽는 동안에도 시간이 가요. 잘못 먹으면 해설이 뜨고, 그동안은 시간이 멈춰요.<br>순위 = 점수 → 정답률<br><b style="color:#c62828">🚫 전체 화면으로 해요. 게임 화면을 벗어나거나 캡처하면 실격이에요.</b>`;
   $('battleOverlay').style.display = 'flex';
   if(innerWidth < 600){ $('bForm').style.display = 'none'; }
+  $('bName').addEventListener('input', e => { const v = e.target.value; if (/\d/.test(v)){ e.target.value = v.replace(/\d/g, ''); $('bMsg').textContent = '이름에는 숫자를 쓸 수 없어요.'; } });
   ['bCls','bNo','bName'].forEach(id => $(id).addEventListener('keydown', e => { if(e.key === 'Enter' && !e.isComposing) battleJoin(); }));
   $('bStart').addEventListener('click', battleJoin);
   $('bEdit').addEventListener('click', () => { BATTLE.waiting = false; clearTimeout(pollT); $('bWait').style.display = 'none'; $('bForm').style.display = 'block'; $('bName').focus(); });
@@ -1483,7 +1486,7 @@ if(BATTLE){
 function battleJoin(){
   if(BATTLE.waiting) return;
   const c = $('bCls').value.trim(), n = $('bNo').value.trim(), nm = $('bName').value.trim();
-  const err = !/^\d{1,2}$/.test(c) || +c < 1 ? '반을 숫자로 입력하세요.' : !/^\d{1,2}$/.test(n) || +n < 1 ? '번호를 숫자로 입력하세요.' : !nm ? '이름을 입력하세요.' : '';
+  const err = !/^\d{1,2}$/.test(c) || +c < 1 ? '반을 숫자로 입력하세요.' : !/^\d{1,2}$/.test(n) || +n < 1 ? '번호를 숫자로 입력하세요.' : !nm ? '이름을 입력하세요.' : /\d/.test(nm) ? '이름에는 숫자를 쓸 수 없어요.' : '';
   $('bMsg').textContent = err; if(err) return;
   BATTLE.cls = String(+c); BATTLE.no = String(+n); BATTLE.name = nm; initAudio(); enterFs(); waitRound();   // 브라우저는 클릭이 있어야 전체 화면을 허락하므로 이때 켠다
 }
@@ -1511,6 +1514,7 @@ async function poll(){
 function resetNextBtn(){ $('btnNextRound').textContent = '⏳ 다음 판 기다리기'; $('btnNextRound').classList.remove('pulse'); }
 function battleBegin(nx){
   clearTimeout(pollT); BATTLE.waiting = false; BATTLE.next = null; BATTLE.round = nx.round; BATTLE.res = null; BATTLE.sending = false; resetNextBtn();
+  $('pWho').textContent = `👤 ${BATTLE.cls}반 ${BATTLE.no}번 ${BATTLE.name}`; $('pWho').style.display = '';   // 장난 이름을 막으려고 플레이 화면에 늘 보여 준다
   $('battleOverlay').style.display = 'none'; $('reviewModal').classList.remove('active'); $('nameInput').value = BATTLE.name; $('feelingInput').value = '';
   battlePost({ action:'start', stage:nx.m.sp.n });
   openBanner(nx.m.g, nx.m.sp, nx.m.sec, `G109|${nx.round}|${BATTLE.cls}-${BATTLE.no}|${Math.random()}`);
